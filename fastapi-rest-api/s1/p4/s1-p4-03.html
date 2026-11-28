@@ -61,7 +61,7 @@ def create_book(book_in: BookCreate):
 </li><li><h3>서버 재시작 후 다시 보기</h3>
 <p><code>main.py</code>를 아무 곳이나 고쳐 저장해 서버를 다시 시작한 뒤 <code>GET /books</code>를 호출해 봅니다. 등록했던 5번 도서가 사라졌습니다. 데이터가 Python 리스트, 즉 메모리에만 있었기 때문입니다. 2일차에 데이터베이스를 연결해 이 문제를 해결합니다.</p>
 </li></ol>
-<div class="callout note"><p class="callout-title">상태 코드는 아직 200</p><p>새 자원을 만들었으니 원래는 201이 더 알맞습니다. 상태 코드를 직접 정하는 방법은 오후 첫 시간(S2-P5)에 배웁니다.</p></div>
+<div class="callout note"><p class="callout-title">상태 코드는 아직 200</p><p>새 자원을 만들었으니 원래는 201이 더 알맞습니다. 상태 코드를 직접 정하는 방법은 S2-P5시간에 배웁니다.</p></div>
 
 <h2>지금까지의 main.py</h2>
 <div class="codeblock"><span class="file">main.py</span><pre><code>from fastapi import FastAPI, HTTPException
