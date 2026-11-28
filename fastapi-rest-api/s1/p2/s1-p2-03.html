@@ -39,14 +39,21 @@ def read_root():
 
 <p>실행하면 다음과 비슷한 안내가 나옵니다. 출력 모양은 버전에 따라 조금씩 다르고, 줄 앞에 작은 기호가 붙어 보이기도 합니다.</p>
 <div class="codeblock term"><pre><code>Starting FastAPI in development mode
-Using import string: main:app
-Server started at http://127.0.0.1:8000
-Documentation at http://127.0.0.1:8000/docs
+ ⚡️ Starting FastAPI in development mode
 
-INFO:     Will watch for changes in these directories: [...]
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     Started reloader process [...] using WatchFiles
-INFO:     Application startup complete.</code></pre></div>
+ 🐍 Using import string: main:app
+
+ 🌐 Server started at http://127.0.0.1:8000
+    Documentation at http://127.0.0.1:8000/docs
+
+  Logs:
+
+ ▕  Will watch for changes in these directories: ['D:\\book-api']
+ ▕  Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+ ▕  Started reloader process [32864] using WatchFiles
+ ▕  Started server process [22268]
+ ▕  Waiting for application startup.
+ ▕  Application startup complete.</code></pre></div>
 <div class="table-wrap"><table><thead><tr><th>출력</th><th>뜻</th></tr></thead><tbody><tr><td><code>Server started at http://127.0.0.1:8000</code></td><td>내 PC의 8000번 포트에서 요청을 기다리고 있습니다. 127.0.0.1은 내 컴퓨터 자신을 가리키는 주소입니다.</td></tr><tr><td><code>Documentation at .../docs</code></td><td>자동으로 만들어진 API 문서 주소입니다.</td></tr><tr><td><code>Will watch for changes</code></td><td>파일이 바뀌는지 지켜보다가, 저장하면 서버를 자동으로 다시 시작합니다.</td></tr><tr><td><code>Application startup complete.</code></td><td>앱이 요청을 받을 준비를 마쳤습니다.</td></tr></tbody></table></div>
 
 <h2>브라우저로 확인</h2>
