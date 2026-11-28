@@ -46,7 +46,7 @@ def create_book(book_in: BookCreate):
     BOOKS.append(book)
     return book</code></pre></div>
 
-<p><code>**book_in.model_dump()</code>는 딕셔너리의 내용을 펼쳐 넣는 문법입니다. 결과적으로 <code>{"id": 5, "title": ..., "author": ..., "price": ...}</code> 모양의 딕셔너리가 만들어집니다.</p>
+<p><code>**book_in.model_dump()</code>에 <code>**</code>는 딕셔너리 언패킹 연산자(Dictionary Unpacking Operator)로 딕셔너리의 내용을 펼쳐 넣는 문법입니다. 결과적으로 <code>{"id": 5, "title": ..., "author": ..., "price": ...}</code> 모양의 딕셔너리가 만들어집니다.</p>
 </li><li><h3>Swagger UI로 등록하기</h3>
 <p><code>/docs</code>에서 <code>POST /books</code>의 <strong>Try it out</strong>을 누르고 다음 JSON을 넣어 실행합니다.</p>
 <div class="codeblock"><pre><code>{
