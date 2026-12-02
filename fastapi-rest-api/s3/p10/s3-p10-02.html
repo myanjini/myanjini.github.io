@@ -34,7 +34,10 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False)</code></pre></div>
 <p><code>sqlite:///./books.db</code>는 "지금 폴더의 <code>books.db</code> 파일을 SQLite로 쓴다"는 주소입니다. <code>sessionmaker</code>는 세션을 찍어 내는 틀이고, <code>SessionLocal()</code>을 부를 때마다 새 세션이 만들어집니다.</p>
 
 <h2>모델 클래스</h2>
-<div class="codeblock"><pre><code>class Book(Base):
+<div class="codeblock"><pre><code>class Base(DeclarativeBase):
+    """모든 모델 클래스가 상속하는 기본 클래스입니다."""
+    
+    class Book(Base):
     __tablename__ = "books"
 
     id: Mapped[int] = mapped_column(primary_key=True)
