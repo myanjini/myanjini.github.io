@@ -21,7 +21,8 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S2-P7-03</span></div>
 <h1>라우터 분리하기</h1>
 
-<p class="lead">도서 API를 별도 파일로 옮길 때 쓰는 APIRouter의 사용법을 강사 화면으로 봅니다.</p>
+<!-- 기존: <p class="lead">도서 API를 별도 파일로 옮길 때 쓰는 APIRouter의 사용법을 강사 화면으로 봅니다.</p> -->
+<p class="lead">도서 API를 별도 파일로 옮길 때 쓰는 APIRouter의 사용법을 살펴봅니다.</p>
 <h2>APIRouter는 작은 app입니다</h2>
 <p><code>APIRouter</code>는 경로 연산을 모아 두는 묶음입니다. <code>app</code>과 쓰는 법이 거의 같아서, <code>@app.get</code>을 <code>@router.get</code>으로 바꾸기만 하면 됩니다.</p>
 <div class="codeblock"><span class="file">app/routers/books.py</span><pre><code>from fastapi import APIRouter
