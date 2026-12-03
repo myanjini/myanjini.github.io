@@ -87,6 +87,32 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .crumbs a { color: var(--ink-soft); }
 .crumbs .sep { margin: 0 0.4rem; color: var(--line); }
 
+/* 위쪽 이전, 다음 아이콘: 과정 이름과 현재 위치 사이 가운데에 둔다 */
+.topbar.has-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.topbar.has-pager .crumbs { justify-self: end; text-align: right; }
+.pager-top { display: flex; gap: 0.4rem; }
+.pager-top a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.pager-top a:hover, .pager-top a:focus-visible { border-color: var(--accent); color: var(--accent-ink); }
+.pager-top svg { width: 1rem; height: 1rem; }
+@media (max-width: 40rem) {
+  .topbar.has-pager { grid-template-columns: minmax(0, 1fr) auto; }
+  .topbar.has-pager .crumbs { grid-column: 1 / -1; justify-self: start; text-align: left; }
+}
+
 /* 파트 시간 막대: 한 파트 50분을 페이지별 시간 비율로 보여 준다 */
 .timebar {
   display: flex;
@@ -348,7 +374,7 @@ figcaption { margin-top: 0.4rem; color: var(--ink-soft); font-size: 0.88rem; }
   border-top: 1px solid var(--line);
 }
 .pager a, .pager span { display: block; max-width: 48%; text-decoration: none; }
-.pager .dir { display: block; color: var(--ink-soft); font-size: 0.85rem; }
+.pager .dir { display: block; max-width: none; color: var(--ink-soft); font-size: 0.85rem; }
 .pager .next { margin-left: auto; text-align: right; }
 .pager span { color: var(--ink-soft); }
 
