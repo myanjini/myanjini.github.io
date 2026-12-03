@@ -26,7 +26,7 @@
 <p class="lead">표지 업로드 코드가 파일 검사, 저장, 데이터베이스 반영으로 이어지는 흐름을 살펴보고, Swagger UI로 파일을 보냈을 때의 결과를 확인합니다.</p>
 
 <h2>파일 저장 담당: covers.py</h2>
-<p>파일을 다루는 코드는 <code>app/services/covers.py</code>에 따로 둡니다. 이 파일은 데이터베이스를 모르고 파일만 다룹니다.</p>
+<p>파일을 다루는 코드는 <code>app/services/covers.py</code>에 따로 둡니다. 이 코드는 업로드된 파일만 검사, 저장, 삭제하고, 데이터베이스는 다루지 않습니다.</p>
 <div class="codeblock"><span class="file">app/services/covers.py</span><pre><code>"""표지 파일 저장소: 파일 검사와 저장, 삭제를 맡습니다. 데이터베이스는 다루지 않습니다."""
 import uuid
 from datetime import datetime
