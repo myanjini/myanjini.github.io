@@ -56,7 +56,7 @@ def list_books(author: str | None = None, limit: int = 10):
 <div class="table-wrap"><table><thead><tr><th>요청</th><th>author</th><th>limit</th></tr></thead><tbody><tr><td><code>/books</code></td><td><code>None</code></td><td><code>10</code></td></tr><tr><td><code>/books?author=김하늘</code></td><td><code>"김하늘"</code></td><td><code>10</code></td></tr><tr><td><code>/books?author=김하늘&amp;limit=2</code></td><td><code>"김하늘"</code></td><td><code>2</code></td></tr><tr><td><code>/books?limit=many</code></td><td>-</td><td>422 오류</td></tr></tbody></table></div>
 
 <p><code>str | None = None</code>은 "문자열이거나 값이 없을 수 있고, 기본값은 없음"이라는 뜻입니다. 여러 쿼리 값은 <code>&amp;</code>로 이어서 보냅니다.</p>
-<div class="callout note"><p class="callout-title">FastAPI가 구분하는 규칙</p><p>매개변수 이름이 주소의 <code>{ }</code> 안에 있으면 경로 파라미터, 없으면 쿼리 파라미터입니다. 4교시에 배울 Pydantic 모델 타입이면 요청 본문에서 값을 받습니다.</p></div>
+<div class="callout note"><p class="callout-title">FastAPI가 구분하는 규칙</p><p>매개변수 이름이 주소의 <code>{ }</code> 안에 있으면 경로 파라미터, 없으면 쿼리 파라미터입니다. S1-P4에서 배울 Pydantic 모델 타입이면 요청 본문에서 값을 받습니다.</p></div>
 
 </main>
 <footer class="pager">

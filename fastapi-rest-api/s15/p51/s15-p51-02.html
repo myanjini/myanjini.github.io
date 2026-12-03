@@ -50,7 +50,7 @@
 }</code></pre></div>
 
 <h2>최종 운영용 Compose 파일</h2>
-<p>S3 설정, 로그 드라이버, 그리고 다음 파트(ALB)에서 필요한 <code>FORWARDED_ALLOW_IPS</code>까지 넣은 8일차 오전의 최종 파일입니다. 볼륨이 하나도 없다는 점에 주목합니다. 서버에 남는 데이터가 없으므로, 서버를 지우고 새로 만들어도 서비스가 그대로 이어집니다.</p>
+<p>S3 설정, 로그 드라이버, 그리고 다음 파트(ALB)에서 필요한 <code>FORWARDED_ALLOW_IPS</code>까지 넣은 S15의 최종 파일입니다. 볼륨이 하나도 없다는 점에 주목합니다. 서버에 남는 데이터가 없으므로, 서버를 지우고 새로 만들어도 서비스가 그대로 이어집니다.</p>
 <div class="codeblock"><span class="file">compose.prod.yaml</span><pre><code># 운영(EC2)용 Compose 파일
 # - 이미지는 ECR에서 받습니다. 어떤 이미지를 쓸지는 같은 폴더의 .env에 IMAGE=... 로 적습니다.
 # - 비밀 값(SECRET_KEY, DATABASE_URL)은 이 파일에도 .env에도 적지 않고, 앱이 Parameter Store에서 읽습니다.

@@ -79,7 +79,7 @@ def stock_report(
 </li><li><h3>같은 공격 다시 하기</h3>
 <div class="table-wrap"><table><thead><tr><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>keyword</code>에 공격 값</td><td>200, <code>[]</code>. 그런 제목의 도서가 없을 뿐입니다.</td><td><input data-save="s4" aria-label="내 결과"></td></tr><tr><td><code>keyword</code>에 <code>파이썬</code></td><td>정상 결과</td><td><input data-save="s5" aria-label="내 결과"></td></tr><tr><td><code>order_by</code>에 <code>stock; DROP TABLE books</code></td><td>422, <code>Input should be 'title' or 'stock'</code></td><td><input data-save="s6" aria-label="내 결과"></td></tr></tbody></table></div>
 </li><li><h3>회귀 테스트 남기기</h3>
-<p><code>tests/test_attacks.py</code>를 새로 만듭니다. 이 파일에 오늘 고친 약점을 하나씩 테스트로 쌓아 갑니다. 4일차에 만든 CI가 있으므로, 나중에 누가 보고서 코드를 다시 문자열 조립으로 바꾸면 푸시하는 순간 실패로 알려 줍니다.</p>
+<p><code>tests/test_attacks.py</code>를 새로 만듭니다. 이 파일에 앞으로 고칠 약점을 하나씩 테스트로 쌓아 갑니다. S7에서 만든 CI가 있으므로, 나중에 누가 보고서 코드를 다시 문자열 조립으로 바꾸면 푸시하는 순간 실패로 알려 줍니다.</p>
 <div class="codeblock"><span class="file">tests/test_attacks.py</span><pre><code>"""보안약점을 고친 뒤 다시 생기지 않는지 확인하는 테스트"""
 import pytest
 

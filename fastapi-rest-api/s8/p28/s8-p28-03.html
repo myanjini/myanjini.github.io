@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S8. 컨테이너와 로그</a><span class="sep">/</span><span>S8-P28 로깅과 모니터링 기초</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s8-p28-01.html" style="flex:10" data-type="주요 개념" title="로그가 필요한 이유 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s8-p28-02.html" style="flex:10" data-type="주요 개념" title="logging 설정과 요청 ID (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s8-p28-03.html" style="flex:20" data-type="실습" title="API에 로깅 적용 (20분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s8-p28-04.html" style="flex:5" data-type="실습" title="헬스 체크 확장 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s8-p28-05.html" style="flex:5" data-type="정리" title="정리: 4일차 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s8-p28-01.html" style="flex:10" data-type="주요 개념" title="로그가 필요한 이유 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s8-p28-02.html" style="flex:10" data-type="주요 개념" title="logging 설정과 요청 ID (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s8-p28-03.html" style="flex:20" data-type="실습" title="API에 로깅 적용 (20분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s8-p28-04.html" style="flex:5" data-type="실습" title="헬스 체크 확장 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s8-p28-05.html" style="flex:5" data-type="정리" title="정리: S7~S8 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S8-P28-03</span></div>
@@ -83,7 +83,7 @@ async def log_requests(request: Request, call_next):
     except Exception:
         info["duration_ms"] = round((time.perf_counter() - start) * 1000, 1)
         logger.exception("처리하지 못한 오류", extra={**info, "status": 500})
-        raise  # 응답은 FastAPI의 기본 처리에 맡깁니다. 5일차에 안전한 오류 응답으로 바꿉니다.
+        raise  # 응답은 FastAPI의 기본 처리에 맡깁니다. S10에서 안전한 오류 응답으로 바꿉니다.
     duration_ms = round((time.perf_counter() - start) * 1000, 1)
     response.headers["X-Request-ID"] = request_id_var.get()
     response.headers["X-Process-Time"] = f"{duration_ms}ms"

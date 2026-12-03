@@ -15,15 +15,15 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S2. 응답 설계와 프로젝트 구조</a><span class="sep">/</span><span>S2-P7 APIRouter로 프로젝트 구조화하기</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s2-p7-01.html" style="flex:5" data-type="주요 개념" title="단일 파일의 한계 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s2-p7-02.html" style="flex:10" data-type="주요 개념" title="폴더 구조와 역할 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s2-p7-03.html" style="flex:10" data-type="주요 개념" title="라우터 분리하기 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s2-p7-04.html" style="flex:20" data-type="실습" title="도서 API 구조화 (20분)" aria-current="page"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s2-p7-05.html" style="flex:5" data-type="정리" title="정리: 1일차 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s2-p7-01.html" style="flex:5" data-type="주요 개념" title="단일 파일의 한계 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s2-p7-02.html" style="flex:10" data-type="주요 개념" title="폴더 구조와 역할 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s2-p7-03.html" style="flex:10" data-type="주요 개념" title="라우터 분리하기 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s2-p7-04.html" style="flex:20" data-type="실습" title="도서 API 구조화 (20분)" aria-current="page"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s2-p7-05.html" style="flex:5" data-type="정리" title="정리: S1~S2 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S2-P7-04</span></div>
 <h1>도서 API 구조화</h1>
 
-<p class="lead"><code>main.py</code>의 코드를 역할별 파일로 옮겨 1일차 완성 코드를 만듭니다. 옮긴 뒤에도 API의 동작은 전혀 바뀌지 않아야 합니다.</p>
+<p class="lead"><code>main.py</code>의 코드를 역할별 파일로 옮겨 S1~S2의 완성 코드를 만듭니다. 옮긴 뒤에도 API의 동작은 전혀 바뀌지 않아야 합니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>APIRouter와 패키지 구조로 도서 API를 나누고, 나누기 전과 같은 결과가 나오는지 확인할 수 있습니다.</p></div>
-<div class="callout note"><p class="callout-title">평가 안내</p><p>이 실습의 결과물은 1일차 실습 결과물 평가(5%) 대상입니다. 패키지 구조로 나눈 뒤에도 S2-P6-04의 점검 시나리오가 모두 같은 결과로 나오는지 확인합니다.</p></div>
+<div class="callout note"><p class="callout-title">평가 안내</p><p>이 실습의 결과물은 실습 결과물 평가(5%) 대상입니다. 패키지 구조로 나눈 뒤에도 S2-P6-04의 점검 시나리오가 모두 같은 결과로 나오는지 확인합니다.</p></div>
 <ol class="steps"><li><h3>서버 끄고 폴더 만들기</h3>
 <p>실행 중인 서버를 <code>Ctrl + C</code>로 끄고, <code>book-api</code> 안에 <code>app</code> 폴더와 <code>app/routers</code> 폴더를 만듭니다. 두 폴더에 빈 <code>__init__.py</code> 파일을 하나씩 만듭니다.</p>
 </li><li><h3>오류, 모델, 데이터 파일 만들기</h3>
@@ -188,12 +188,12 @@ app.include_router(books.router)</code></pre></div>
 
 <h2>문제 해결</h2>
 <div class="table-wrap"><table><thead><tr><th>증상</th><th>원인과 해결</th></tr></thead><tbody><tr><td><code>No module named 'app'</code></td><td>명령을 <code>app</code> 폴더 안에서 실행했습니다. 바깥의 <code>book-api</code> 폴더로 이동해 실행합니다.</td></tr><tr><td><code>cannot import name 'BOOKS'</code> 같은 오류</td><td>옮긴 파일 이름이나 가져오기 경로의 철자를 확인합니다. 파일 이름과 <code>from app.???</code>가 같아야 합니다.</td></tr><tr><td>문서에서 도서 API가 사라짐</td><td><code>app.include_router(books.router)</code>가 빠졌습니다.</td></tr><tr><td>주소가 <code>/books/books</code>로 나옴</td><td>prefix를 지정해 놓고 경로에도 <code>/books</code>를 그대로 남겼습니다.</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p7-done</code> 브랜치(1일차 완성 코드)에 있습니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p7-done</code> 브랜치에 있습니다.</p></div>
 
 </main>
 <footer class="pager">
   <a class="prev" href="../../s2/p7/s2-p7-03.html"><span class="dir">이전</span>S2-P7-03 라우터 분리하기</a>
-  <a class="next" href="../../s2/p7/s2-p7-05.html"><span class="dir">다음</span>S2-P7-05 정리: 1일차 마무리</a>
+  <a class="next" href="../../s2/p7/s2-p7-05.html"><span class="dir">다음</span>S2-P7-05 정리: S1~S2 마무리</a>
 </footer>
 <script src="../../assets/js/main.js"></script>
 </body>

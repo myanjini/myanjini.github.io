@@ -21,7 +21,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S12-P41-03</span></div>
 <h1>IAM 역할 만들기</h1>
 
-<p class="lead">7일차에 만들 EC2 서버가 맡을 IAM 역할을 미리 만듭니다. 서버가 해야 할 일은 세 가지입니다. Session Manager로 접속을 받고, ECR에서 이미지를 내려받고, Parameter Store에서 도서 API의 비밀 값을 읽습니다. 이 세 가지만 허용하는 역할을 만듭니다.</p>
+<p class="lead">S13에서 만들 EC2 서버가 맡을 IAM 역할을 미리 만듭니다. 서버가 해야 할 일은 세 가지입니다. Session Manager로 접속을 받고, ECR에서 이미지를 내려받고, Parameter Store에서 도서 API의 비밀 값을 읽습니다. 이 세 가지만 허용하는 역할을 만듭니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>EC2용 IAM 역할을 만들고, 꼭 필요한 권한만 붙일 수 있습니다.</p></div>
 
 <h2>붙일 정책</h2>
@@ -57,7 +57,7 @@ aws iam list-role-policies --role-name book-api-ec2-role
 <p><code>list-attached-role-policies</code>는 역할에 붙인 관리형 정책을, <code>list-role-policies</code>는 역할 안에 직접 쓴 인라인 정책을 보여 줍니다.</p></li></ol>
 <div class="table-wrap"><table><thead><tr><th>확인</th><th>내 결과</th></tr></thead><tbody><tr><td>역할 ARN</td><td><input data-save="rolearn" aria-label="내 결과"></td></tr><tr><td>붙은 관리형 정책 수(2)</td><td><input data-save="attached" aria-label="내 결과"></td></tr><tr><td>인라인 정책 이름</td><td><input data-save="inline" aria-label="내 결과"></td></tr></tbody></table></div>
 <ul class="checklist"><li><label><input type="checkbox" data-save="p41c1"> <span>신뢰 정책이 EC2 서비스만 허용한다(역할의 "신뢰 관계" 탭).</span></label></li><li><label><input type="checkbox" data-save="p41c2"> <span>관리형 정책 2개와 인라인 정책 1개만 붙어 있다.</span></label></li><li><label><input type="checkbox" data-save="p41c3"> <span>인라인 정책의 Resource가 내 계정 ID와 /book-api/*로 되어 있다.</span></label></li><li><label><input type="checkbox" data-save="p41c4"> <span>Owner 태그를 붙였다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">콘솔이 만들어 주는 인스턴스 프로파일</p><p>EC2에 역할을 붙일 때는 사실 역할을 담는 "인스턴스 프로파일"이라는 그릇을 붙입니다. 콘솔에서 EC2 사용 사례로 역할을 만들면 같은 이름의 인스턴스 프로파일이 자동으로 함께 만들어지므로 따로 할 일은 없습니다. 7일차에 EC2를 만들 때 이 이름을 고릅니다.</p></div>
+<div class="callout note"><p class="callout-title">콘솔이 만들어 주는 인스턴스 프로파일</p><p>EC2에 역할을 붙일 때는 사실 역할을 담는 "인스턴스 프로파일"이라는 그릇을 붙입니다. 콘솔에서 EC2 사용 사례로 역할을 만들면 같은 이름의 인스턴스 프로파일이 자동으로 함께 만들어지므로 따로 할 일은 없습니다. S13에서 EC2를 만들 때 이 이름을 고릅니다.</p></div>
 
 </main>
 <footer class="pager">

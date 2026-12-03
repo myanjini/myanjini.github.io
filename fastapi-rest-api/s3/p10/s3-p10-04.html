@@ -37,7 +37,7 @@ from app.database import Base, engine
 from app.errors import AppError
 from app.routers import books
 
-# 아직 없는 테이블을 만듭니다. 2일차 오후(S4-P14)에 Alembic으로 바꿉니다.
+# 아직 없는 테이블을 만듭니다. S4-P14에서 Alembic으로 바꿉니다.
 Base.metadata.create_all(bind=engine)</code></pre></div>
 </li><li><h3>서버 실행과 파일 확인</h3>
 <div class="codeblock term"><pre><code>fastapi dev app/main.py</code></pre></div>

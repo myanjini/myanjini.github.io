@@ -21,11 +21,11 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>5분</span><span>S10-P33-04</span></div>
 <h1>전송 구간 보호</h1>
 
-<p class="lead">저장을 아무리 잘 해도 오가는 길에서 새면 소용없습니다. 비밀번호와 토큰이 지나가는 길을 보호하는 방법을 정리합니다. 실제 적용은 8일차에 합니다.</p>
+<p class="lead">저장을 아무리 잘 해도 오가는 길에서 새면 소용없습니다. 비밀번호와 토큰이 지나가는 길을 보호하는 방법을 정리합니다. 실제 적용은 S15에서 합니다.</p>
 
 <h2>HTTPS</h2>
 <p>HTTP는 내용을 그대로 보내므로 같은 와이파이, 회사 네트워크, 중간의 통신 장비에서 로그인 요청의 비밀번호와 응답의 토큰을 그대로 볼 수 있습니다. <strong>HTTPS</strong>는 TLS로 통신을 암호화하고, 접속한 서버가 진짜인지 인증서로 확인합니다. KISA 가이드의 중요정보 평문 전송 약점을 막는 기본 방법입니다.</p>
-<div class="table-wrap"><table><thead><tr><th>구간</th><th>보호 방법</th><th>이 과정</th></tr></thead><tbody><tr><td>사용자와 서버 사이</td><td>HTTPS(TLS 인증서)</td><td>8일차 로드 밸런서에 ACM 인증서 적용(S15-P52-04)</td></tr><tr><td>서버와 데이터베이스 사이</td><td>데이터베이스 연결 암호화</td><td>7일차 RDS 전송 구간 SSL(S13-P46-04)</td></tr><tr><td>서버와 외부 서비스 사이</td><td>https 주소만 사용</td><td>S9-P31-04의 URL 검사</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>구간</th><th>보호 방법</th><th>이 과정</th></tr></thead><tbody><tr><td>사용자와 서버 사이</td><td>HTTPS(TLS 인증서)</td><td>S15의 로드 밸런서에 ACM 인증서 적용(S15-P52-04)</td></tr><tr><td>서버와 데이터베이스 사이</td><td>데이터베이스 연결 암호화</td><td>S13의 RDS 전송 구간 SSL(S13-P46-04)</td></tr><tr><td>서버와 외부 서비스 사이</td><td>https 주소만 사용</td><td>S9-P31-04의 URL 검사</td></tr></tbody></table></div>
 
 <h2>HSTS</h2>
 <p>사용자가 주소창에 <code>http://</code>로 들어오면 첫 요청은 암호화되지 않은 채 갑니다. <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code> 헤더를 받은 브라우저는 그 뒤 1년 동안 이 사이트에 항상 HTTPS로만 접속합니다. 이 헤더는 HTTPS 응답에만 의미가 있으므로 HTTPS를 적용하는 곳에서 함께 설정합니다.</p>

@@ -22,7 +22,7 @@
 <h1>현재 사용자 의존성</h1>
 <div class="goal"><p><strong>이 파트의 학습 목표</strong>현재 사용자 의존성으로 API를 보호하고 소유자와 역할에 따라 권한을 검사할 수 있습니다.</p></div>
 
-<p class="lead">보호된 API마다 "토큰을 꺼내고, 검증하고, 사용자를 찾는" 코드를 반복해 쓸 수는 없습니다. 2일차에 배운 의존성으로 이 일을 한곳에 모읍니다.</p>
+<p class="lead">보호된 API마다 "토큰을 꺼내고, 검증하고, 사용자를 찾는" 코드를 반복해 쓸 수는 없습니다. S3에서 배운 의존성으로 이 일을 한곳에 모읍니다.</p>
 
 <h2>토큰 검증 함수</h2>
 <div class="codeblock"><span class="file">app/security.py</span><pre><code>def decode_access_token(token: str) -&gt; int | None:

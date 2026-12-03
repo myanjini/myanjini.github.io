@@ -40,10 +40,10 @@ git add .
 git commit -m "Parameter Store에서 비밀 값 읽기"
 git push</code></pre></div>
 </li><li><h3>Parameter Store에 등록</h3>
-<p>새 비밀 키를 만듭니다. 오전에 서버에서 만든 값은 파일에 평문으로 있었으므로, 옮기는 김에 새 값으로 바꿉니다.</p>
+<p>새 비밀 키를 만듭니다. S13에서 서버에 만든 값은 파일에 평문으로 있었으므로, 옮기는 김에 새 값으로 바꿉니다.</p>
 <div class="codeblock term"><pre><code>python -c "import secrets; print(secrets.token_urlsafe(32))"</code></pre></div>
 
-<p>콘솔에서 앞 페이지의 표대로 두 파라미터를 만듭니다. <code>/book-api/DATABASE_URL</code>의 값은 오전에 <code>~/book-api.env</code>에 적은 RDS 주소(<code>postgresql+psycopg://bookapi:...@...:5432/bookapi?sslmode=require</code>) 그대로입니다. 그다음 CLI로 등록 결과를 확인합니다. <code>--with-decryption</code>을 붙이지 않았으므로 값은 암호화된 채로 보입니다.</p>
+<p>콘솔에서 앞 페이지의 표대로 두 파라미터를 만듭니다. <code>/book-api/DATABASE_URL</code>의 값은 S13에서 <code>~/book-api.env</code>에 적은 RDS 주소(<code>postgresql+psycopg://bookapi:...@...:5432/bookapi?sslmode=require</code>) 그대로입니다. 그다음 CLI로 등록 결과를 확인합니다. <code>--with-decryption</code>을 붙이지 않았으므로 값은 암호화된 채로 보입니다.</p>
 <div class="codeblock term"><pre><code>aws ssm get-parameters --names /book-api/SECRET_KEY /book-api/DATABASE_URL --query "Parameters[].[Name,Type,Version]" --output table
 ------------------------------------------------
 |                 GetParameters                |
@@ -82,7 +82,7 @@ docker run -d --name book-api -p 8000:8000 \
 curl -s localhost:8000/health
 {"status":"ok","database":"ok"}</code></pre></div>
 
-<p>환경 변수로 넣은 것은 비밀이 아닌 세 가지뿐입니다. 컨테이너가 시작하면서 Parameter Store에서 비밀 키와 DB 주소를 읽어 RDS에 연결했습니다. 비밀 키를 바꿨으므로 오전에 받은 토큰은 더 이상 쓸 수 없습니다. 다시 로그인합니다.</p>
+<p>환경 변수로 넣은 것은 비밀이 아닌 세 가지뿐입니다. 컨테이너가 시작하면서 Parameter Store에서 비밀 키와 DB 주소를 읽어 RDS에 연결했습니다. 비밀 키를 바꿨으므로 앞에서 받은 토큰은 더 이상 쓸 수 없습니다. 다시 로그인합니다.</p>
 </li><li><h3>비밀 값 파일 지우고 확인</h3><div class="codeblock term"><pre><code>rm ~/book-api.env
 docker inspect book-api --format "{{json .Config.Env}}"
 ["SSM_PREFIX=/book-api/","AWS_DEFAULT_REGION=ap-northeast-2","APP_ENV=development","PATH=...","LANG=C.UTF-8",...]

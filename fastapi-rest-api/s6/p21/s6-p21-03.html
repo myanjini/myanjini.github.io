@@ -12,10 +12,10 @@
 <body data-page="S6-P21-03">
 <header class="topbar">
   <a class="course" href="../../index.html">FastAPI로 배우는 REST API 백엔드 개발</a>
-  <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S6. 서비스 계층과 기능 확장</a><span class="sep">/</span><span>S6-P21 3일차 통합 실습: 도서 대여 기능</span></nav>
+  <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S6. 서비스 계층과 기능 확장</a><span class="sep">/</span><span>S6-P21 통합 실습: 도서 대여 기능</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s6-p21-01.html" style="flex:5" data-type="주요 개념" title="과제 안내 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s6-p21-02.html" style="flex:10" data-type="실습" title="대여 모델과 API 설계 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s6-p21-03.html" style="flex:25" data-type="실습" title="대여, 반납 구현 (25분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">25분</span></a><a href="s6-p21-04.html" style="flex:5" data-type="주요 개념" title="강사 풀이와 흔한 실수 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s6-p21-05.html" style="flex:5" data-type="정리" title="정리: 3일차 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s6-p21-01.html" style="flex:5" data-type="주요 개념" title="과제 안내 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s6-p21-02.html" style="flex:10" data-type="실습" title="대여 모델과 API 설계 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s6-p21-03.html" style="flex:25" data-type="실습" title="대여, 반납 구현 (25분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">25분</span></a><a href="s6-p21-04.html" style="flex:5" data-type="주요 개념" title="강사 풀이와 흔한 실수 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s6-p21-05.html" style="flex:5" data-type="정리" title="정리: S5~S6 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>25분</span><span>S6-P21-03</span></div>
@@ -23,7 +23,7 @@
 
 <p class="lead">설계를 바탕으로 직접 구현합니다. 먼저 힌트 없이 시도하고, 15분이 지나도 막히는 단계만 힌트를 펼칩니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>마이그레이션, 서비스 계층, 트랜잭션, 권한 검사를 결합해 대여와 반납 API를 구현할 수 있습니다.</p></div>
-<div class="callout note"><p class="callout-title">평가 안내</p><p>이 실습의 결과물은 3일차 실습 결과물 평가(5%) 대상입니다. 강사 풀이(S6-P21-04)를 보기 전에 제출한 코드로, S6-P21-02의 시험 표대로 대여와 반납이 동작하는지 확인합니다.</p></div>
+<div class="callout note"><p class="callout-title">평가 안내</p><p>이 실습의 결과물은 실습 결과물 평가(5%) 대상입니다. 강사 풀이(S6-P21-04)를 보기 전에 제출한 코드로, S6-P21-02의 시험 표대로 대여와 반납이 동작하는지 확인합니다.</p></div>
 <ol class="steps"><li><h3>Loan 모델과 리비전</h3>
 <p><code>app/models.py</code> 맨 아래에 <code>Loan</code>을 추가하고 리비전을 만들어 적용합니다.</p>
 <details><summary>힌트 보기</summary><div class="answer"><div class="codeblock"><span class="file">app/models.py</span><pre><code>class Loan(Base):

@@ -25,7 +25,7 @@
 <p class="lead">인증과 권한을 시험하려면 서로 다른 사용자가 여럿 필요합니다. 필요할 때마다 사용자를 만들어 주는 fixture를 설계합니다.</p>
 
 <h2>무엇을 시험하나요</h2>
-<p>3일차 시험 표를 떠올리면 시험할 목록이 나옵니다. 정상 흐름만이 아니라 막혀야 할 요청이 정말 막히는지 확인하는 것이 인증 테스트의 핵심입니다.</p>
+<p>S6의 시험 표를 떠올리면 시험할 목록이 나옵니다. 정상 흐름만이 아니라 막혀야 할 요청이 정말 막히는지 확인하는 것이 인증 테스트의 핵심입니다.</p>
 <div class="table-wrap"><table><thead><tr><th>분류</th><th>시험할 내용</th><th>필요한 사용자</th></tr></thead><tbody><tr><td>정상</td><td>로그인하면 토큰을 받고, 그 토큰으로 <code>/auth/me</code>가 200</td><td>1명</td></tr><tr><td>인증 실패</td><td>토큰 없음, 위조한 토큰, 틀린 비밀번호는 401</td><td>0~1명</td></tr><tr><td>인가 실패</td><td>남의 도서를 수정하면 403</td><td>2명(주인, 다른 사람)</td></tr><tr><td>관리자</td><td>관리자는 남의 도서를 수정할 수 있음</td><td>2명(주인, 관리자)</td></tr><tr><td>토큰 수명</td><td>리프레시 토큰은 한 번만 쓸 수 있고, 로그아웃하면 재발급할 수 없음</td><td>1명</td></tr></tbody></table></div>
 
 <h2>사용자를 만들어 주는 함수를 주는 fixture</h2>
@@ -51,7 +51,7 @@ def make_user(client, db_session):
 def auth_headers(make_user):
     """일반 사용자 한 명의 Authorization 헤더"""
     return make_user("tester@example.com")</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>코드</th><th>하는 일</th></tr></thead><tbody><tr><td><code>_make_user(email, role)</code></td><td>가입, 필요하면 역할 변경, 로그인까지 하고 헤더를 돌려줍니다. 테스트 안에서 원하는 만큼 부를 수 있습니다.</td></tr><tr><td><code>db_session</code>으로 역할 변경</td><td>관리자를 만드는 API는 없습니다(S5-P17). 3일차에 <code>make_admin</code> 도구로 데이터베이스를 직접 고쳤던 것처럼, 테스트도 데이터베이스를 직접 고칩니다.</td></tr><tr><td><code>auth_headers</code></td><td><code>make_user</code>를 써서 다시 만듭니다. 이름이 같으므로 도서 테스트는 고치지 않아도 됩니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>코드</th><th>하는 일</th></tr></thead><tbody><tr><td><code>_make_user(email, role)</code></td><td>가입, 필요하면 역할 변경, 로그인까지 하고 헤더를 돌려줍니다. 테스트 안에서 원하는 만큼 부를 수 있습니다.</td></tr><tr><td><code>db_session</code>으로 역할 변경</td><td>관리자를 만드는 API는 없습니다(S5-P17). S6에서 <code>make_admin</code> 도구로 데이터베이스를 직접 고쳤던 것처럼, 테스트도 데이터베이스를 직접 고칩니다.</td></tr><tr><td><code>auth_headers</code></td><td><code>make_user</code>를 써서 다시 만듭니다. 이름이 같으므로 도서 테스트는 고치지 않아도 됩니다.</td></tr></tbody></table></div>
 
 <p>테스트에서는 다음처럼 씁니다.</p>
 <div class="codeblock"><pre><code>def test_update_others_book_returns_403(client, make_user, author_id):

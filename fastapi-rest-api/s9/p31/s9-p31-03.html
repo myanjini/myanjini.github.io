@@ -21,12 +21,12 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S9-P31-03</span></div>
 <h1>업로드 API 보안 강화</h1>
 
-<p class="lead">이미지로 위장한 HTML 파일이 3일차 업로드 API를 통과하는 것을 직접 확인하고, 내용 기반 검사를 추가해 막습니다.</p>
+<p class="lead">이미지로 위장한 HTML 파일이 S6의 업로드 API를 통과하는 것을 직접 확인하고, 내용 기반 검사를 추가해 막습니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>업로드 API에 파일 내용 기반 형식 검사, 파일 이름 다듬기, nosniff 헤더를 적용할 수 있습니다.</p></div>
 <ol class="steps"><li><h3>위장 파일 만들고 올려 보기</h3>
 <div class="codeblock term"><pre><code>python -c "open('cover.png', 'wb').write(b'&lt;html&gt;&lt;script&gt;alert(document.cookie)&lt;/script&gt;&lt;/html&gt;')"</code></pre></div>
 
-<p>서버를 실행하고 user1으로 로그인해, 내가 등록한 도서에 <code>cover.png</code>를 올립니다. 3일차 코드에서는 200과 함께 <code>cover_url</code>이 돌아옵니다. <code>uploads/covers</code> 폴더에서 새로 생긴 파일을 메모장으로 열면 HTML이 그대로 들어 있습니다.</p>
+<p>서버를 실행하고 user1으로 로그인해, 내가 등록한 도서에 <code>cover.png</code>를 올립니다. S6의 코드에서는 200과 함께 <code>cover_url</code>이 돌아옵니다. <code>uploads/covers</code> 폴더에서 새로 생긴 파일을 메모장으로 열면 HTML이 그대로 들어 있습니다.</p>
 <div class="table-wrap"><table><thead><tr><th>확인</th><th>내 결과</th></tr></thead><tbody><tr><td>강화 전 응답 상태</td><td><input data-save="u1" aria-label="내 결과"></td></tr></tbody></table></div>
 </li><li><h3>nosniff 헤더 추가</h3>
 <p>앞 파트의 <code>add_security_headers</code> 미들웨어를 <code>app/main.py</code>의 다른 미들웨어 아래에 추가합니다. 이제 모든 응답에 <code>x-content-type-options: nosniff</code>가 붙고, 위장 파일을 열어도 브라우저는 <code>image/png</code>로만 다루어 깨진 이미지로 보여 줍니다.</p>

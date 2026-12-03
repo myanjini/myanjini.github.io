@@ -65,7 +65,7 @@ class Membership(Base):
 <div class="codeblock"><span class="file">app/schemas.py에 추가</span><pre><code>class StudyCreate(InputModel):
     """모임 등록 입력 모델"""
     title: str = Field(min_length=1, max_length=100, examples=["FastAPI 주말 스터디"])
-    description: str = Field(default="", max_length=1000, examples=["토요일 오전에 교안을 함께 읽습니다."])
+    description: str = Field(default="", max_length=1000, examples=["토요일마다 교안을 함께 읽습니다."])
     capacity: int = Field(ge=2, le=50, examples=[6])
 
 

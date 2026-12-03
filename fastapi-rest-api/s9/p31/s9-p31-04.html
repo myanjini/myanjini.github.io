@@ -30,10 +30,10 @@ subprocess.run(f"convert {path} -resize 200x200 {thumb_path}", shell=True)</code
 <div class="codeblock"><pre><code># 안전한 코드: 명령과 인자를 목록으로 나눠 넘기면 셸을 거치지 않습니다.
 subprocess.run(["convert", str(path), "-resize", "200x200", str(thumb_path)], check=True)</code></pre></div>
 
-<p>목록으로 넘기면 각 값은 프로그램에 전달되는 인자 하나일 뿐이고, 셸이 해석하지 않습니다. <code>shell=True</code>와 <code>os.system()</code>은 쓰지 않는 것을 원칙으로 합니다. 6일차의 자동 점검 도구(bandit)도 이 코드를 찾아냅니다.</p>
+<p>목록으로 넘기면 각 값은 프로그램에 전달되는 인자 하나일 뿐이고, 셸이 해석하지 않습니다. <code>shell=True</code>와 <code>os.system()</code>은 쓰지 않는 것을 원칙으로 합니다. S11의 자동 점검 도구(bandit)도 이 코드를 찾아냅니다.</p>
 
 <h2>서버사이드 요청 위조(SSRF)</h2>
-<p>"표지 이미지를 URL로 등록하기" 기능을 만들면, 서버가 사용자가 준 주소로 직접 요청을 보냅니다. 공격자가 <code>http://169.254.169.254/latest/meta-data/</code> 같은 주소를 주면 어떻게 될까요? 이 주소는 AWS EC2 안에서만 닿는 서버 정보 주소로, 서버에 부여된 권한 정보를 내줄 수 있습니다. 공격자는 바깥에서 닿을 수 없는 내부 주소를 우리 서버를 시켜 대신 부르게 됩니다. 이것이 <strong>서버사이드 요청 위조</strong>이며, 7일차에 서버를 AWS로 옮기면 실제 위험이 됩니다.</p>
+<p>"표지 이미지를 URL로 등록하기" 기능을 만들면, 서버가 사용자가 준 주소로 직접 요청을 보냅니다. 공격자가 <code>http://169.254.169.254/latest/meta-data/</code> 같은 주소를 주면 어떻게 될까요? 이 주소는 AWS EC2 안에서만 닿는 서버 정보 주소로, 서버에 부여된 권한 정보를 내줄 수 있습니다. 공격자는 바깥에서 닿을 수 없는 내부 주소를 우리 서버를 시켜 대신 부르게 됩니다. 이것이 <strong>서버사이드 요청 위조</strong>이며, S13에서 서버를 AWS로 옮기면 실제 위험이 됩니다.</p>
 <div class="codeblock"><span class="file">검사 함수 예시</span><pre><code>import ipaddress
 import socket
 from urllib.parse import urlparse
@@ -48,7 +48,7 @@ def check_public_url(url: str) -&gt; None:
         ip = ipaddress.ip_address(sockaddr[0])
         if not ip.is_global:  # 127.0.0.1, 10.x.x.x, 169.254.169.254 같은 내부 주소
             raise AppError(422, "INVALID_URL", "내부 주소로는 요청할 수 없습니다.")</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>추가로 지킬 것</th><th>이유</th></tr></thead><tbody><tr><td>허용하는 도메인 목록이 있다면 그것을 씁니다.</td><td>내부 주소를 막는 것보다 "이 도메인만"이 더 안전합니다.</td></tr><tr><td>요청할 때 리디렉션을 따라가지 않습니다.</td><td>처음 주소는 공개 주소여도 내부 주소로 넘겨 보낼 수 있습니다.</td></tr><tr><td>검사한 IP로 요청합니다.</td><td>검사할 때와 요청할 때 도메인이 다른 IP를 가리키게 바꾸는 공격이 있습니다.</td></tr><tr><td>EC2에서는 IMDSv2를 씁니다.</td><td>서버 정보 주소를 토큰 없이는 못 읽게 합니다. 7일차에 설정합니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>추가로 지킬 것</th><th>이유</th></tr></thead><tbody><tr><td>허용하는 도메인 목록이 있다면 그것을 씁니다.</td><td>내부 주소를 막는 것보다 "이 도메인만"이 더 안전합니다.</td></tr><tr><td>요청할 때 리디렉션을 따라가지 않습니다.</td><td>처음 주소는 공개 주소여도 내부 주소로 넘겨 보낼 수 있습니다.</td></tr><tr><td>검사한 IP로 요청합니다.</td><td>검사할 때와 요청할 때 도메인이 다른 IP를 가리키게 바꾸는 공격이 있습니다.</td></tr><tr><td>EC2에서는 IMDSv2를 씁니다.</td><td>서버 정보 주소를 토큰 없이는 못 읽게 합니다. S13~S14에서 설정합니다.</td></tr></tbody></table></div>
 
 </main>
 <footer class="pager">

@@ -21,7 +21,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>25분</span><span>S16-P54-03</span></div>
 <h1>내 환경 점검과 조치</h1>
 
-<p class="lead"><a href="../../appendix/appendix-c.html">부록 C</a> 점검표로 내 배포 환경을 하나씩 확인하고, "아니요"가 나온 항목을 조치합니다. 이 작성본이 8일차 평가 대상입니다.</p>
+<p class="lead"><a href="../../appendix/appendix-c.html">부록 C</a> 점검표로 내 배포 환경을 하나씩 확인하고, "아니요"가 나온 항목을 조치합니다. 이 작성본이 S15~S16의 평가 대상입니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>점검표의 항목마다 근거를 들어 확인하고, 과다 권한과 열린 설정을 조치할 수 있습니다.</p></div>
 <p><a href="../../assets/files/deploy-security-checklist.md" download>부록 C 점검표 양식 내려받기(Markdown)</a></p>
 <ol class="steps"><li><h3>애플리케이션 항목(1~7)</h3><div class="table-wrap"><table><thead><tr><th>번호</th><th>확인 방법</th></tr></thead><tbody><tr><td>1</td><td><code>git log -p | grep -c -E "SECRET_KEY=.{20,}"</code>가 0, 서버 <code>.env</code>에 IMAGE와 COVER_BUCKET만, <code>docker inspect</code>에 비밀 값 없음(S14-P49-04)</td></tr><tr><td>2</td><td>ALB로 <code>/books/abc</code>(잘못된 경로 값)를 요청해 422 본문에 입력 값과 내부 정보가 없는지, <code>X-Request-ID</code>만 있는지</td></tr><tr><td>3</td><td><code>curl -o /dev/null -w "%{http_code}" $ALB/docs</code>가 404</td></tr><tr><td>4</td><td>아래 CORS 확인 명령</td></tr><tr><td>5</td><td>틀린 비밀번호 6번에 429, 액세스 토큰 만료 15분(설정값)</td></tr><tr><td>6</td><td><code>.txt</code> 업로드가 415, S3 퍼블릭 액세스 차단 4개 true</td></tr><tr><td>7</td><td>최근 배포 실행(Actions)의 bandit, pip-audit 단계가 성공</td></tr></tbody></table></div>

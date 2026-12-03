@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S8. 컨테이너와 로그</a><span class="sep">/</span><span>S8-P28 로깅과 모니터링 기초</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s8-p28-01.html" style="flex:10" data-type="주요 개념" title="로그가 필요한 이유 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s8-p28-02.html" style="flex:10" data-type="주요 개념" title="logging 설정과 요청 ID (10분)" aria-current="page"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s8-p28-03.html" style="flex:20" data-type="실습" title="API에 로깅 적용 (20분)"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s8-p28-04.html" style="flex:5" data-type="실습" title="헬스 체크 확장 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s8-p28-05.html" style="flex:5" data-type="정리" title="정리: 4일차 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s8-p28-01.html" style="flex:10" data-type="주요 개념" title="로그가 필요한 이유 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s8-p28-02.html" style="flex:10" data-type="주요 개념" title="logging 설정과 요청 ID (10분)" aria-current="page"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s8-p28-03.html" style="flex:20" data-type="실습" title="API에 로깅 적용 (20분)"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s8-p28-04.html" style="flex:5" data-type="실습" title="헬스 체크 확장 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s8-p28-05.html" style="flex:5" data-type="정리" title="정리: S7~S8 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S8-P28-02</span></div>
@@ -84,18 +84,18 @@ async def log_requests(request: Request, call_next):
     except Exception:
         info["duration_ms"] = round((time.perf_counter() - start) * 1000, 1)
         logger.exception("처리하지 못한 오류", extra={**info, "status": 500})
-        raise  # 응답은 FastAPI의 기본 처리에 맡깁니다. 5일차에 안전한 오류 응답으로 바꿉니다.
+        raise  # 응답은 FastAPI의 기본 처리에 맡깁니다. S10에서 안전한 오류 응답으로 바꿉니다.
     duration_ms = round((time.perf_counter() - start) * 1000, 1)
     response.headers["X-Request-ID"] = request_id_var.get()
     response.headers["X-Process-Time"] = f"{duration_ms}ms"
     logger.info("요청 처리", extra={**info, "status": response.status_code, "duration_ms": duration_ms})
     return response</code></pre></div>
 
-<p>2일차의 처리 시간 미들웨어를 이 미들웨어로 바꿉니다. 응답 헤더 <code>X-Request-ID</code>로 ID를 돌려주므로, 사용자가 "이 요청에서 오류가 났다"고 알려 올 때 ID만 받으면 그 요청의 로그를 바로 찾을 수 있습니다.</p>
+<p>S3의 처리 시간 미들웨어를 이 미들웨어로 바꿉니다. 응답 헤더 <code>X-Request-ID</code>로 ID를 돌려주므로, 사용자가 "이 요청에서 오류가 났다"고 알려 올 때 ID만 받으면 그 요청의 로그를 바로 찾을 수 있습니다.</p>
 <figure><svg viewBox="0 0 640 100" role="img" aria-label="한 요청 안의 로그는 모두 같은 request_id를 가집니다." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink-soft)"/></marker></defs><rect x="10" y="20" width="170" height="60" rx="8" class="svg-box-accent"/><text x="95.0" y="46.0" text-anchor="middle" class="svg-text">미들웨어</text><text x="95.0" y="66.0" text-anchor="middle" class="svg-small">ID 정하기</text><rect x="235" y="20" width="170" height="60" rx="8" class="svg-box"/><text x="320.0" y="46.0" text-anchor="middle" class="svg-text">서비스</text><text x="320.0" y="66.0" text-anchor="middle" class="svg-small">도서 대여 로그</text><rect x="460" y="20" width="170" height="60" rx="8" class="svg-box"/><text x="545.0" y="46.0" text-anchor="middle" class="svg-text">미들웨어</text><text x="545.0" y="66.0" text-anchor="middle" class="svg-small">요청 처리 로그</text><line x1="185" y1="50" x2="230" y2="50" class="svg-line" marker-end="url(#arr)"/><line x1="410" y1="50" x2="455" y2="50" class="svg-line" marker-end="url(#arr)"/></svg><figcaption>한 요청 안의 로그는 모두 같은 request_id를 가집니다.</figcaption></figure>
 
 <h2>처리하지 못한 오류</h2>
-<p>경로 함수에서 예상하지 못한 예외가 나면 <code>logger.exception</code>이 오류 내용(트레이스백)을 <code>error</code> 항목에 담아 ERROR 로그를 남기고, 예외는 그대로 다시 던집니다. 사용자에게 가는 500 응답은 아직 FastAPI 기본 처리에 맡깁니다. uvicorn도 같은 오류를 한 번 더 기록하는데, 5일차에 전역 예외 처리기를 만들면서 오류 응답과 로그를 함께 정리합니다.</p>
+<p>경로 함수에서 예상하지 못한 예외가 나면 <code>logger.exception</code>이 오류 내용(트레이스백)을 <code>error</code> 항목에 담아 ERROR 로그를 남기고, 예외는 그대로 다시 던집니다. 사용자에게 가는 500 응답은 아직 FastAPI 기본 처리에 맡깁니다. uvicorn도 같은 오류를 한 번 더 기록하는데, S10에서 전역 예외 처리기를 만들면서 오류 응답과 로그를 함께 정리합니다.</p>
 
 </main>
 <footer class="pager">

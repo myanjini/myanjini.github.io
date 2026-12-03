@@ -25,7 +25,7 @@
 <p class="lead">비밀번호, 토큰, 비밀 키, 개인정보처럼 새면 피해가 생기는 정보를 중요정보라고 합니다. 중요정보를 어떻게 저장하고, 어떤 알고리즘으로 보호하고, 비밀 값을 어떻게 만드는지 정리합니다.</p>
 
 <h2>도서 API의 중요정보</h2>
-<div class="table-wrap"><table><thead><tr><th>중요정보</th><th>어디에 있나요</th><th>지금의 보호</th></tr></thead><tbody><tr><td>비밀번호</td><td>회원가입, 로그인 요청</td><td>Argon2 해시로만 저장(S5-P15)</td></tr><tr><td>리프레시 토큰</td><td>로그인 응답, refresh_tokens 테이블</td><td>SHA-256 해시로만 저장(S5-P18)</td></tr><tr><td>JWT 서명 키(SECRET_KEY)</td><td><code>.env</code></td><td>코드와 Git에서 분리(S3-P9)</td></tr><tr><td>데이터베이스 비밀번호</td><td><code>.env</code>의 POSTGRES_PASSWORD</td><td>코드와 Git에서 분리(S8-P27)</td></tr><tr><td>이메일</td><td>users 테이블, 관리자 API 응답</td><td>오늘 목록 화면에서 일부를 가립니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>중요정보</th><th>어디에 있나요</th><th>지금의 보호</th></tr></thead><tbody><tr><td>비밀번호</td><td>회원가입, 로그인 요청</td><td>Argon2 해시로만 저장(S5-P15)</td></tr><tr><td>리프레시 토큰</td><td>로그인 응답, refresh_tokens 테이블</td><td>SHA-256 해시로만 저장(S5-P18)</td></tr><tr><td>JWT 서명 키(SECRET_KEY)</td><td><code>.env</code></td><td>코드와 Git에서 분리(S3-P9)</td></tr><tr><td>데이터베이스 비밀번호</td><td><code>.env</code>의 POSTGRES_PASSWORD</td><td>코드와 Git에서 분리(S8-P27)</td></tr><tr><td>이메일</td><td>users 테이블, 관리자 API 응답</td><td>목록 화면에서 일부를 가립니다.</td></tr></tbody></table></div>
 
 <p>KISA 가이드의 보안기능 유형에는 이와 관련된 보안약점이 여럿 있습니다. 중요정보 평문 저장, 중요정보 평문 전송, 하드코드된 중요정보, 취약한 암호화 알고리즘 사용, 충분하지 않은 키 길이 사용, 적절하지 않은 난수 값 사용입니다.</p>
 

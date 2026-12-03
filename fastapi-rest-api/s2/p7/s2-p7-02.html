@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S2. 응답 설계와 프로젝트 구조</a><span class="sep">/</span><span>S2-P7 APIRouter로 프로젝트 구조화하기</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s2-p7-01.html" style="flex:5" data-type="주요 개념" title="단일 파일의 한계 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s2-p7-02.html" style="flex:10" data-type="주요 개념" title="폴더 구조와 역할 (10분)" aria-current="page"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s2-p7-03.html" style="flex:10" data-type="주요 개념" title="라우터 분리하기 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s2-p7-04.html" style="flex:20" data-type="실습" title="도서 API 구조화 (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s2-p7-05.html" style="flex:5" data-type="정리" title="정리: 1일차 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s2-p7-01.html" style="flex:5" data-type="주요 개념" title="단일 파일의 한계 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s2-p7-02.html" style="flex:10" data-type="주요 개념" title="폴더 구조와 역할 (10분)" aria-current="page"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s2-p7-03.html" style="flex:10" data-type="주요 개념" title="라우터 분리하기 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s2-p7-04.html" style="flex:20" data-type="실습" title="도서 API 구조화 (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s2-p7-05.html" style="flex:5" data-type="정리" title="정리: S1~S2 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S2-P7-02</span></div>
@@ -35,7 +35,7 @@
         ├── __init__.py
         └── books.py     도서 API</code></pre></div>
 
-<p>앞으로 기능이 늘면 <code>routers</code> 폴더에 <code>authors.py</code>, <code>auth.py</code>처럼 파일이 하나씩 늘어납니다. <code>data.py</code>는 2일차에 데이터베이스를 연결하면서 사라집니다.</p>
+<p>앞으로 기능이 늘면 <code>routers</code> 폴더에 <code>authors.py</code>, <code>auth.py</code>처럼 파일이 하나씩 늘어납니다. <code>data.py</code>는 S3에서 데이터베이스를 연결하면서 사라집니다.</p>
 
 <h2>패키지와 __init__.py</h2>
 <p>Python에서 <code>__init__.py</code> 파일이 들어 있는 폴더를 <strong>패키지</strong>라고 합니다. 이 파일은 내용 없이 비어 있어도 됩니다. 폴더를 패키지로 만들어 두면 다른 파일에서 <code>app.schemas</code>처럼 점으로 이어 불러올 수 있습니다.</p>

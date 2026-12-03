@@ -33,10 +33,10 @@
 
 <h2>ORM</h2>
 <p><strong>ORM</strong>(Object Relational Mapping)은 테이블을 Python 클래스로, 행을 객체로 다루게 해 주는 도구입니다. SQL을 직접 쓰는 대신 Python 코드로 데이터를 다루면 ORM이 SQL로 바꿔 실행합니다. 이 과정에서는 Python에서 가장 널리 쓰는 ORM인 <strong>SQLAlchemy</strong>를 씁니다.</p>
-<div class="table-wrap"><table><thead><tr><th>좋은 점</th><th>주의할 점</th></tr></thead><tbody><tr><td>Python 문법과 자동 완성으로 데이터를 다룹니다.</td><td>실제로 어떤 SQL이 실행되는지 보이지 않아 느린 쿼리를 놓치기 쉽습니다(오후에 N+1 문제로 확인).</td></tr><tr><td>데이터베이스 종류가 바뀌어도 코드를 거의 그대로 씁니다.</td><td>아주 복잡한 조회는 SQL을 직접 쓰는 편이 쉬울 때도 있습니다.</td></tr><tr><td>값을 안전하게 SQL에 넣어 주어 SQL 삽입 공격을 막는 데 도움이 됩니다(5일차).</td><td>ORM이 있어도 SQL 문자열을 직접 조립하면 위험은 그대로입니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>좋은 점</th><th>주의할 점</th></tr></thead><tbody><tr><td>Python 문법과 자동 완성으로 데이터를 다룹니다.</td><td>실제로 어떤 SQL이 실행되는지 보이지 않아 느린 쿼리를 놓치기 쉽습니다(S4에서 N+1 문제로 확인).</td></tr><tr><td>데이터베이스 종류가 바뀌어도 코드를 거의 그대로 씁니다.</td><td>아주 복잡한 조회는 SQL을 직접 쓰는 편이 쉬울 때도 있습니다.</td></tr><tr><td>값을 안전하게 SQL에 넣어 주어 SQL 삽입 공격을 막는 데 도움이 됩니다(S9).</td><td>ORM이 있어도 SQL 문자열을 직접 조립하면 위험은 그대로입니다.</td></tr></tbody></table></div>
 
 <h2>SQLite와 PostgreSQL</h2>
-<div class="table-wrap"><table><thead><tr><th></th><th>SQLite</th><th>PostgreSQL</th></tr></thead><tbody><tr><td>형태</td><td>파일 하나(<code>books.db</code>)</td><td>별도의 데이터베이스 서버</td></tr><tr><td>설치</td><td>Python에 들어 있어 따로 설치하지 않음</td><td>서버를 설치하거나 실행해야 함</td></tr><tr><td>이 과정에서</td><td>1~3일차 개발</td><td>4일차 Docker, 7일차 AWS RDS</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th></th><th>SQLite</th><th>PostgreSQL</th></tr></thead><tbody><tr><td>형태</td><td>파일 하나(<code>books.db</code>)</td><td>별도의 데이터베이스 서버</td></tr><tr><td>설치</td><td>Python에 들어 있어 따로 설치하지 않음</td><td>서버를 설치하거나 실행해야 함</td></tr><tr><td>이 과정에서</td><td>S1~S6 개발</td><td>S8의 Docker, S13의 AWS RDS</td></tr></tbody></table></div>
 
 <p>SQLAlchemy 덕분에 데이터베이스 주소(<code>DATABASE_URL</code>)만 바꾸면 같은 코드가 PostgreSQL에서도 동작합니다. 앞 파트에서 이 주소를 설정으로 빼 둔 이유입니다.</p>
 

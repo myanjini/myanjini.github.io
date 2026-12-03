@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S10. 보안기능과 에러처리</a><span class="sep">/</span><span>S10-P35 에러처리, 캡슐화와 정보 노출</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s10-p35-01.html" style="flex:10" data-type="주요 개념" title="에러처리 보안약점 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s10-p35-02.html" style="flex:10" data-type="주요 개념" title="정보가 새는 응답 찾기 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s10-p35-03.html" style="flex:20" data-type="실습" title="안전한 오류 응답 적용 (20분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s10-p35-04.html" style="flex:5" data-type="주요 개념" title="캡슐화와 디버그 코드 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s10-p35-05.html" style="flex:5" data-type="정리" title="정리: 5일차 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s10-p35-01.html" style="flex:10" data-type="주요 개념" title="에러처리 보안약점 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s10-p35-02.html" style="flex:10" data-type="주요 개념" title="정보가 새는 응답 찾기 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s10-p35-03.html" style="flex:20" data-type="실습" title="안전한 오류 응답 적용 (20분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s10-p35-04.html" style="flex:5" data-type="주요 개념" title="캡슐화와 디버그 코드 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s10-p35-05.html" style="flex:5" data-type="정리" title="정리: S9~S10 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S10-P35-03</span></div>
@@ -97,7 +97,7 @@ app = FastAPI(
     openapi_url="/openapi.json" if docs_enabled else None,
 )</code></pre></div>
 
-<p>7일차에 AWS에 배포할 때 <code>APP_ENV=production</code>을 넣습니다. 지금 로컬과 Compose는 개발 환경이므로 <code>/docs</code>가 그대로 열립니다.</p>
+<p>S14에서 AWS에 배포할 때 <code>APP_ENV=production</code>을 넣습니다. 지금 로컬과 Compose는 개발 환경이므로 <code>/docs</code>가 그대로 열립니다.</p>
 </li><li><h3>서버 헤더 빼기</h3>
 <div class="codeblock"><span class="file">Dockerfile</span><pre><code># --no-server-header: 응답에 서버 프로그램 이름(uvicorn)을 알리지 않습니다.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]</code></pre></div>
@@ -322,7 +322,7 @@ def test_mask_text():
 </div></details>
 </li></ol>
 <ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>처리하지 못한 오류가 정해진 JSON 500과 요청 ID로 응답되고, 로그는 한 건만 남는다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>422 응답에 보낸 값이 들어 있지 않다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>SQL 오류와 로그에 이메일, 토큰, 해시가 원문으로 남지 않는다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>운영 환경에서는 /docs와 /openapi.json이 꺼지고, server 헤더가 없다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p35-done</code> 브랜치(5일차 완성 코드)에 있습니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p35-done</code> 브랜치에 있습니다.</p></div>
 
 </main>
 <footer class="pager">

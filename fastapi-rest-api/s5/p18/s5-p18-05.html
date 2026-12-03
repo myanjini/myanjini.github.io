@@ -21,7 +21,7 @@
 <div class="page-meta"><span class="type type-summary">정리</span><span>5분</span><span>S5-P18-05</span></div>
 <h1>정리: 인증 흐름 완성</h1>
 
-<h2>3일차 오전 핵심 요약</h2>
+<h2>S5 핵심 요약</h2>
 <div class="table-wrap"><table><thead><tr><th>API</th><th>인증</th><th>하는 일</th></tr></thead><tbody><tr><td><code>POST /auth/signup</code></td><td>필요 없음</td><td>이메일과 비밀번호로 가입합니다. 비밀번호는 Argon2 해시로 저장합니다.</td></tr><tr><td><code>POST /auth/token</code></td><td>필요 없음</td><td>폼으로 받은 이메일과 비밀번호를 확인하고 액세스 토큰(15분)과 리프레시 토큰(14일)을 발급합니다.</td></tr><tr><td><code>GET /auth/me</code></td><td>액세스 토큰</td><td>지금 로그인한 사용자를 돌려줍니다.</td></tr><tr><td><code>POST /auth/refresh</code></td><td>리프레시 토큰</td><td>새 두 토큰을 발급하고, 쓴 리프레시 토큰은 취소합니다.</td></tr><tr><td><code>POST /auth/logout</code></td><td>리프레시 토큰</td><td>리프레시 토큰을 취소합니다. 항상 204입니다.</td></tr><tr><td>도서 등록, 수정, 삭제</td><td>액세스 토큰</td><td>등록한 본인이나 관리자만 수정, 삭제할 수 있습니다.</td></tr><tr><td>저자 등록, 삭제</td><td>액세스 토큰</td><td>관리자만 할 수 있습니다.</td></tr></tbody></table></div>
 
 <h2>확인 퀴즈</h2>
@@ -30,7 +30,7 @@
 <div class="quiz" data-answer="4"><p class="q">공격자가 훔친 리프레시 토큰으로 먼저 재발급을 받았습니다. 그 뒤 진짜 사용자가 같은 리프레시 토큰으로 재발급을 요청하면 어떻게 되나요?</p><label><input type="radio" name="p18q3" value="1"> <span>1. 공격자의 토큰이 자동으로 취소된다.</span></label><label><input type="radio" name="p18q3" value="2"> <span>2. 서버가 비밀번호를 다시 묻는다.</span></label><label><input type="radio" name="p18q3" value="3"> <span>3. 둘 다 계속 쓸 수 있다.</span></label><label><input type="radio" name="p18q3" value="4"> <span>4. 진짜 사용자의 요청은 401이 된다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>토큰 교체 때문에 한 번 쓴 토큰은 취소됩니다. 진짜 사용자는 다시 로그인해야 하고, 이때 이상한 일이 있었다는 신호를 얻습니다.</p></div>
 
 <h2>다음 섹션</h2>
-<p>3일차 오후(S6)에는 라우터에 몰려 있는 데이터베이스 코드를 서비스 계층으로 나누고, 도서 표지 이미지 업로드를 만듭니다. 마지막 통합 실습에서는 오늘 만든 <code>CurrentUserDep</code>로 로그인한 사용자만 도서를 대여하고 반납하는 기능을 직접 설계해 구현합니다.</p>
+<p>S6(S6)에는 라우터에 몰려 있는 데이터베이스 코드를 서비스 계층으로 나누고, 도서 표지 이미지 업로드를 만듭니다. 마지막 통합 실습에서는 S5에서 만든 <code>CurrentUserDep</code>로 로그인한 사용자만 도서를 대여하고 반납하는 기능을 직접 설계해 구현합니다.</p>
 
 </main>
 <footer class="pager">

@@ -58,13 +58,13 @@ class Book(Base):
     price: Mapped[int]
     isbn: Mapped[str | None] = mapped_column(String(13), unique=True)</code></pre></div>
 
-<p>1일차의 매입가(<code>cost</code>)는 실습을 단순하게 하려고 데이터베이스 모델에는 넣지 않습니다.</p>
+<p>S1~S2의 매입가(<code>cost</code>)는 실습을 단순하게 하려고 데이터베이스 모델에는 넣지 않습니다.</p>
 
 <h2>테이블 만들기</h2>
 <div class="codeblock"><span class="file">app/main.py</span><pre><code>from app import models  # noqa: F401  모델을 불러와야 테이블 목록에 등록됩니다.
 from app.database import Base, engine
 
-# 아직 없는 테이블을 만듭니다. 2일차 오후(S4-P14)에 Alembic으로 바꿉니다.
+# 아직 없는 테이블을 만듭니다. S4-P14에서 Alembic으로 바꿉니다.
 Base.metadata.create_all(bind=engine)</code></pre></div>
 
 <p><code>Base</code>를 상속한 클래스는 불러오는 순간 <code>Base.metadata</code>라는 목록에 등록됩니다. 그래서 <code>models</code>를 먼저 불러온 뒤 <code>create_all</code>을 실행해야 <code>books</code> 테이블이 만들어집니다. 이 줄의 <code>models</code>는 코드에서 직접 쓰지 않지만 지우면 안 됩니다.</p>
@@ -80,7 +80,7 @@ Base.metadata.create_all(bind=engine)</code></pre></div>
     PRIMARY KEY (id),
     UNIQUE (isbn)
 )</code></pre></div>
-<div class="callout note"><p class="callout-title">create_all의 한계</p><p><code>create_all</code>은 <strong>없는 테이블만</strong> 만듭니다. 이미 있는 테이블에 열을 추가하는 변경은 반영하지 못합니다. 그래서 2일차 마지막 시간에 테이블 변경 이력을 관리하는 Alembic으로 바꿉니다.</p></div>
+<div class="callout note"><p class="callout-title">create_all의 한계</p><p><code>create_all</code>은 <strong>없는 테이블만</strong> 만듭니다. 이미 있는 테이블에 열을 추가하는 변경은 반영하지 못합니다. 그래서 S4의 마지막 파트(S4-P14)에서 테이블 변경 이력을 관리하는 Alembic으로 바꿉니다.</p></div>
 
 </main>
 <footer class="pager">

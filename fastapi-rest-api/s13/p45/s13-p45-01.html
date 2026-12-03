@@ -33,7 +33,7 @@ sudo usermod -aG docker ssm-user</code></pre></div>
 <div class="callout note"><p class="callout-title">docker 그룹은 관리자와 같습니다</p><p>docker 그룹에 속한 사용자는 컨테이너를 통해 서버의 모든 파일에 접근할 수 있어 사실상 관리자 권한을 가집니다. 서버에 접속할 수 있는 사람이 이미 <code>sudo</code>를 쓸 수 있는 실습 환경이라 편의를 위해 추가하지만, 여러 사람이 함께 쓰는 서버라면 신중하게 정합니다.</p></div>
 
 <h2>Compose와 Buildx 플러그인</h2>
-<p>Amazon Linux 저장소의 Docker 패키지에는 <code>docker compose</code> 명령을 제공하는 Compose 플러그인이 들어 있지 않습니다. 또 최신 Compose는 이미지를 만들 때 Buildx 플러그인(0.17 이상)을 요구합니다. 그래서 두 플러그인을 GitHub에 공개된 공식 배포 파일로 내려받아 Docker 플러그인 폴더에 넣습니다. 이 과정에서는 오늘 오후(S14)에 운영용 Compose 파일로 서버를 실행할 때 쓰므로 지금 함께 설치해 둡니다.</p>
+<p>Amazon Linux 저장소의 Docker 패키지에는 <code>docker compose</code> 명령을 제공하는 Compose 플러그인이 들어 있지 않습니다. 또 최신 Compose는 이미지를 만들 때 Buildx 플러그인(0.17 이상)을 요구합니다. 그래서 두 플러그인을 GitHub에 공개된 공식 배포 파일로 내려받아 Docker 플러그인 폴더에 넣습니다. 이 과정에서는 S14에서 운영용 Compose 파일로 서버를 실행할 때 쓰므로 지금 함께 설치해 둡니다.</p>
 <div class="codeblock"><span class="file">플러그인 설치 명령</span><pre><code>sudo mkdir -p /usr/local/lib/docker/cli-plugins
 sudo curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose \
   https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64
@@ -45,7 +45,7 @@ sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose /usr/local/lib/do
 
 <h2>소스는 Git으로 받습니다</h2>
 <p>서버에서 이미지를 만들려면 도서 API의 소스 코드가 서버에 있어야 합니다. S7에서 GitHub 저장소에 올려 두었으므로 <code>git clone</code>으로 받습니다. <code>.env</code>와 데이터베이스 파일은 Git에 올리지 않았으므로(<code>.gitignore</code>), 서버에서 따로 만듭니다. 이렇게 소스는 저장소에서, 비밀 값은 서버에서 따로 준비하는 것이 배포의 기본 모양입니다.</p>
-<div class="callout note"><p class="callout-title">서버에서 빌드하는 것은 오늘 오전까지만</p><p>서버에서 소스를 받아 이미지를 만드는 방식은 단계를 눈으로 확인하기 좋지만, 서버마다 빌드 결과가 달라질 수 있고 서버에 Git 접근 권한이 필요합니다. 오늘 오후에는 이미지를 한 번만 만들어 ECR에 올리고, 서버는 그 이미지를 받아 실행만 하도록 바꿉니다(S14-P48).</p></div>
+<div class="callout note"><p class="callout-title">서버에서 빌드하는 것은 S13까지만</p><p>서버에서 소스를 받아 이미지를 만드는 방식은 단계를 눈으로 확인하기 좋지만, 서버마다 빌드 결과가 달라질 수 있고 서버에 Git 접근 권한이 필요합니다. S14에서는 이미지를 한 번만 만들어 ECR에 올리고, 서버는 그 이미지를 받아 실행만 하도록 바꿉니다(S14-P48).</p></div>
 
 </main>
 <footer class="pager">

@@ -49,7 +49,7 @@ def delete_book(db: SessionDep, book_id: int):
     db.delete(book)
     db.commit()</code></pre></div>
 </li><li><h3>확인하기</h3>
-<p>오전에 등록한 세 권으로 시험합니다.</p>
+<p>S3에서 등록한 세 권으로 시험합니다.</p>
 <div class="table-wrap"><table><thead><tr><th>요청</th><th>보낼 값</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>PATCH /books/1</code></td><td><code>{"price": 19000}</code></td><td>200, 가격만 바뀜</td><td><input data-save="t1" aria-label="내 결과"></td></tr><tr><td><code>PATCH /books/2</code></td><td><code>{"isbn": "9791100000011"}</code></td><td>409, DUPLICATE_ISBN</td><td><input data-save="t2" aria-label="내 결과"></td></tr><tr><td><code>PATCH /books/99</code></td><td><code>{"price": 1000}</code></td><td>404</td><td><input data-save="t3" aria-label="내 결과"></td></tr><tr><td><code>DELETE /books/2</code></td><td></td><td>204</td><td><input data-save="t4" aria-label="내 결과"></td></tr><tr><td><code>GET /books/2</code></td><td></td><td>404</td><td><input data-save="t5" aria-label="내 결과"></td></tr></tbody></table></div>
 
 <p>서버를 다시 시작한 뒤에도 바뀐 가격과 삭제 결과가 그대로인지 확인합니다.</p>

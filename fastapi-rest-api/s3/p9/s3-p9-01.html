@@ -27,9 +27,9 @@
 <h2>코드에 적으면 생기는 문제</h2>
 <div class="codeblock"><pre><code>DATABASE_URL = "postgresql://admin:MyPassw0rd@db.example.com/books"
 SECRET_KEY = "a9f3c1..."</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>문제</th><th>설명</th></tr></thead><tbody><tr><td>비밀이 새어 나갑니다</td><td>코드를 Git에 올리는 순간 비밀번호와 비밀 키가 저장소에 남습니다. 나중에 지워도 이력에서 찾을 수 있습니다.</td></tr><tr><td>환경마다 코드를 고쳐야 합니다</td><td>내 PC에서는 SQLite, 7일차 AWS에서는 RDS를 씁니다. 실행하는 곳마다 코드를 바꾸면 실수하기 쉽습니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>문제</th><th>설명</th></tr></thead><tbody><tr><td>비밀이 새어 나갑니다</td><td>코드를 Git에 올리는 순간 비밀번호와 비밀 키가 저장소에 남습니다. 나중에 지워도 이력에서 찾을 수 있습니다.</td></tr><tr><td>환경마다 코드를 고쳐야 합니다</td><td>내 PC에서는 SQLite, S13의 AWS에서는 RDS를 씁니다. 실행하는 곳마다 코드를 바꾸면 실수하기 쉽습니다.</td></tr></tbody></table></div>
 
-<p>비밀정보를 코드에 직접 적는 것은 5일차에 배울 KISA 보안약점 중 "하드코딩된 중요정보"에 해당합니다. 처음부터 습관을 들여 둡니다.</p>
+<p>비밀정보를 코드에 직접 적는 것은 S10에서 배울 KISA 보안약점 중 "하드코딩된 중요정보"에 해당합니다. 처음부터 습관을 들여 둡니다.</p>
 
 <h2>환경 변수와 .env 파일</h2>
 <p><strong>환경 변수</strong>는 운영체제가 실행 중인 프로그램에 넘겨주는 이름과 값의 쌍입니다. 코드는 값 대신 "<code>DATABASE_URL</code>이라는 환경 변수를 읽는다"는 사실만 압니다. 개발할 때 환경 변수를 매번 입력하기는 번거로우므로, 프로젝트 폴더의 <code>.env</code> 파일에 적어 두고 읽게 합니다.</p>

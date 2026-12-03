@@ -32,7 +32,7 @@
 <div class="quiz" data-answer="3"><p class="q">통합 환경(localhost:8080)에서 API 요청에 OPTIONS 사전 요청이 생기지 않는 이유는 무엇인가요?</p><label><input type="radio" name="s15-p53-03-q1" value="1"> <span>1. 운영 빌드에서는 axios가 사전 요청을 보내지 않아서</span></label><label><input type="radio" name="s15-p53-03-q1" value="2"> <span>2. Nginx가 OPTIONS를 지워서</span></label><label><input type="radio" name="s15-p53-03-q1" value="3"> <span>3. 화면과 API가 같은 출처라 교차 출처 요청이 아니어서</span></label><label><input type="radio" name="s15-p53-03-q1" value="4"> <span>4. 백엔드 CORS 설정이 넓어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>같은 출처 요청에는 CORS 검사가 적용되지 않습니다.</p></div>
 <div class="quiz" data-answer="2"><p class="q"><code>/api/...</code> 요청이 502 Bad Gateway일 때 먼저 확인할 것은 무엇인가요?</p><label><input type="radio" name="s15-p53-03-q2" value="1"> <span>1. try_files 설정</span></label><label><input type="radio" name="s15-p53-03-q2" value="2"> <span>2. api 컨테이너가 실행 중인지, 다시 만든 뒤라면 web을 재시작했는지</span></label><label><input type="radio" name="s15-p53-03-q2" value="3"> <span>3. 소스맵 생성 여부</span></label><label><input type="radio" name="s15-p53-03-q2" value="4"> <span>4. CSP 설정</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>502는 Nginx가 뒤의 서버에서 응답을 받지 못했다는 뜻입니다.</p></div>
 <h2>다음 섹션</h2>
-<p><a href="../../s16/index.html">S16. GitHub Actions와 S3 배포</a>(8일차 오후, 3시간)로 이어집니다. GitHub Actions로 테스트를 자동화하고, S3 정적 웹 호스팅에 OIDC 인증으로 자동 배포하는 파이프라인을 만듭니다.</p>
+<p><a href="../../s16/index.html">S16. GitHub Actions와 S3 배포</a>로 이어집니다. GitHub Actions로 테스트를 자동화하고, S3 정적 웹 호스팅에 OIDC 인증으로 자동 배포하는 파이프라인을 만듭니다.</p>
 </main>
 <footer class="pager">
   <a class="prev" href="s15-p53-02.html"><span class="dir">이전</span>S15-P53-02 통합 환경 점검</a>

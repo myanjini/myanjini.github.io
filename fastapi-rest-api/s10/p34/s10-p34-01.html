@@ -34,10 +34,10 @@
 <div class="table-wrap"><table><thead><tr><th>항목</th><th>NIST SP 800-63B 4판</th></tr></thead><tbody><tr><td>최소 길이</td><td>비밀번호만으로 로그인하면 15자 이상, 다른 인증 수단과 함께 쓰면 8자 이상</td></tr><tr><td>문자 조합 규칙</td><td>대문자, 숫자, 특수 문자를 섞으라고 강제하지 않습니다.</td></tr><tr><td>금지 목록</td><td>흔한 비밀번호와 유출된 비밀번호는 거절합니다.</td></tr><tr><td>정기 변경</td><td>주기적으로 바꾸라고 강제하지 않고, 유출이 의심될 때 바꾸게 합니다.</td></tr></tbody></table></div>
 
 <p>국내 공공과 민간 서비스는 오랫동안 문자 종류를 섞도록 하는 조합 규칙을 널리 써 왔고, 기관마다 지켜야 할 지침이 따로 있습니다. 비밀번호 정책은 서비스의 위험도와 따라야 할 규정을 보고 조직이 정합니다. 이 과정의 도서 API는 길이와 금지 목록 중심으로 다음 규칙을 씁니다.</p>
-<div class="table-wrap"><table><thead><tr><th>규칙</th><th>도서 API</th></tr></thead><tbody><tr><td>길이</td><td>10자 이상 64자 이하(3일차의 8자에서 강화)</td></tr><tr><td>흔한 비밀번호</td><td>금지 목록에 있으면 거절</td></tr><tr><td>이메일 아이디 포함</td><td><code>mybook@example.com</code>의 비밀번호에 <code>mybook</code>이 들어가면 거절</td></tr><tr><td>같은 글자 반복</td><td>서로 다른 글자가 4개 미만이면 거절</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>규칙</th><th>도서 API</th></tr></thead><tbody><tr><td>길이</td><td>10자 이상 64자 이하(S5의 8자에서 강화)</td></tr><tr><td>흔한 비밀번호</td><td>금지 목록에 있으면 거절</td></tr><tr><td>이메일 아이디 포함</td><td><code>mybook@example.com</code>의 비밀번호에 <code>mybook</code>이 들어가면 거절</td></tr><tr><td>같은 글자 반복</td><td>서로 다른 글자가 4개 미만이면 거절</td></tr></tbody></table></div>
 
 <h2>인증 우회를 막는 토큰 검증</h2>
-<p>3일차에 토큰을 검증할 때 서명 방식을 HS256으로 고정하고, 만료 시각과 사용자 번호를 필수로 정했습니다(S5-P17-01). 이 옵션을 빼면 서명 없는 토큰(<code>alg: none</code>)이나 만료 시각 없는 토큰이 통과할 수 있습니다. 오늘은 이 검증이 정말 동작하는지 공격 토큰을 만들어 회귀 테스트로 남깁니다.</p>
+<p>S5에서 토큰을 검증할 때 서명 방식을 HS256으로 고정하고, 만료 시각과 사용자 번호를 필수로 정했습니다(S5-P17-01). 이 옵션을 빼면 서명 없는 토큰(<code>alg: none</code>)이나 만료 시각 없는 토큰이 통과할 수 있습니다. 이번에는 이 검증이 정말 동작하는지 공격 토큰을 만들어 회귀 테스트로 남깁니다.</p>
 
 </main>
 <footer class="pager">

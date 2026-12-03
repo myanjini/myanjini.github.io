@@ -56,9 +56,9 @@ GET /loans/2   Authorization: Bearer (user3의 토큰)
 
 def get_loan(db: Session, user: User, loan_id: int) -&gt; Loan:
     return find_accessible_loan(db, user, loan_id)</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>결정</th><th>이유</th></tr></thead><tbody><tr><td>남의 기록은 403이 아니라 404</td><td>403은 "그 번호의 기록이 있다"는 사실을 알려 줍니다. 대여 기록처럼 존재 자체가 개인정보인 데이터는 없는 것처럼 답합니다. 3일차 S5-P17-04에서 생각해 본 질문의 답입니다.</td></tr><tr><td>없는 번호와 남의 번호의 응답을 똑같이</td><td>메시지까지 같아야 응답을 비교해 존재를 알아낼 수 없습니다.</td></tr><tr><td>검사를 함수 하나로 모음</td><td>상세 조회와 반납이 같은 함수를 쓰면, 한쪽만 고치고 다른 쪽을 빠뜨리는 일이 없습니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>결정</th><th>이유</th></tr></thead><tbody><tr><td>남의 기록은 403이 아니라 404</td><td>403은 "그 번호의 기록이 있다"는 사실을 알려 줍니다. 대여 기록처럼 존재 자체가 개인정보인 데이터는 없는 것처럼 답합니다. S5-P17-04에서 생각해 본 질문의 답입니다.</td></tr><tr><td>없는 번호와 남의 번호의 응답을 똑같이</td><td>메시지까지 같아야 응답을 비교해 존재를 알아낼 수 없습니다.</td></tr><tr><td>검사를 함수 하나로 모음</td><td>상세 조회와 반납이 같은 함수를 쓰면, 한쪽만 고치고 다른 쪽을 빠뜨리는 일이 없습니다.</td></tr></tbody></table></div>
 
-<p>3일차에 만든 반납 API는 남의 기록에 403을 돌려주었습니다. 이번에 같은 함수로 바꾸면서 404로 통일합니다.</p>
+<p>S6에서 만든 반납 API는 남의 기록에 403을 돌려주었습니다. 이번에 같은 함수로 바꾸면서 404로 통일합니다.</p>
 
 </main>
 <footer class="pager">

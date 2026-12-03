@@ -22,7 +22,7 @@
 <h1>수정과 삭제의 흐름</h1>
 <div class="goal"><p><strong>이 파트의 학습 목표</strong>수정, 삭제 API와 검색, 정렬, 페이지네이션을 DB 쿼리로 구현할 수 있습니다.</p></div>
 
-<p class="lead">오전에 등록과 조회를 데이터베이스로 옮겼습니다. 수정과 삭제도 같은 세션으로 처리하는데, 순서만 기억하면 어렵지 않습니다.</p>
+<p class="lead">S3에서 등록과 조회를 데이터베이스로 옮겼습니다. 수정과 삭제도 같은 세션으로 처리하는데, 순서만 기억하면 어렵지 않습니다.</p>
 
 <h2>수정의 흐름</h2>
 <div class="table-wrap"><table><thead><tr><th>순서</th><th>하는 일</th><th>코드</th></tr></thead><tbody><tr><td>찾기</td><td>번호로 도서를 꺼냅니다. 없으면 404입니다.</td><td><code>find_book(db, book_id)</code></td></tr><tr><td>검사하기</td><td>바꿀 값이 규칙에 맞는지 확인합니다. ISBN이 겹치면 409입니다.</td><td><code>check_isbn_unique(...)</code></td></tr><tr><td>바꾸기</td><td>꺼낸 객체의 속성을 바꿉니다.</td><td><code>book.price = 19000</code></td></tr><tr><td>확정하기</td><td>데이터베이스에 반영합니다.</td><td><code>db.commit()</code></td></tr><tr><td>다시 읽기</td><td>저장된 최신 값을 객체에 채웁니다.</td><td><code>db.refresh(book)</code></td></tr></tbody></table></div>
@@ -34,13 +34,13 @@
 for field, value in changes.items():
     setattr(book, field, value)</code></pre></div>
 
-<p>1일차 PATCH와 같은 방법으로 바꿀 항목만 꺼냅니다. <code>setattr(book, "price", 19000)</code>은 <code>book.price = 19000</code>과 같은 뜻으로, 속성 이름을 문자열로 받아 값을 넣는 Python 내장 함수입니다. 어떤 항목이 올지 미리 모르기 때문에 이 방법을 씁니다.</p>
+<p>S1~S2의 PATCH와 같은 방법으로 바꿀 항목만 꺼냅니다. <code>setattr(book, "price", 19000)</code>은 <code>book.price = 19000</code>과 같은 뜻으로, 속성 이름을 문자열로 받아 값을 넣는 Python 내장 함수입니다. 어떤 항목이 올지 미리 모르기 때문에 이 방법을 씁니다.</p>
 
 <h2>삭제의 흐름</h2>
 <div class="codeblock"><pre><code>book = find_book(db, book_id)
 db.delete(book)
 db.commit()</code></pre></div>
-<div class="callout note"><p class="callout-title">PUT은 어디 갔나요</p><p>1일차에는 PUT과 PATCH를 모두 만들었습니다. 실제 서비스에서는 일부만 바꾸는 PATCH를 훨씬 많이 쓰므로, 데이터베이스 버전에서는 PATCH만 만들고 이후 과정도 PATCH를 씁니다. PUT을 만들고 싶다면 바꾸기 단계에서 <code>book_in.model_dump()</code> 전체를 넣으면 됩니다.</p></div>
+<div class="callout note"><p class="callout-title">PUT은 어디 갔나요</p><p>S1~S2에서는 PUT과 PATCH를 모두 만들었습니다. 실제 서비스에서는 일부만 바꾸는 PATCH를 훨씬 많이 쓰므로, 데이터베이스 버전에서는 PATCH만 만들고 이후 과정도 PATCH를 씁니다. PUT을 만들고 싶다면 바꾸기 단계에서 <code>book_in.model_dump()</code> 전체를 넣으면 됩니다.</p></div>
 
 </main>
 <footer class="pager">

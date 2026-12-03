@@ -48,7 +48,7 @@
 <p>리비전 파일에서 <code>stock</code> 열을 추가하는 줄을 찾습니다.</p>
 <div class="codeblock"><pre><code>batch_op.add_column(sa.Column('stock', sa.Integer(), server_default='0', nullable=False))</code></pre></div>
 
-<p><code>nullable=False</code>(값이 꼭 있어야 함)인 열을 이미 행이 있는 테이블에 추가하므로 기본값이 필요합니다. 모델에 적은 <code>server_default="0"</code> 덕분에 기존 도서는 재고 0으로 채워집니다. 2일차 S4-P14-04의 수칙 "값이 꼭 있어야 하는 열을 추가할 때는 기본값을 정한다"가 적용된 모습입니다. 확인했으면 적용합니다.</p>
+<p><code>nullable=False</code>(값이 꼭 있어야 함)인 열을 이미 행이 있는 테이블에 추가하므로 기본값이 필요합니다. 모델에 적은 <code>server_default="0"</code> 덕분에 기존 도서는 재고 0으로 채워집니다. S4-P14-04의 수칙 "값이 꼭 있어야 하는 열을 추가할 때는 기본값을 정한다"가 적용된 모습입니다. 확인했으면 적용합니다.</p>
 <div class="codeblock term"><pre><code>alembic upgrade head</code></pre></div>
 </li><li><h3>스키마 추가</h3>
 <p><code>BookCreate</code>의 <code>published_year</code> 아래와 <code>BookRead</code>의 <code>author</code> 위에 한 줄씩 추가하고, <code>BookPage</code> 위에 <code>StockChange</code>를 추가합니다. 수정용 <code>BookUpdate</code>에는 <code>stock</code>을 넣지 않습니다. 재고는 기록을 남기는 재고 변경 API로만 바꾸게 하기 위해서입니다.</p>

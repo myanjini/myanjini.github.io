@@ -15,13 +15,13 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S13. EC2와 RDS로 서버 구축</a><span class="sep">/</span><span>S13-P43 VPC와 보안 그룹 만들기</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s13-p43-01.html" style="flex:5" data-type="주요 개념" title="6일차 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s13-p43-02.html" style="flex:10" data-type="주요 개념" title="VPC 생성 과정 보기 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s13-p43-03.html" style="flex:20" data-type="실습" title="실습 VPC 구성 (20분)"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s13-p43-04.html" style="flex:10" data-type="실습" title="보안 그룹 만들기 (10분)" aria-current="page"><span class="seg-num">04</span><span class="seg-min">10분</span></a><a href="s13-p43-05.html" style="flex:5" data-type="정리" title="정리: 네트워크 구성 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s13-p43-01.html" style="flex:5" data-type="주요 개념" title="S11~S12 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s13-p43-02.html" style="flex:10" data-type="주요 개념" title="VPC 생성 과정 보기 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s13-p43-03.html" style="flex:20" data-type="실습" title="실습 VPC 구성 (20분)"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s13-p43-04.html" style="flex:10" data-type="실습" title="보안 그룹 만들기 (10분)" aria-current="page"><span class="seg-num">04</span><span class="seg-min">10분</span></a><a href="s13-p43-05.html" style="flex:5" data-type="정리" title="정리: 네트워크 구성 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>10분</span><span>S13-P43-04</span></div>
 <h1>보안 그룹 만들기</h1>
 
-<p class="lead">설계표의 7일차 보안 그룹 두 개를 만듭니다. API 서버용은 내 공인 IP에서 오는 8000번만, DB용은 API 서버 보안 그룹에서 오는 5432번만 허용합니다.</p>
+<p class="lead">설계표에서 ALB를 더하기 전의 보안 그룹 두 개를 만듭니다. API 서버용은 내 공인 IP에서 오는 8000번만, DB용은 API 서버 보안 그룹에서 오는 5432번만 허용합니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>출처를 IP와 보안 그룹으로 지정한 인바운드 규칙을 만들고, 규칙이 설계표와 같은지 확인할 수 있습니다.</p></div>
 <ol class="steps"><li><h3>내 공인 IP 다시 확인</h3><div class="codeblock term"><pre><code>curl https://checkip.amazonaws.com
 203.0.113.25</code></pre></div>

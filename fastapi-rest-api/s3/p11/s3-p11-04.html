@@ -105,7 +105,7 @@ class BookRead(BaseModel):
     price: int
     isbn: str | None = None</code></pre></div>
 </li><li><h3>도서 라우터를 데이터베이스로 바꾸기</h3>
-<p><code>app/routers/books.py</code> 전체를 아래 코드로 바꿉니다. 수정(PUT, PATCH)과 삭제(DELETE)는 오후 첫 시간(S4-P12)에 데이터베이스 방식으로 다시 작성하므로 이번에는 빠집니다.</p>
+<p><code>app/routers/books.py</code> 전체를 아래 코드로 바꿉니다. 수정(PUT, PATCH)과 삭제(DELETE)는 S4-P12에서 데이터베이스 방식으로 다시 작성하므로 이번에는 빠집니다.</p>
 <div class="codeblock"><span class="file">app/routers/books.py</span><pre><code>from fastapi import APIRouter, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -168,7 +168,7 @@ def create_book(db: SessionDep, book_in: BookCreate):
 {"title": "데이터베이스 기초", "author": "김하늘", "price": 25000}</code></pre></div>
 <div class="table-wrap"><table><thead><tr><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>GET /books?author=김하늘</code></td><td>1번, 3번</td><td><input data-save="t1" aria-label="내 결과"></td></tr><tr><td><code>GET /books?skip=1&amp;limit=1</code></td><td>2번만</td><td><input data-save="t2" aria-label="내 결과"></td></tr><tr><td><code>GET /books/99</code></td><td>404, BOOK_NOT_FOUND</td><td><input data-save="t3" aria-label="내 결과"></td></tr><tr><td><code>POST /books</code> ISBN 9791100000011로 한 번 더</td><td>409, DUPLICATE_ISBN</td><td><input data-save="t4" aria-label="내 결과"></td></tr></tbody></table></div>
 </li><li><h3>서버를 다시 시작해도 남아 있는지 확인</h3>
-<p>서버를 <code>Ctrl + C</code>로 끄고 다시 실행한 뒤 <code>GET /books</code>를 호출합니다. 등록한 세 권이 그대로 있으면 성공입니다. 1일차부터 이어진 "다시 시작하면 사라지는" 문제가 해결되었습니다.</p>
+<p>서버를 <code>Ctrl + C</code>로 끄고 다시 실행한 뒤 <code>GET /books</code>를 호출합니다. 등록한 세 권이 그대로 있으면 성공입니다. S1~S2부터 이어진 "다시 시작하면 사라지는" 문제가 해결되었습니다.</p>
 </li></ol>
 
 <h2>확인 체크리스트</h2>

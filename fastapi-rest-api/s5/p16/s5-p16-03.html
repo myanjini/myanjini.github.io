@@ -94,7 +94,7 @@ def login(db: SessionDep, form: Annotated[OAuth2PasswordRequestForm, Depends()])
         raise AppError(401, "INVALID_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다.", headers=BEARER)
     return {"access_token": create_access_token(user.id), "token_type": "bearer"}</code></pre></div>
 
-<p><code>Annotated[OAuth2PasswordRequestForm, Depends()]</code>는 2일차에 만든 <code>Pagination</code>처럼 클래스를 의존성으로 쓰는 방법입니다. FastAPI가 폼에서 값을 읽어 <code>form.username</code>, <code>form.password</code>에 넣어 줍니다. 응답의 <code>access_token</code>과 <code>token_type</code>은 OAuth2 표준이 정한 이름이므로 바꾸지 않습니다.</p>
+<p><code>Annotated[OAuth2PasswordRequestForm, Depends()]</code>는 S3에서 만든 <code>Pagination</code>처럼 클래스를 의존성으로 쓰는 방법입니다. FastAPI가 폼에서 값을 읽어 <code>form.username</code>, <code>form.password</code>에 넣어 줍니다. 응답의 <code>access_token</code>과 <code>token_type</code>은 OAuth2 표준이 정한 이름이므로 바꾸지 않습니다.</p>
 
 <h2>Swagger UI의 Authorize 버튼</h2>
 <p>다음 파트에서 보호된 API를 하나라도 만들면 <code>/docs</code> 오른쪽 위에 <strong>Authorize</strong> 버튼이 생깁니다. 버튼을 누르면 로그인 창이 열리고, <code>username</code>에 이메일, <code>password</code>에 비밀번호를 넣으면 Swagger UI가 <code>/auth/token</code>을 대신 호출해 토큰을 받아 둡니다. 그 뒤로 보내는 요청에는 Swagger UI가 <code>Authorization</code> 헤더를 자동으로 붙여 줍니다. 이번 파트에서는 아직 버튼이 없으니 <code>POST /auth/token</code>을 직접 호출해 봅니다.</p>

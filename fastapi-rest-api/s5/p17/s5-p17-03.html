@@ -28,14 +28,14 @@
 <div class="codeblock"><span class="file">app/models.py</span><pre><code>    # 도서를 등록한 사용자. 인증을 붙이기 전에 등록한 도서는 값이 없습니다.
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))</code></pre></div>
 
-<p>2일차에 등록한 도서에는 등록한 사람이 없으므로 <code>None</code>을 허용합니다. 이 도서들은 관리자만 고칠 수 있게 됩니다.</p>
+<p>S3에서 등록한 도서에는 등록한 사람이 없으므로 <code>None</code>을 허용합니다. 이 도서들은 관리자만 고칠 수 있게 됩니다.</p>
 </li><li><h3>리비전 만들고 외래키 이름 채우기</h3>
 <div class="codeblock term"><pre><code>alembic revision --autogenerate -m "add owner_id to books"</code></pre></div>
 
 <p>이번에는 경고가 함께 나옵니다.</p>
 <div class="codeblock term"><pre><code>UserWarning: Autogenerate rendered a drop_constraint() directive for an unnamed constraint on table 'books'; the migration will fail unless a constraint name is added to the directive.</code></pre></div>
 
-<p>리비전 파일을 열면 외래키 이름 자리가 <code>None</code>입니다. SQLite에서 열을 바꾸는 batch 방식은 제약 조건에 이름이 있어야 하므로, 이대로 적용하면 <code>ValueError: Constraint must have a name</code>가 납니다. <code>upgrade</code>와 <code>downgrade</code>를 아래처럼 고칩니다. 2일차에 배운 "자동 생성된 파일은 반드시 열어 보고 적용한다"는 수칙이 실제로 필요한 순간입니다.</p>
+<p>리비전 파일을 열면 외래키 이름 자리가 <code>None</code>입니다. SQLite에서 열을 바꾸는 batch 방식은 제약 조건에 이름이 있어야 하므로, 이대로 적용하면 <code>ValueError: Constraint must have a name</code>가 납니다. <code>upgrade</code>와 <code>downgrade</code>를 아래처럼 고칩니다. S3~S4에서 배운 "자동 생성된 파일은 반드시 열어 보고 적용한다"는 수칙이 실제로 필요한 순간입니다.</p>
 <div class="codeblock"><span class="file">migrations/versions/xxxx_add_owner_id_to_books.py</span><pre><code>def upgrade() -&gt; None:
     with op.batch_alter_table('books', schema=None) as batch_op:
         batch_op.add_column(sa.Column('owner_id', sa.Integer(), nullable=True))
@@ -284,7 +284,7 @@ with SessionLocal() as db:
     print(f"{email} 사용자를 관리자로 바꿨습니다.")</code></pre></div>
 </li><li><h3>일반 사용자로 확인</h3>
 <p>서버를 실행하고 <code>/docs</code>를 새로 고칩니다. Authorize 버튼과 자물쇠를 확인한 뒤, 먼저 로그인하지 않은 상태로 요청을 보내고, 그다음 Authorize 창에서 <code>user1@example.com</code>으로 로그인합니다.</p>
-<div class="table-wrap"><table><thead><tr><th>계정</th><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>로그인 안 함</td><td><code>POST /books</code> <code>{"title": "인증 입문", "author_id": 1, "price": 15000}</code></td><td>401, <code>NOT_AUTHENTICATED</code></td><td><input data-save="t1" aria-label="내 결과"></td></tr><tr><td>로그인 안 함</td><td><code>GET /books</code></td><td>200. 조회는 누구나 할 수 있습니다.</td><td><input data-save="t2" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>GET /auth/me</code></td><td><code>{"id": 1, "email": "user1@example.com", "role": "user"}</code></td><td><input data-save="t3" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>POST /books</code> 위와 같은 본문</td><td>201, <code>"owner_id": 1</code>. 새 도서 번호를 기억해 둡니다(이 교안에서는 5).</td><td><input data-save="t4" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>PATCH /books/1</code> <code>{"price": 1000}</code></td><td>403. 2일차에 등록해 주인이 없는 도서입니다.</td><td><input data-save="t5" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>POST /authors</code> <code>{"name": "최유나"}</code></td><td>403, 관리자만 사용할 수 있습니다.</td><td><input data-save="t6" aria-label="내 결과"></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>계정</th><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>로그인 안 함</td><td><code>POST /books</code> <code>{"title": "인증 입문", "author_id": 1, "price": 15000}</code></td><td>401, <code>NOT_AUTHENTICATED</code></td><td><input data-save="t1" aria-label="내 결과"></td></tr><tr><td>로그인 안 함</td><td><code>GET /books</code></td><td>200. 조회는 누구나 할 수 있습니다.</td><td><input data-save="t2" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>GET /auth/me</code></td><td><code>{"id": 1, "email": "user1@example.com", "role": "user"}</code></td><td><input data-save="t3" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>POST /books</code> 위와 같은 본문</td><td>201, <code>"owner_id": 1</code>. 새 도서 번호를 기억해 둡니다(이 교안에서는 5).</td><td><input data-save="t4" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>PATCH /books/1</code> <code>{"price": 1000}</code></td><td>403. S3에서 등록해 주인이 없는 도서입니다.</td><td><input data-save="t5" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>POST /authors</code> <code>{"name": "최유나"}</code></td><td>403, 관리자만 사용할 수 있습니다.</td><td><input data-save="t6" aria-label="내 결과"></td></tr></tbody></table></div>
 
 <p>Authorize 창에서 Logout한 뒤 <code>user2@example.com</code>으로 다시 로그인합니다. 아래 표의 5는 user1이 방금 등록한 도서 번호입니다. 번호가 다르다면 내 번호로 바꿔 요청합니다.</p>
 <div class="table-wrap"><table><thead><tr><th>계정</th><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>user2</td><td><code>PATCH /books/5</code> <code>{"price": 1000}</code></td><td>403, <code>FORBIDDEN</code></td><td><input data-save="t7" aria-label="내 결과"></td></tr><tr><td>user2</td><td><code>DELETE /books/5</code></td><td>403</td><td><input data-save="t8" aria-label="내 결과"></td></tr><tr><td>user2</td><td><code>PATCH /books/99</code> <code>{"price": 1000}</code></td><td>404. 없는 도서는 권한 검사 전에 걸립니다.</td><td><input data-save="t9" aria-label="내 결과"></td></tr></tbody></table></div>

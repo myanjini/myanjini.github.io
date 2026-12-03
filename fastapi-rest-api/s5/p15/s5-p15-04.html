@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S5. 인증과 인가</a><span class="sep">/</span><span>S5-P15 인증 기초와 회원가입</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s5-p15-01.html" style="flex:5" data-type="주요 개념" title="2일차 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s5-p15-02.html" style="flex:10" data-type="주요 개념" title="인증, 인가와 비밀번호 해시 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s5-p15-03.html" style="flex:10" data-type="주요 개념" title="User 모델과 회원가입 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s5-p15-04.html" style="flex:20" data-type="실습" title="회원가입 API (20분)" aria-current="page"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s5-p15-05.html" style="flex:5" data-type="정리" title="정리: 회원가입 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s5-p15-01.html" style="flex:5" data-type="주요 개념" title="S3~S4 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s5-p15-02.html" style="flex:10" data-type="주요 개념" title="인증, 인가와 비밀번호 해시 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s5-p15-03.html" style="flex:10" data-type="주요 개념" title="User 모델과 회원가입 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s5-p15-04.html" style="flex:20" data-type="실습" title="회원가입 API (20분)" aria-current="page"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s5-p15-05.html" style="flex:5" data-type="정리" title="정리: 회원가입 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S5-P15-04</span></div>
@@ -29,7 +29,7 @@
 <div class="codeblock term"><pre><code>alembic revision --autogenerate -m "create users"
 alembic upgrade head</code></pre></div>
 
-<p>리비전 파일을 열어 <code>users</code> 테이블만 만드는지 확인한 뒤 적용합니다. 2일차에 넣은 저자와 도서 데이터는 그대로 남습니다.</p>
+<p>리비전 파일을 열어 <code>users</code> 테이블만 만드는지 확인한 뒤 적용합니다. S4에서 넣은 저자와 도서 데이터는 그대로 남습니다.</p>
 </li><li><h3>security.py 만들기</h3>
 <p><code>app/security.py</code>를 새로 만들고 앞 페이지의 코드를 넣습니다.</p>
 </li><li><h3>스키마 추가</h3>

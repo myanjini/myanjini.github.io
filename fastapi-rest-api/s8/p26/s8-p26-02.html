@@ -57,7 +57,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></p
 <p>지금까지 <code>uvicorn</code>은 기본값 <code>127.0.0.1</code>에서 실행했습니다. 이 주소는 "같은 컴퓨터 안에서만"이라는 뜻입니다. 컨테이너는 따로 떨어진 컴퓨터처럼 동작하므로 <code>127.0.0.1</code>로 실행하면 컨테이너 밖(내 PC의 브라우저)에서 접속할 수 없습니다. <code>0.0.0.0</code>은 "어디서 오는 연결이든 받는다"는 뜻입니다.</p>
 
 <h2>관리자가 아닌 사용자로 실행</h2>
-<p>컨테이너 안의 기본 사용자는 관리자(root)입니다. API에 보안 구멍이 있어 공격자가 명령을 실행하게 되었을 때, root라면 컨테이너 안의 모든 것을 바꿀 수 있습니다. 그래서 일반 사용자 <code>appuser</code>를 만들어 실행하고, 이 사용자는 업로드(<code>uploads</code>), 기록(<code>logs</code>), SQLite 파일(<code>data</code>) 폴더에만 쓸 수 있게 합니다. 코드 파일은 고칠 수 없습니다. 이렇게 꼭 필요한 권한만 주는 원칙을 <strong>최소 권한</strong>이라고 하며, 5일차 이후 보안과 AWS 단원에서 계속 나옵니다.</p>
+<p>컨테이너 안의 기본 사용자는 관리자(root)입니다. API에 보안 구멍이 있어 공격자가 명령을 실행하게 되었을 때, root라면 컨테이너 안의 모든 것을 바꿀 수 있습니다. 그래서 일반 사용자 <code>appuser</code>를 만들어 실행하고, 이 사용자는 업로드(<code>uploads</code>), 기록(<code>logs</code>), SQLite 파일(<code>data</code>) 폴더에만 쓸 수 있게 합니다. 코드 파일은 고칠 수 없습니다. 이렇게 꼭 필요한 권한만 주는 원칙을 <strong>최소 권한</strong>이라고 하며, S9 이후의 보안과 AWS 단원에서 계속 나옵니다.</p>
 
 <h2>.dockerignore</h2>
 <p><code>COPY . .</code>은 폴더 전체를 복사합니다. 이미지에 들어가면 안 되는 파일은 <code>.dockerignore</code>에 적어 뺍니다. 작성 방법은 <code>.gitignore</code>와 같습니다.</p>

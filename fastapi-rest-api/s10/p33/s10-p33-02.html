@@ -46,7 +46,7 @@ d6169ae use env var
 
 <h2>노출된 비밀 값은 바꿉니다</h2>
 <p>이력에서 지우는 것만으로는 부족합니다. 이미 누군가 저장소를 복제했을 수 있습니다. <strong>한 번 노출된 비밀 값은 새어 나간 것으로 보고 교체</strong>하는 것이 원칙입니다.</p>
-<div class="table-wrap"><table><thead><tr><th>순서</th><th>SECRET_KEY가 노출되었을 때</th></tr></thead><tbody><tr><td>1</td><td><code>secrets.token_urlsafe(32)</code>로 새 키를 만듭니다.</td></tr><tr><td>2</td><td>서버의 환경 변수(7일차부터는 Parameter Store)를 새 값으로 바꾸고 다시 시작합니다. 그 순간 예전 키로 서명된 액세스 토큰은 모두 무효가 됩니다.</td></tr><tr><td>3</td><td>공격자가 이미 받아 둔 리프레시 토큰이 있을 수 있으면 <code>refresh_tokens</code>를 모두 <code>revoked</code>로 바꿔 전원 다시 로그인하게 합니다(S5-P18-04).</td></tr><tr><td>4</td><td>코드와 이력에서 값을 지우고, 같은 일이 다시 없도록 점검 도구를 CI에 넣습니다(6일차).</td></tr><tr><td>5</td><td>노출 기간 동안 이상한 로그인이나 요청이 있었는지 로그를 확인합니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>순서</th><th>SECRET_KEY가 노출되었을 때</th></tr></thead><tbody><tr><td>1</td><td><code>secrets.token_urlsafe(32)</code>로 새 키를 만듭니다.</td></tr><tr><td>2</td><td>서버의 환경 변수(S14부터는 Parameter Store)를 새 값으로 바꾸고 다시 시작합니다. 그 순간 예전 키로 서명된 액세스 토큰은 모두 무효가 됩니다.</td></tr><tr><td>3</td><td>공격자가 이미 받아 둔 리프레시 토큰이 있을 수 있으면 <code>refresh_tokens</code>를 모두 <code>revoked</code>로 바꿔 전원 다시 로그인하게 합니다(S5-P18-04).</td></tr><tr><td>4</td><td>코드와 이력에서 값을 지우고, 같은 일이 다시 없도록 점검 도구를 CI에 넣습니다(S11).</td></tr><tr><td>5</td><td>노출 기간 동안 이상한 로그인이나 요청이 있었는지 로그를 확인합니다.</td></tr></tbody></table></div>
 
 </main>
 <footer class="pager">

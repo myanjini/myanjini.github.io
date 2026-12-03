@@ -28,7 +28,7 @@
 <div class="qa"><p class="question">질문 4. 액세스 토큰이 유출되면 어떻게 되나요?</p><textarea data-save="e4" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>예: "만료 전까지는 그 사용자로 행세할 수 있습니다. 그래서 액세스 토큰은 15분으로 짧게 두고, 오래 쓰는 리프레시 토큰은 해시만 저장하고 한 번 쓰면 폐기합니다. 로그아웃하면 리프레시 토큰도 폐기됩니다. 더 강하게 하려면 토큰 폐기 목록을 두는 방법이 있습니다."</p></div></details></div>
 <div class="qa"><p class="question">질문 5. 테스트는 통과하는데 운영에서 안 될 수 있는 경우가 있었나요?</p><textarea data-save="e5" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>예: "SQLite에서 만든 마이그레이션이 PostgreSQL에서 실패한 적이 있습니다. 불리언 기본값이 숫자로 기록되었기 때문입니다. 그래서 Compose의 PostgreSQL로 마이그레이션을 한 번 더 적용해 보는 단계를 넣었습니다."</p></div></details></div>
 <div class="qa"><p class="question">질문 6. 시간이 더 있었다면 무엇을 더 했을까요?</p><textarea data-save="e6" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>좋은 답은 기능 목록보다 "무엇이 부족한지 알고 있다"를 보여 줍니다. 예: "모집 마감을 정해진 날짜에 자동으로 하는 기능과, ALB 대상이 비정상이면 알려 주는 경보를 더하고 싶습니다. 지금은 장애를 배포 워크플로의 확인 단계로만 알아챕니다."</p></div></details></div>
-<div class="callout note"><p class="callout-title">모르는 질문을 받았을 때</p><p>"확인해 보지 않았습니다. 확인하려면 이런 테스트를 해 보겠습니다"라고 답하는 것이 추측보다 좋은 답입니다. 9일 동안 배운 것은 정답을 외우는 법이 아니라, 확인하는 방법이었습니다.</p></div>
+<div class="callout note"><p class="callout-title">모르는 질문을 받았을 때</p><p>"확인해 보지 않았습니다. 확인하려면 이런 테스트를 해 보겠습니다"라고 답하는 것이 추측보다 좋은 답입니다. 이 과정에서 배운 것은 정답을 외우는 법이 아니라, 확인하는 방법이었습니다.</p></div>
 
 </main>
 <footer class="pager">

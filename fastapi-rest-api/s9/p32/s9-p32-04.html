@@ -45,7 +45,7 @@ class LoanCreate(InputModel):</code></pre></div>
 <div class="table-wrap"><table><thead><tr><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>위의 회원가입 요청</td><td>422, <code>"type": "extra_forbidden"</code>, <code>"loc": ["body", "role"]</code></td><td><input data-save="m3" aria-label="내 결과"></td></tr><tr><td>위의 도서 수정 요청</td><td>422</td><td><input data-save="m4" aria-label="내 결과"></td></tr><tr><td><code>{"price": 1600}</code>만 보낸 수정</td><td>200</td><td><input data-save="m5" aria-label="내 결과"></td></tr></tbody></table></div>
 </li><li><h3>응답 필드 점검</h3>
 <p>응답 모델마다 "이 필드를 받는 사람이 정말 알아야 하는가"를 따져 봅니다.</p>
-<div class="table-wrap"><table><thead><tr><th>응답 모델</th><th>필드</th><th>판단</th></tr></thead><tbody><tr><td><code>UserRead</code></td><td>id, email, role</td><td>비밀번호 해시가 없습니다. 3일차에 입력과 출력 모델을 나눈 덕분입니다.</td></tr><tr><td><code>LoanRead</code></td><td>user_id 포함</td><td>이제 본인과 관리자만 보므로 괜찮습니다.</td></tr><tr><td><code>BookRead</code></td><td>owner_id 포함</td><td>누구나 봅니다. 등록자 번호가 공개되어도 되는지 업무 담당자와 정합니다. 숨기려면 공개용과 관리자용 응답 모델을 나눕니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>응답 모델</th><th>필드</th><th>판단</th></tr></thead><tbody><tr><td><code>UserRead</code></td><td>id, email, role</td><td>비밀번호 해시가 없습니다. S5에서 입력과 출력 모델을 나눈 덕분입니다.</td></tr><tr><td><code>LoanRead</code></td><td>user_id 포함</td><td>이제 본인과 관리자만 보므로 괜찮습니다.</td></tr><tr><td><code>BookRead</code></td><td>owner_id 포함</td><td>누구나 봅니다. 등록자 번호가 공개되어도 되는지 업무 담당자와 정합니다. 숨기려면 공개용과 관리자용 응답 모델을 나눕니다.</td></tr></tbody></table></div>
 <div class="callout warn"><p class="callout-title">응답 모델을 빼면</p><p>경로 함수에서 <code>response_model</code>을 빼고 데이터베이스 객체를 그대로 돌려주거나 <code>user.__dict__</code>를 응답하면, 나중에 모델에 추가한 내부 필드까지 그대로 나갈 수 있습니다. 응답은 항상 응답 모델을 거치게 합니다.</p></div>
 </li><li><h3>회귀 테스트 추가</h3>
 <div class="codeblock"><span class="file">tests/test_attacks.py</span><pre><code>def test_signup_with_role_field_returns_422(client):
@@ -59,8 +59,8 @@ def test_update_book_with_unknown_field_returns_422(client, auth_headers, author
     assert response.status_code == 422</code></pre></div>
 <div class="codeblock term"><pre><code>pytest</code></pre></div>
 </li></ol>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>요청 본문 모델이 모두 InputModel을 상속해 정의하지 않은 필드를 422로 거절한다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>회원가입에 role을 보내도 관리자가 될 수 없다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>응답 모델의 필드를 하나씩 점검했다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>오늘 만든 test_attacks.py가 모두 통과한다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p32-done</code> 브랜치(5일차 오전 완성 코드)에 있습니다.</p></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>요청 본문 모델이 모두 InputModel을 상속해 정의하지 않은 필드를 422로 거절한다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>회원가입에 role을 보내도 관리자가 될 수 없다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>응답 모델의 필드를 하나씩 점검했다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>이번 섹션에서 만든 test_attacks.py가 모두 통과한다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p32-done</code> 브랜치(S9 완성 코드)에 있습니다.</p></div>
 
 </main>
 <footer class="pager">

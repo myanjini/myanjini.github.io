@@ -22,7 +22,7 @@
 <h1>정리: 개발 보안 마무리</h1>
 
 <h2>개발 보안 전체 요약</h2>
-<p>5일차부터 6일차 오전까지, KISA 구현 단계 보안약점 7개 유형을 도서 API에 적용하고 진단 실습으로 마무리했습니다.</p>
+<p>S9부터 S11까지, KISA 구현 단계 보안약점 7개 유형을 도서 API에 적용하고 진단 실습으로 마무리했습니다.</p>
 <div class="table-wrap"><table><thead><tr><th>유형</th><th>배운 곳</th><th>핵심 조치</th></tr></thead><tbody><tr><td>입력데이터 검증 및 표현</td><td>S9-P30, S9-P31</td><td>값 바인딩, 허용 목록, 기준 폴더 검사, 인자 목록, 외부 요청 허용 목록</td></tr><tr><td>보안기능</td><td>S9-P32, S10-P33, S10-P34</td><td>소유자와 역할 검사, 해시 저장, 비밀 값 분리, secrets, 실패 제한, 비밀번호 규칙</td></tr><tr><td>시간 및 상태</td><td>S11-P36</td><td>조건부 UPDATE, 유일 제약, 반복과 대기의 상한</td></tr><tr><td>에러처리</td><td>S10-P35</td><td>전역 예외 처리, 입력 값 없는 422, 예상한 예외만 잡기</td></tr><tr><td>코드오류</td><td>S11-P36, S11-P37</td><td>None 확인, finally와 with, 밖에서 온 데이터는 JSON으로</td></tr><tr><td>캡슐화</td><td>S9-P32, S10-P35</td><td>응답 모델 분리, 디버그 코드 제거, 요청 사이에 상태 공유하지 않기</td></tr><tr><td>API 오용</td><td>S11-P37</td><td>위험한 함수 피하기, bandit과 pip-audit을 CI에서 실행</td></tr></tbody></table></div>
 
 <p>보안은 한 번 점검하고 끝나는 일이 아닙니다. 고친 약점은 테스트로 남기고, 테스트와 점검 도구는 CI에서 매번 돌게 했습니다. 도서 API의 <code>tests/test_attacks.py</code>, <code>tests/test_race.py</code>, 그리고 워크플로의 보안 점검 단계가 그 결과입니다.</p>
@@ -32,7 +32,7 @@
 <div class="quiz" data-answer="4"><p class="q">외부 주소로 요청하는 기능을 테스트할 때 <code>requests.get</code>을 가짜로 바꾸는 이유로 알맞지 않은 것은 무엇인가요?</p><label><input type="radio" name="p39q3" value="1"> <span>1. 테스트가 인터넷 연결에 좌우되지 않게</span></label><label><input type="radio" name="p39q3" value="2"> <span>2. 요청을 보냈는지와 몇 번 보냈는지 기록하려고</span></label><label><input type="radio" name="p39q3" value="3"> <span>3. 끝나지 않는 재시도로 테스트가 멈추는 것을 막으려고</span></label><label><input type="radio" name="p39q3" value="4"> <span>4. SSRF 약점을 없애려고</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>가짜로 바꾸는 것은 테스트 방법일 뿐이고, 약점은 앱 코드를 고쳐야 없어집니다.</p></div>
 
 <h2>AWS 단원 예고</h2>
-<p>6일차 오후부터는 보안 점검을 마친 도서 API를 AWS에 배포할 준비를 합니다. 먼저 클라우드와 AWS의 기본 개념, 사용자와 권한을 관리하는 IAM, 서버가 놓일 네트워크(VPC)를 배웁니다. 오늘 진단한 SSRF가 클라우드에서 왜 더 위험한지도 IAM 역할을 배우며 다시 만나게 됩니다.</p>
+<p>S12부터는 보안 점검을 마친 도서 API를 AWS에 배포할 준비를 합니다. 먼저 클라우드와 AWS의 기본 개념, 사용자와 권한을 관리하는 IAM, 서버가 놓일 네트워크(VPC)를 배웁니다. S11에서 진단한 SSRF가 클라우드에서 왜 더 위험한지도 IAM 역할을 배우며 다시 만나게 됩니다.</p>
 
 </main>
 <footer class="pager">

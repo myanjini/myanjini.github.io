@@ -21,7 +21,7 @@
 <div class="page-meta"><span class="type type-summary">정리</span><span>5분</span><span>S7-P25-05</span></div>
 <h1>정리: 테스트 자동화</h1>
 
-<h2>4일차 오전 핵심 요약</h2>
+<h2>S7 핵심 요약</h2>
 <div class="table-wrap"><table><thead><tr><th>배운 것</th><th>어디에 있나요</th></tr></thead><tbody><tr><td>pytest와 TestClient, 준비, 실행, 검증</td><td><code>tests/test_books.py</code>, <code>tests/test_security.py</code></td></tr><tr><td>테스트 격리와 fixture, 의존성 바꿔 끼우기</td><td><code>tests/conftest.py</code>의 <code>db_session</code>, <code>client</code></td></tr><tr><td>사용자별 인증 테스트, parametrize</td><td><code>make_user</code>, <code>tests/test_auth.py</code></td></tr><tr><td>커버리지</td><td><code>pytest --cov=app --cov-report=term-missing</code></td></tr><tr><td>CI</td><td><code>.github/workflows/test.yml</code>, Actions 탭</td></tr></tbody></table></div>
 
 <h2>확인 퀴즈</h2>
@@ -30,7 +30,7 @@
 <div class="quiz" data-answer="3"><p class="q">배포에 쓸 비밀 값을 워크플로에서 쓰는 방법으로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="p25q3" value="1"> <span>1. 워크플로 파일에 직접 적는다.</span></label><label><input type="radio" name="p25q3" value="2"> <span>2. 저장소에 .env를 올린다.</span></label><label><input type="radio" name="p25q3" value="3"> <span>3. Settings의 Secrets에 등록하고 <code>${{ secrets.이름 }}</code>으로 쓴다.</span></label><label><input type="radio" name="p25q3" value="4"> <span>4. 커밋 메시지에 적는다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>Secrets에 등록한 값은 파일과 기록에 드러나지 않습니다.</p></div>
 
 <h2>다음 섹션</h2>
-<p>CI 러너는 매번 빈 서버에서 Python과 패키지를 설치했습니다. 4일차 오후(S8)에는 이 준비 과정을 통째로 담아 어디서나 똑같이 실행할 수 있게 하는 Docker 컨테이너로 도서 API를 실행하고, 로그로 API의 동작과 오류를 추적합니다.</p>
+<p>CI 러너는 매번 빈 서버에서 Python과 패키지를 설치했습니다. S8(S8)에는 이 준비 과정을 통째로 담아 어디서나 똑같이 실행할 수 있게 하는 Docker 컨테이너로 도서 API를 실행하고, 로그로 API의 동작과 오류를 추적합니다.</p>
 
 </main>
 <footer class="pager">

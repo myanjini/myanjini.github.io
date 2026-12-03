@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S4. 데이터베이스 활용과 마이그레이션</a><span class="sep">/</span><span>S4-P14 Alembic 마이그레이션</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s4-p14-01.html" style="flex:10" data-type="주요 개념" title="왜 마이그레이션인가 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s4-p14-02.html" style="flex:10" data-type="주요 개념" title="Alembic 설정 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s4-p14-03.html" style="flex:20" data-type="실습" title="리비전 생성과 적용 (20분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s4-p14-04.html" style="flex:5" data-type="주요 개념" title="마이그레이션 운영 수칙 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s4-p14-05.html" style="flex:5" data-type="정리" title="정리: 2일차 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s4-p14-01.html" style="flex:10" data-type="주요 개념" title="왜 마이그레이션인가 (10분)"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s4-p14-02.html" style="flex:10" data-type="주요 개념" title="Alembic 설정 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s4-p14-03.html" style="flex:20" data-type="실습" title="리비전 생성과 적용 (20분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s4-p14-04.html" style="flex:5" data-type="주요 개념" title="마이그레이션 운영 수칙 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s4-p14-05.html" style="flex:5" data-type="정리" title="정리: S3~S4 마무리 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S4-P14-03</span></div>
@@ -101,7 +101,7 @@ alembic upgrade head</code></pre></div>
 
 <h2>문제 해결</h2>
 <div class="table-wrap"><table><thead><tr><th>증상</th><th>원인과 해결</th></tr></thead><tbody><tr><td>자동 생성했는데 변경이 감지되지 않음</td><td><code>env.py</code>의 <code>target_metadata</code>가 그대로 <code>None</code>이거나 <code>from app import models</code>가 빠졌습니다.</td></tr><tr><td><code>No module named 'app'</code></td><td><code>book-api</code> 폴더가 아닌 곳에서 alembic 명령을 실행했습니다.</td></tr><tr><td><code>table authors already exists</code></td><td><code>create_all</code>이 만든 데이터베이스가 남아 있습니다. 2단계처럼 지우고 다시 <code>upgrade head</code>를 실행합니다.</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p14-done</code> 브랜치(2일차 완성 코드)에 있습니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p14-done</code> 브랜치에 있습니다.</p></div>
 
 </main>
 <footer class="pager">

@@ -44,7 +44,7 @@
       interval: 30s
       timeout: 5s
       retries: 3</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>설정</th><th>하는 일</th></tr></thead><tbody><tr><td><code>restart: unless-stopped</code></td><td>프로그램이 비정상 종료되거나 Docker가 다시 시작되면 컨테이너를 다시 시작합니다. 직접 <code>stop</code>한 경우에는 다시 시작하지 않습니다. db에도 같은 줄을 넣습니다.</td></tr><tr><td><code>healthcheck</code></td><td>30초마다 <code>/health</code>를 부르고, 3번 연속 실패하면 <code>unhealthy</code>로 표시합니다. 8일차 로드 밸런서도 같은 방식으로 서버 상태를 확인합니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>설정</th><th>하는 일</th></tr></thead><tbody><tr><td><code>restart: unless-stopped</code></td><td>프로그램이 비정상 종료되거나 Docker가 다시 시작되면 컨테이너를 다시 시작합니다. 직접 <code>stop</code>한 경우에는 다시 시작하지 않습니다. db에도 같은 줄을 넣습니다.</td></tr><tr><td><code>healthcheck</code></td><td>30초마다 <code>/health</code>를 부르고, 3번 연속 실패하면 <code>unhealthy</code>로 표시합니다. S15의 로드 밸런서도 같은 방식으로 서버 상태를 확인합니다.</td></tr></tbody></table></div>
 
 <p>적용 후 <code>docker compose up -d</code>를 하고 30초쯤 뒤 <code>docker compose ps</code>를 보면 api에도 <code>(healthy)</code>가 붙습니다. 지금의 <code>/health</code>는 데이터베이스를 확인하지 않는데, S8-P28-04에서 보강합니다.</p>
 
@@ -56,7 +56,7 @@
 <div class="codeblock term"><pre><code>docker compose exec db pg_dump -U bookapi -d bookapi -f /tmp/backup.sql
 docker compose cp db:/tmp/backup.sql ./backup.sql</code></pre></div>
 
-<p>컨테이너 안에 파일을 만든 뒤 <code>docker compose cp</code>로 내 PC에 복사합니다. 출력을 <code>&gt;</code>로 바로 받는 방법은 Windows PowerShell에서 글자 인코딩이 바뀌어 복원할 때 깨질 수 있어서 이 방법을 씁니다. 백업 파일에는 사용자 정보와 비밀번호 해시가 들어 있으므로 Git에 올리지 않고 안전한 곳에 보관합니다. 복원은 반대로 파일을 컨테이너에 복사한 뒤 <code>psql -U bookapi -d bookapi -f /tmp/backup.sql</code>로 실행합니다. 7일차 RDS는 자동 백업을 제공합니다.</p>
+<p>컨테이너 안에 파일을 만든 뒤 <code>docker compose cp</code>로 내 PC에 복사합니다. 출력을 <code>&gt;</code>로 바로 받는 방법은 Windows PowerShell에서 글자 인코딩이 바뀌어 복원할 때 깨질 수 있어서 이 방법을 씁니다. 백업 파일에는 사용자 정보와 비밀번호 해시가 들어 있으므로 Git에 올리지 않고 안전한 곳에 보관합니다. 복원은 반대로 파일을 컨테이너에 복사한 뒤 <code>psql -U bookapi -d bookapi -f /tmp/backup.sql</code>로 실행합니다. S13의 RDS는 자동 백업을 제공합니다.</p>
 <details><summary>운영 설정을 모두 넣은 compose.yaml 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">compose.yaml</span><pre><code>services:
   db:
     image: postgres:18

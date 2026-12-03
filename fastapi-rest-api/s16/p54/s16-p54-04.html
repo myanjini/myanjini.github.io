@@ -22,7 +22,7 @@
 <h1>정리: 보안 점검</h1>
 
 <h2>핵심 요약</h2>
-<div class="table-wrap"><table><thead><tr><th>주제</th><th>핵심</th></tr></thead><tbody><tr><td>점검 영역</td><td>계정, 권한, 네트워크, 암호화, 공개 범위. 애플리케이션 점검과 함께 봅니다.</td></tr><tr><td>도구</td><td>Access Analyzer(외부 액세스, 정책 검사), Trusted Advisor 기본 보안 항목, ECR 스캔, CLI 질의, 역할의 마지막 액세스</td></tr><tr><td>근거</td><td>점검표의 결과마다 확인한 명령이나 화면을 적어, 다른 사람도 같은 방법으로 다시 확인할 수 있게 합니다.</td></tr><tr><td>오늘 조치</td><td>CORS 허용 Origin을 비우고, 태그가 빠진 자원을 찾아 붙였습니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>주제</th><th>핵심</th></tr></thead><tbody><tr><td>점검 영역</td><td>계정, 권한, 네트워크, 암호화, 공개 범위. 애플리케이션 점검과 함께 봅니다.</td></tr><tr><td>도구</td><td>Access Analyzer(외부 액세스, 정책 검사), Trusted Advisor 기본 보안 항목, ECR 스캔, CLI 질의, 역할의 마지막 액세스</td></tr><tr><td>근거</td><td>점검표의 결과마다 확인한 명령이나 화면을 적어, 다른 사람도 같은 방법으로 다시 확인할 수 있게 합니다.</td></tr><tr><td>이번 조치</td><td>CORS 허용 Origin을 비우고, 태그가 빠진 자원을 찾아 붙였습니다.</td></tr></tbody></table></div>
 
 <h2>확인 퀴즈</h2>
 <div class="quiz" data-answer="1"><p class="q">보안 그룹 가운데 0.0.0.0/0 인바운드가 열린 것을 찾는 가장 확실한 방법은 무엇인가요?</p><label><input type="radio" name="p54q1" value="1"> <span>1. <code>describe-security-groups</code>에 <code>ip-permission.cidr=0.0.0.0/0</code> 필터를 걸어 조회한다</span></label><label><input type="radio" name="p54q1" value="2"> <span>2. ALB 주소로 접속해 본다</span></label><label><input type="radio" name="p54q1" value="3"> <span>3. pip-audit을 실행한다</span></label><label><input type="radio" name="p54q1" value="4"> <span>4. 콘솔에서 보안 그룹을 하나씩 눈으로 본다</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>조건으로 질의하면 빠뜨림 없이, 같은 방법으로 다시 확인할 수 있습니다.</p></div>

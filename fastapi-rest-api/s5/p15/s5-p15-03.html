@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S5. 인증과 인가</a><span class="sep">/</span><span>S5-P15 인증 기초와 회원가입</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s5-p15-01.html" style="flex:5" data-type="주요 개념" title="2일차 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s5-p15-02.html" style="flex:10" data-type="주요 개념" title="인증, 인가와 비밀번호 해시 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s5-p15-03.html" style="flex:10" data-type="주요 개념" title="User 모델과 회원가입 (10분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s5-p15-04.html" style="flex:20" data-type="실습" title="회원가입 API (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s5-p15-05.html" style="flex:5" data-type="정리" title="정리: 회원가입 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s5-p15-01.html" style="flex:5" data-type="주요 개념" title="S3~S4 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s5-p15-02.html" style="flex:10" data-type="주요 개념" title="인증, 인가와 비밀번호 해시 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s5-p15-03.html" style="flex:10" data-type="주요 개념" title="User 모델과 회원가입 (10분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s5-p15-04.html" style="flex:20" data-type="실습" title="회원가입 API (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s5-p15-05.html" style="flex:5" data-type="정리" title="정리: 회원가입 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S5-P15-03</span></div>
@@ -43,7 +43,7 @@
 <div class="table-wrap"><table><thead><tr><th>열</th><th>설명</th></tr></thead><tbody><tr><td><code>email</code></td><td>로그인할 때 쓰는 아이디입니다. 같은 이메일로 두 번 가입할 수 없도록 <code>unique=True</code>를 줍니다.</td></tr><tr><td><code>hashed_password</code></td><td>비밀번호 해시입니다. 이름에 hashed를 넣어 원문이 아니라는 것을 코드에서도 바로 알 수 있게 합니다.</td></tr><tr><td><code>role</code></td><td>역할입니다. 가입하면 <code>"user"</code>로 시작하고, 관리자는 <code>"admin"</code>입니다. S5-P17에서 씁니다.</td></tr></tbody></table></div>
 
 <h2>해시 함수 모음: security.py</h2>
-<p>인증에 관련된 계산을 한 파일에 모읍니다. 오늘 오전 내내 이 파일에 함수가 늘어납니다.</p>
+<p>인증에 관련된 계산을 한 파일에 모읍니다. S5 내내 이 파일에 함수가 늘어납니다.</p>
 <div class="codeblock"><span class="file">app/security.py</span><pre><code>from pwdlib import PasswordHash
 
 # 지금 권장되는 알고리즘(Argon2)으로 비밀번호 해시를 만드는 도구입니다.
@@ -72,7 +72,7 @@ False
 False</code></pre></div>
 
 <h2>입력 모델과 출력 모델</h2>
-<p>1일차에 도서의 매입가를 응답에서 감췄던 것처럼, 사용자 응답에서는 비밀번호 해시를 감춥니다. 해시도 유출되면 공격자가 대입을 시도할 재료가 되므로 응답에 절대 넣지 않습니다.</p>
+<p>S1~S2에서 도서의 매입가를 응답에서 감췄던 것처럼, 사용자 응답에서는 비밀번호 해시를 감춥니다. 해시도 유출되면 공격자가 대입을 시도할 재료가 되므로 응답에 절대 넣지 않습니다.</p>
 <div class="codeblock"><span class="file">app/schemas.py</span><pre><code>class UserCreate(BaseModel):
     """회원가입에 쓰는 입력 모델"""
     email: EmailStr = Field(examples=["user1@example.com"])
@@ -88,10 +88,10 @@ class UserRead(BaseModel):
     email: str
     role: str</code></pre></div>
 
-<p><code>EmailStr</code>은 이메일 형식인지 검사하는 타입입니다. <code>@</code>가 없거나 도메인 부분이 이상하면 422로 막습니다. 1일차에 설치한 <code>fastapi[standard]</code>에 검사 모듈(email-validator)이 들어 있어 따로 설치하지 않아도 됩니다. 비밀번호는 우선 길이만 8~64자로 제한합니다. 더 꼼꼼한 비밀번호 규칙은 5일차 보안 단원에서 추가합니다.</p>
+<p><code>EmailStr</code>은 이메일 형식인지 검사하는 타입입니다. <code>@</code>가 없거나 도메인 부분이 이상하면 422로 막습니다. S1~S2에서 설치한 <code>fastapi[standard]</code>에 검사 모듈(email-validator)이 들어 있어 따로 설치하지 않아도 됩니다. 비밀번호는 우선 길이만 8~64자로 제한합니다. 더 꼼꼼한 비밀번호 규칙은 S10의 보안 단원에서 추가합니다.</p>
 
 <h2>마이그레이션</h2>
-<p>모델을 추가했으니 2일차에 배운 순서대로 리비전을 만들고 확인한 뒤 적용합니다.</p>
+<p>모델을 추가했으니 S4에서 배운 순서대로 리비전을 만들고 확인한 뒤 적용합니다.</p>
 <div class="codeblock term"><pre><code>alembic revision --autogenerate -m "create users"
 ...
 INFO  [alembic.autogenerate.compare.tables] Detected added table 'users'</code></pre></div>

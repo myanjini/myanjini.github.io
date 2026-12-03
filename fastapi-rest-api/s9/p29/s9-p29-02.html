@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S9. 개발 보안 기초와 입력데이터 검증</a><span class="sep">/</span><span>S9-P29 소프트웨어 개발보안과 KISA 가이드</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s9-p29-01.html" style="flex:5" data-type="주요 개념" title="4일차 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s9-p29-02.html" style="flex:10" data-type="주요 개념" title="소프트웨어 개발보안이란 (10분)" aria-current="page"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s9-p29-03.html" style="flex:10" data-type="주요 개념" title="KISA 가이드의 보안약점 분류 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s9-p29-04.html" style="flex:20" data-type="실습" title="도서 API에서 공격 지점 찾기 (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s9-p29-05.html" style="flex:5" data-type="정리" title="정리: 개발보안의 틀 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s9-p29-01.html" style="flex:5" data-type="주요 개념" title="S7~S8 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s9-p29-02.html" style="flex:10" data-type="주요 개념" title="소프트웨어 개발보안이란 (10분)" aria-current="page"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s9-p29-03.html" style="flex:10" data-type="주요 개념" title="KISA 가이드의 보안약점 분류 (10분)"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s9-p29-04.html" style="flex:20" data-type="실습" title="도서 API에서 공격 지점 찾기 (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s9-p29-05.html" style="flex:5" data-type="정리" title="정리: 개발보안의 틀 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S9-P29-02</span></div>
@@ -30,7 +30,7 @@
 
 <h2>왜 개발 단계에서 하나요</h2>
 <p>보안약점은 늦게 발견할수록 고치는 비용이 커집니다. 코드를 쓸 때 발견하면 한 줄을 고치면 되지만, 운영 중에 사고로 발견하면 원인 분석, 긴급 수정, 피해 복구, 사용자 통지까지 해야 합니다. 그래서 단계마다 할 일을 나눠 둡니다.</p>
-<div class="table-wrap"><table><thead><tr><th>개발 단계</th><th>보안 활동</th><th>이 과정에서</th></tr></thead><tbody><tr><td>요구사항 분석</td><td>보안 요구사항 정의(누가 무엇을 할 수 있는가, 어떤 정보를 보호하는가)</td><td>3일차 권한 표, 9일차 미니 프로젝트 명세서</td></tr><tr><td>설계</td><td>위협을 예상하고 보안 기능을 설계(인증 방식, 데이터 암호화, 접근 통제)</td><td>3일차 토큰 설계, 6일차 AWS 네트워크 설계</td></tr><tr><td>구현</td><td>시큐어코딩, 자동 점검 도구로 코드 검사</td><td>5일차, 6일차 오전</td></tr><tr><td>테스트</td><td>보안 테스트, 보안약점 진단</td><td>오늘 만드는 회귀 테스트, 6일차 진단 실습</td></tr><tr><td>배포와 운영</td><td>비밀정보 관리, 패치, 모니터링</td><td>7일차와 8일차 AWS 단원</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>개발 단계</th><th>보안 활동</th><th>이 과정에서</th></tr></thead><tbody><tr><td>요구사항 분석</td><td>보안 요구사항 정의(누가 무엇을 할 수 있는가, 어떤 정보를 보호하는가)</td><td>S5의 권한 표, S17~S18의 미니 프로젝트 명세서</td></tr><tr><td>설계</td><td>위협을 예상하고 보안 기능을 설계(인증 방식, 데이터 암호화, 접근 통제)</td><td>S5의 토큰 설계, S12의 AWS 네트워크 설계</td></tr><tr><td>구현</td><td>시큐어코딩, 자동 점검 도구로 코드 검사</td><td>S9~S10, S11</td></tr><tr><td>테스트</td><td>보안 테스트, 보안약점 진단</td><td>S9~S10에서 만드는 회귀 테스트, S11의 진단 실습</td></tr><tr><td>배포와 운영</td><td>비밀정보 관리, 패치, 모니터링</td><td>S13~S14와 S15의 AWS 단원</td></tr></tbody></table></div>
 
 <h2>공공 정보화사업의 개발보안 제도</h2>
 <p>우리나라는 행정기관과 공공기관이 발주하는 정보화사업에 소프트웨어 개발보안을 의무로 적용합니다. 2012년 12월 개발비 40억 원 이상 사업부터 시작해, 2014년에는 20억 원 이상, 2015년부터는 정보시스템 감리 대상이 되는 모든 사업으로 넓어졌습니다. 감리 과정에서는 보안약점을 제거했는지 확인하고, 이 일을 맡는 전문가로 소프트웨어 보안약점 진단원 제도를 운영합니다.</p>
@@ -38,7 +38,7 @@
 
 </main>
 <footer class="pager">
-  <a class="prev" href="../../s9/p29/s9-p29-01.html"><span class="dir">이전</span>S9-P29-01 4일차 복습</a>
+  <a class="prev" href="../../s9/p29/s9-p29-01.html"><span class="dir">이전</span>S9-P29-01 S7~S8 복습</a>
   <a class="next" href="../../s9/p29/s9-p29-03.html"><span class="dir">다음</span>S9-P29-03 KISA 가이드의 보안약점 분류</a>
 </footer>
 <script src="../../assets/js/main.js"></script>

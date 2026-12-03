@@ -21,12 +21,12 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>25분</span><span>S18-P61-02</span></div>
 <h1>AWS 배포</h1>
 
-<p class="lead">8일차에 만든 배포 구성(EC2, RDS, ALB, 배포 워크플로)을 그대로 써서 프로젝트를 배포합니다. 새로 만드는 것은 프로젝트만의 이미지 저장소, 데이터베이스, 비밀 값, 로그 그룹뿐이고, 나머지는 권한 범위를 넓혀 함께 씁니다.</p>
+<p class="lead">S15에서 만든 배포 구성(EC2, RDS, ALB, 배포 워크플로)을 그대로 써서 프로젝트를 배포합니다. 새로 만드는 것은 프로젝트만의 이미지 저장소, 데이터베이스, 비밀 값, 로그 그룹뿐이고, 나머지는 권한 범위를 넓혀 함께 씁니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>기존 배포 파이프라인과 서버를 재사용해 프로젝트를 AWS에 배포하고, ALB 주소로 동작을 확인할 수 있습니다.</p></div>
 
 <h2>무엇을 새로 만들고 무엇을 바꾸나요</h2>
 <div class="table-wrap"><table><thead><tr><th>자원</th><th>도서 API</th><th>프로젝트</th><th>할 일</th></tr></thead><tbody><tr><td>ECR 저장소</td><td><code>book-api</code></td><td><code>project-api</code></td><td>새로 만들기</td></tr><tr><td>RDS의 데이터베이스와 계정</td><td><code>bookapi</code>(마스터 계정)</td><td><code>projectapi</code>(앱 전용 계정 <code>projectapp</code>)</td><td>같은 RDS 안에 새로 만들기</td></tr><tr><td>Parameter Store</td><td><code>/book-api/*</code></td><td><code>/project-api/*</code></td><td>새로 만들기</td></tr><tr><td>로그 그룹</td><td><code>/book-api/app</code></td><td><code>/project-api/app</code></td><td>새로 만들기</td></tr><tr><td>EC2 역할</td><td><code>book-api-ec2-role</code></td><td>같은 역할</td><td>파라미터와 로그 권한에 새 경로 추가</td></tr><tr><td>배포 역할</td><td><code>book-api-github-deploy</code></td><td>같은 역할</td><td>신뢰 정책에 새 저장소, ECR 권한에 새 저장소 추가</td></tr><tr><td>EC2, ALB, 대상 그룹</td><td>8000번, <code>/health</code></td><td>같은 포트, 같은 경로</td><td>도서 API 컨테이너를 내리고 프로젝트 컨테이너를 올리기</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">RDS에 앱 전용 계정을 만드는 이유</p><p>7일차에는 단순하게 마스터 계정 하나로 도서 API를 연결했고, 실제 서비스에서는 앱 전용 계정을 따로 만든다고 했습니다(S13-P46-04). 같은 RDS에 두 앱이 함께 있게 되었으므로 이번에는 그렇게 합니다. 프로젝트 계정은 자기 데이터베이스(<code>projectapi</code>)에만 접속할 수 있고, 도서 API의 데이터는 볼 수 없습니다. 하나가 뚫려도 다른 하나는 지킬 수 있습니다.</p></div>
+<div class="callout note"><p class="callout-title">RDS에 앱 전용 계정을 만드는 이유</p><p>S13에서는 단순하게 마스터 계정 하나로 도서 API를 연결했고, 실제 서비스에서는 앱 전용 계정을 따로 만든다고 했습니다(S13-P46-04). 같은 RDS에 두 앱이 함께 있게 되었으므로 이번에는 그렇게 합니다. 프로젝트 계정은 자기 데이터베이스(<code>projectapi</code>)에만 접속할 수 있고, 도서 API의 데이터는 볼 수 없습니다. 하나가 뚫려도 다른 하나는 지킬 수 있습니다.</p></div>
 <ol class="steps"><li><h3>ECR 저장소와 로그 그룹(내 PC)</h3><div class="callout note"><p class="callout-title">Windows에서 실행할 때</p><p>아래 명령에는 bash 문법(<code>이름=값</code>, <code>$(...)</code> 등)이 들어 있습니다. 내 PC가 Windows라면 명령 프롬프트가 아니라 Git Bash에서 실행합니다(<a href="../../s12/p40/s12-p40-03.html">S12-P40-03</a>). EC2 서버의 접속 화면에서 실행하는 명령은 그대로 입력합니다.</p></div>
 <div class="codeblock term"><pre><code>aws ecr create-repository --repository-name project-api --image-tag-mutability IMMUTABLE \
   --image-scanning-configuration scanOnPush=true --tags Key=Owner,Value=student07 \

@@ -41,7 +41,7 @@
     covers.write_upload_log(book.id, user.id, file.filename, file.size)  # 직접 호출
     return book</code></pre></div>
 
-<p>라우터 가져오기에 <code>from app.services import covers</code>를 추가하고 서버를 다시 시작합니다. 표지를 올리면 Execute를 누른 뒤 응답이 오기까지 2초쯤 걸립니다. 응답 헤더의 <code>x-process-time</code>을 적습니다. 2일차에 만든 처리 시간 미들웨어가 붙인 값입니다.</p>
+<p>라우터 가져오기에 <code>from app.services import covers</code>를 추가하고 서버를 다시 시작합니다. 표지를 올리면 Execute를 누른 뒤 응답이 오기까지 2초쯤 걸립니다. 응답 헤더의 <code>x-process-time</code>을 적습니다. S3에서 만든 처리 시간 미들웨어가 붙인 값입니다.</p>
 <div class="table-wrap"><table><thead><tr><th>방식</th><th>x-process-time</th><th>내 결과</th></tr></thead><tbody><tr><td>직접 호출</td><td>약 2050ms</td><td><input data-save="t1" aria-label="내 결과"></td></tr></tbody></table></div>
 </li><li><h3>백그라운드로 바꾸기</h3>
 <div class="codeblock"><span class="file">app/routers/books.py</span><pre><code>@router.post("/{book_id}/cover", response_model=BookRead, summary="표지 이미지 업로드",

@@ -15,7 +15,7 @@
   <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S7. 테스트 자동화와 CI</a><span class="sep">/</span><span>S7-P22 pytest와 TestClient</span></nav>
 </header>
 <nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s7-p22-01.html" style="flex:5" data-type="주요 개념" title="3일차 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s7-p22-02.html" style="flex:10" data-type="주요 개념" title="테스트가 필요한 이유 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s7-p22-03.html" style="flex:10" data-type="주요 개념" title="첫 API 테스트 (10분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s7-p22-04.html" style="flex:20" data-type="실습" title="CRUD 테스트 작성 (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s7-p22-05.html" style="flex:5" data-type="정리" title="정리: 테스트 기초 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
+  <a href="s7-p22-01.html" style="flex:5" data-type="주요 개념" title="S5~S6 복습 (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s7-p22-02.html" style="flex:10" data-type="주요 개념" title="테스트가 필요한 이유 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s7-p22-03.html" style="flex:10" data-type="주요 개념" title="첫 API 테스트 (10분)" aria-current="page"><span class="seg-num">03</span><span class="seg-min">10분</span></a><a href="s7-p22-04.html" style="flex:20" data-type="실습" title="CRUD 테스트 작성 (20분)"><span class="seg-num">04</span><span class="seg-min">20분</span></a><a href="s7-p22-05.html" style="flex:5" data-type="정리" title="정리: 테스트 기초 (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
 </nav>
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S7-P22-03</span></div>
@@ -114,7 +114,7 @@ tests/test_books.py:12: AssertionError
 GET /health 200 1.2ms
 =========================== short test summary info ============================
 FAILED tests/test_books.py::test_health - assert 200 == 201</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>표시</th><th>뜻</th></tr></thead><tbody><tr><td><code>&gt;</code></td><td>실패한 줄</td></tr><tr><td><code>E   assert 200 == 201</code></td><td>실제 값(200)과 기대 값(201). 왼쪽이 실제로 나온 값입니다.</td></tr><tr><td><code>tests/test_books.py:11</code></td><td>실패한 파일과 줄 번호</td></tr><tr><td><code>Captured stdout call</code></td><td>테스트 중에 출력된 내용. 2일차에 만든 처리 시간 미들웨어의 출력이 보입니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>표시</th><th>뜻</th></tr></thead><tbody><tr><td><code>&gt;</code></td><td>실패한 줄</td></tr><tr><td><code>E   assert 200 == 201</code></td><td>실제 값(200)과 기대 값(201). 왼쪽이 실제로 나온 값입니다.</td></tr><tr><td><code>tests/test_books.py:11</code></td><td>실패한 파일과 줄 번호</td></tr><tr><td><code>Captured stdout call</code></td><td>테스트 중에 출력된 내용. S3에서 만든 처리 시간 미들웨어의 출력이 보입니다.</td></tr></tbody></table></div>
 
 <p>확인했으면 기대 값을 <code>200</code>으로 되돌립니다.</p>
 
