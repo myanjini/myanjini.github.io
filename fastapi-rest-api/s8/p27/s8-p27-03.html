@@ -32,7 +32,7 @@ pip freeze &gt; requirements.txt</code></pre></div>
 </li><li><h3>compose.yaml 만들기</h3>
 <p>앞 페이지의 <code>compose.yaml</code>을 <code>book-api</code> 폴더에 만듭니다. 앞 파트의 <code>book-api</code> 컨테이너가 남아 있다면 지웁니다(<code>docker rm -f book-api</code>).</p>
 </li><li><h3>실행</h3>
-<div class="codeblock term"><pre><code>BUILDX_BAKE_ENTITLEMENTS_FS=0
+<div class="codeblock term"><pre><code>set BUILDX_BAKE_ENTITLEMENTS_FS=0
 docker compose up -d --build
 docker compose ps</code></pre></div>
 
