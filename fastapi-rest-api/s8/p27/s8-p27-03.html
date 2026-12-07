@@ -32,10 +32,12 @@ pip freeze &gt; requirements.txt</code></pre></div>
 </li><li><h3>compose.yaml 만들기</h3>
 <p>앞 페이지의 <code>compose.yaml</code>을 <code>book-api</code> 폴더에 만듭니다. 앞 파트의 <code>book-api</code> 컨테이너가 남아 있다면 지웁니다(<code>docker rm -f book-api</code>).</p>
 </li><li><h3>실행</h3>
-<div class="codeblock term"><pre><code>docker compose up -d --build
+<div class="codeblock term"><pre><code>BUILDX_BAKE_ENTITLEMENTS_FS=0
+docker compose up -d --build
 docker compose ps</code></pre></div>
 
-<p><code>--build</code>는 이미지를 새로 만든 뒤 실행하라는 뜻입니다. <code>docker compose ps</code>에서 두 컨테이너가 모두 <code>Up</code>이고 db에 <code>(healthy)</code>가 붙어 있으면 됩니다. Compose는 컨테이너 이름을 <code>폴더이름-서비스이름-번호</code>로 붙입니다.</p>
+<p><code>BUILDX_BAKE_ENTITLEMENTS_FS=0</code>는 최신 Docker Buildx에서 상위 폴더 등 외부 파일 접근이 차단되어 빌드가 실패하는 오류를 방지하기 위해 추가합니다. 
+  <code>--build</code>는 이미지를 새로 만든 뒤 실행하라는 뜻입니다. <code>docker compose ps</code>에서 두 컨테이너가 모두 <code>Up</code>이고 db에 <code>(healthy)</code>가 붙어 있으면 됩니다. Compose는 컨테이너 이름을 <code>폴더이름-서비스이름-번호</code>로 붙입니다.</p>
 <div class="codeblock term"><pre><code>NAME             IMAGE          COMMAND                  SERVICE   STATUS                   PORTS
 book-api-api-1   book-api-api   "uvicorn app.main:ap…"   api       Up Less than a second    0.0.0.0:8000-&gt;8000/tcp
 book-api-db-1    postgres:18    "docker-entrypoint.s…"   db        Up 5 seconds (healthy)   5432/tcp</code></pre></div>
