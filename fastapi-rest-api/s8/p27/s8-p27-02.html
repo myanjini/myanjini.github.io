@@ -78,6 +78,9 @@ postgres_password
         env_file_encoding="utf-8",
         extra="ignore",  # .env에 Compose가 쓰는 값(POSTGRES_PASSWORD)이 있어도 오류 없이 넘어갑니다.
     )</code></pre></div>
+
+<p>추가로 비밀번호에 특수문자를 사용할 때는 이스케이프 처리가 필요합니다. 특히 <code>$</code> 기호는 Docker Compose가 환경 변수 치환으로 오인할 수 있으므로 <code>$$</code>처럼 두 번 적어야 의도한 문자 그대로 전달됩니다. 또한 비밀번호가 데이터베이스 접속 URL(<code>postgresql://...</code>)에 조합되어 쓰이는 경우 <code>@</code>, <code>:</code>, <code>#</code>, <code>%</code> 등의 특수문자는 URL 인코딩(예: <code>@</code> → <code>%40</code>) 처리하거나 해당 문자를 피해서 설정해야 연결 오류가 나지 않습니다.</p>
+  
 <div class="callout note"><p class="callout-title">env_file을 쓰지 않은 이유</p><p>Compose에는 <code>env_file: .env</code>로 파일의 모든 값을 컨테이너에 넘기는 방법도 있습니다. 하지만 지금 <code>.env</code>의 <code>DATABASE_URL</code>은 로컬용 SQLite 주소라서, 통째로 넘기면 컨테이너도 SQLite를 쓰게 됩니다. 그래서 <code>environment</code>에 컨테이너용 값을 직접 적고, 비밀 값만 <code>${...}</code>로 가져옵니다.</p></div>
 
 </main>
