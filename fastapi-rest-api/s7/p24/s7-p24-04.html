@@ -87,7 +87,7 @@ TOTAL                            596     95    84%
 </li></ol>
 
 <h2>도전: 업로드 테스트</h2>
-<p>시간이 남으면 <code>services/covers.py</code>도 채워 봅니다. 테스트가 실제 <code>uploads</code> 폴더에 파일을 남기면 안 되므로, pytest가 주는 두 fixture를 씁니다.</p>
+<p>시간이 남으면 <code>services/covers.py</code>도 채워 봅니다. 테스트가 실제 <code>uploads</code> 폴더에 파일을 남기면 안 되므로, pytest가 기본으로 제공하는 내장 fixture인 <code>tmp_path</code>와 <code>monkeypatch</code>를 씁니다. 별도의 설치나 직접 정의할 필요 없이 테스트 함수의 매개변수로 이름만 적으면 <code>pytest</code>가 자동으로 주입해 줍니다.</p>
 <div class="table-wrap"><table><thead><tr><th>fixture</th><th>하는 일</th></tr></thead><tbody><tr><td><code>tmp_path</code></td><td>테스트마다 새 임시 폴더를 만들어 그 경로를 줍니다.</td></tr><tr><td><code>monkeypatch</code></td><td>테스트 동안만 모듈의 값을 바꿨다가 끝나면 원래대로 돌려줍니다.</td></tr></tbody></table></div>
 <details><summary>tests/test_covers.py 예시 답안 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">tests/test_covers.py</span><pre><code>from app.services import covers
 from tests.helpers import create_book
