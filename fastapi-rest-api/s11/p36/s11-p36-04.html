@@ -22,14 +22,19 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S11-P36-04</span></div>
 <h1>경쟁 조건 해결</h1>
 
-<p class="lead">재고 확인과 변경을 데이터베이스의 문장 하나로 합치고, 같은 사용자의 중복 대여는 유일 제약으로 막습니다. 실습용 지연을 그대로 둔 채 다시 시험해, 틈이 있어도 결과가 맞는지 확인합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>조건부 UPDATE와 유일 제약으로 경쟁 조건을 없애고, 동시 요청과 테스트로 확인할 수 있습니다.</p></div>
+<p class="lead">재고 확인과 차감 과정을 데이터베이스의 단일 쿼리 문장으로 통합하고, 동일 사용자의 중복 대여는 데이터베이스 유일 제약(Unique Constraint)으로 차단합니다. 앞서 추가했던 실습용 지연 코드(<code>time.sleep</code>)를 그대로 유지한 상태에서 다시 테스트를 실행해, 의도적인 시간차가 존재하더라도 데이터 정합성이 완벽하게 지켜지는지 검증합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>조건부 UPDATE와 유일 제약을 적용해 경쟁 조건을 제거하고, 동시 요청 테스트와 자동화 테스트로 정상 작동을 확인할 수 있습니다.
+</p></div>
 
-<h2>두 가지 방법</h2>
-<div class="table-wrap"><table><thead><tr><th>방법</th><th>어떻게 막나요</th><th>이번에 쓰는 곳</th></tr></thead><tbody><tr><td>조건부 UPDATE</td><td>"재고가 충분할 때만 줄여라"를 문장 하나로 보냅니다. 데이터베이스는 한 행을 바꾸는 동안 다른 요청이 같은 행을 바꾸지 못하게 잠시 잠급니다.</td><td>재고 감소</td></tr><tr><td>유일 제약</td><td>같은 값의 행이 두 개 생기지 못하게 데이터베이스가 막습니다. 애플리케이션의 검사를 빠져나가도 마지막에 걸립니다.</td><td>같은 사용자가 같은 책을 두 번 빌리는 것</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">다른 방법: 행 잠금</p><p><code>select(Book).with_for_update()</code>로 읽으면 트랜잭션이 끝날 때까지 그 행을 다른 요청이 읽어서 바꾸지 못하게 잠급니다(비관적 잠금). 확인할 내용이 복잡해 문장 하나로 합치기 어려울 때 씁니다. 재고처럼 조건이 단순하면 조건부 UPDATE가 더 짧고 빠릅니다.</p></div>
-<ol class="steps"><li><h3>저장소: 조건부 UPDATE</h3>
-<p><code>app/repositories/books.py</code>의 가져오기에 <code>update</code>를 추가하고, 맨 아래에 함수를 덧붙입니다.</p>
+<h2>핵심 해결 방법 두 가지</h2>
+<div class="table-wrap"><table><thead><tr><th>해결 방법</th><th>동작 원리</th><th>이번 실습의 적용 대상</th></tr></thead><tbody><tr><td>조건부 UPDATE (원자적 업데이트)</td><td>"재고가 충분할 때만 수량을 줄여라"라는 검증과 변경 로직을 하나의 SQL 문장으로 실행합니다. 데이터베이스는 해당 행(Row)을 수정하는 동안 다른 요청이 동시에 변경하지 못하도록 자체적으로 잠금을 겁니다.</td><td>도서 재고 감소</td></tr><tr><td>유일 제약 (Unique Constraint)</td><td>동일한 조합의 데이터 행이 중복 생성되지 않도록 데이터베이스 스키마 차원에서 차단합니다. 애플리케이션의 사전 검사를 뚫고 들어온 동시 요청이라도 최종 저장 단계에서 막아냅니다.</td><td>동일 사용자의 같은 도서 중복 대여 방지</td></tr></tbody></table></div>
+
+<div class="callout note"><p class="callout-title">다른 방법: 행 잠금 (비관적 잠금)</p><p>SQLAlchemy에서 <code>select(Book).with_for_update()</code> 구문을 사용하면, 현재 트랜잭션이 끝날 때까지 조회한 행을 다른 요청이 수정하지 못하도록 잠글 수 있습니다(비관적 잠금, Pessimistic Lock). 검증 조건이 복잡해 단일 쿼리 문장으로 합치기 어려울 때 유용합니다. 다만, 재고 차감처럼 조건이 단순한 경우에는 잠금 대기 시간이 짧은 조건부 UPDATE가 훨씬 간결하고 성능 면에서도 유리합니다.
+</p></div>
+<ol class="steps"><li><h3>저장소: 조건부 UPDATE 구현</h3>
+<ol><li><code>app/repositories/books.py</code> 파일 상단의 임포트(import) 구문에 <code>update</code>를 추가합니다.</li>
+    <li>파일 맨 아래에 데이터베이스 차원에서 직접 재고를 계산하고 검증하는 <code>add_to_stock</code> 함수를 덧붙입니다.</li>
+</ol>
 <div class="codeblock"><span class="file">app/repositories/books.py</span><pre><code>from sqlalchemy import func, select, update</code></pre></div>
 <div class="codeblock"><span class="file">app/repositories/books.py</span><pre><code>def add_to_stock(db: Session, book_id: int, change: int) -&gt; bool:
     """재고를 데이터베이스 안에서 계산해 바꿉니다. 결과가 0보다 작아지면 바꾸지 않고 False를 돌려줍니다."""
@@ -41,9 +46,18 @@
     )
     return db.execute(stmt).rowcount == 1  # 바뀐 행이 1개면 성공, 0개면 조건을 만족하지 못한 것</code></pre></div>
 
-<p>핵심은 두 줄입니다. <code>where</code>에 "계산 결과가 0 이상일 때"라는 조건을 넣고, <code>values</code>에는 숫자가 아니라 <code>Book.stock + change</code>라는 계산식을 넣습니다. 데이터베이스에 가는 문장은 <code>UPDATE books SET stock = stock - 1 WHERE id = 7 AND stock - 1 &gt;= 0</code>입니다. 10개의 요청이 동시에 와도 데이터베이스는 한 행을 한 번에 하나씩 바꾸므로, 첫 요청이 재고를 0으로 만든 뒤에 오는 요청은 조건에 맞지 않아 아무 행도 바꾸지 못합니다. <code>rowcount</code>는 바뀐 행의 수입니다.</p>
-<p><code>synchronize_session=False</code>는 "메모리에 있는 Book 객체를 고치려고 애쓰지 말라"는 설정입니다. 객체의 재고 값은 다음 단계에서 필요할 때 다시 읽습니다.</p>
-</li><li><h3>서비스: change_stock 바꾸기</h3>
+<p>이 코드의 핵심은 <code>where</code> 절과 <code>values</code> 절의 두 줄입니다. <code>where</code> 절에 "변경 후 재고가 0 이상일 때"라는 조건을 명시하고, <code>values</code> 절에는 애플리케이션이 읽었던 고정 숫자가 아닌 <code>Book.stock + change</code>라는 데이터베이스 내부 연산식을 전달합니다.</p>
+<p>실제로 데이터베이스에 실행되는 SQL 문장은 다음과 같습니다.</p>
+<div class="codeblock"><pre><code>UPDATE books SET stock = stock - 1 WHERE id = 7 AND stock - 1 >= 0</code></pre></div>
+<p>10개의 요청이 동시에 들어오더라도 데이터베이스는 특정 행(Row)을 수정할 때 순차적으로 처리합니다. 따라서 가장 먼저 도착한 첫 번째 요청이 재고를 0으로 바꾼 뒤에는, 나머지 9개의 요청이 stock - 1 >= 0 조건을 만족하지 못해 아무 행도 수정하지 못하게 됩니다. 이때 수정된 행의 개수를 나타내는 <code>rowcount</code>가 1이면 재고 차감 성공(<code>True</code>), 0이면 재고 부족 실패(<code>False</code>)로 판단합니다.</p>
+
+<div class="goal">
+<p><b>참고: <code>synchronize_session=False</code> 옵션</b><br/>
+    쿼리 실행 후 SQLAlchemy 세션(메모리)에 이미 올라와 있는 Book 객체의 속성을 일일이 동기화하려고 시도하지 말라는 설정입니다. 갱신된 최신 재고 수량이 필요할 때는 다음 단계에서 데이터베이스로부터 다시 조회해 사용합니다.
+</p>
+</div>
+
+</li><li><h3>서비스: change_stock 함수 수정</h3>
 <div class="codeblock"><span class="file">app/services/books.py</span><pre><code>def change_stock(db: Session, book: Book, change: int, reason: str) -&gt; None:
     """재고를 바꾸고 기록을 남깁니다. 확정(commit)은 이 함수를 부른 쪽에서 합니다."""
     if not book_repo.add_to_stock(db, book.id, change):
@@ -51,10 +65,16 @@
         raise AppError(409, "INSUFFICIENT_STOCK", f"재고가 부족합니다. 현재 재고는 {book.stock}권입니다.")
     book_repo.add_stock_log(db, book, change, reason)</code></pre></div>
 
-<p>재고를 줄이지 못했을 때만 <code>db.refresh(book)</code>로 지금 재고를 다시 읽어 오류 메시지에 씁니다. 입고(+), 대여(-1), 반납(+1)이 모두 이 함수를 거치므로 한 곳만 고치면 됩니다. 대여 서비스의 <code>book.stock &lt; 1</code> 검사는 지우지 않습니다. 재고가 0인 것이 뻔할 때 빨리 409를 돌려주는 1차 검사이고, 진짜 보호는 이제 조건부 UPDATE가 맡습니다.</p>
-</li><li><h3>모델: 반납하지 않은 대여는 한 건만</h3>
-<p>같은 사용자가 같은 책 대여를 두 번 동시에 보내면, 두 요청 모두 <code>find_active</code> 검사("이미 빌렸나요?")를 통과합니다. 재고가 넉넉하면 조건부 UPDATE도 둘 다 성공합니다. 이 경우는 데이터베이스의 유일 제약으로 막습니다.</p>
-<p>그런데 반납한 뒤 다시 빌리는 것은 허용해야 하므로 (user_id, book_id) 전체에 유일 제약을 걸 수는 없습니다. 조건을 만족하는 행에만 적용하는 <strong>부분 유일 인덱스</strong>를 씁니다. SQLite와 PostgreSQL 모두 지원합니다.</p>
+<ul>
+    <li><b>실패 시 최신 재고 조회</b>: 조건부 UPDATE가 실패했을 때만 <code>db.refresh(book)</code>를 호출해 데이터베이스의 현재 재고 수량을 다시 읽어온 뒤 안내 메시지에 반영합니다.</li>
+    <li><b>단일 지점 개선</b>: 입고(+), 대여(-1), 반납(+1) 작업이 모두 이 <code>change_stock</code> 함수를 거치므로, 한 곳만 수정하면 모든 재고 변경 로직에 동시성 보호가 일괄 적용됩니다.</li>
+    <li><b>1차 검사 유지</b>: 대여 서비스에 있는 기존의 <code>book.stock < 1</code> 검사는 삭제하지 않고 그대로 둡니다. 이는 재고가 이미 0권인 명백한 상황에서 불필요한 연산 없이 빠르게 409 응답을 반환하는 1차 관문 역할을 하며, 동시 요청으로 인한 진짜 경쟁 조건 방어는 이제 데이터베이스의 조건부 UPDATE가 전담합니다.</li>
+</ul>
+
+
+</li><li><h3>모델: 반납하지 않은 대여는 한 건만 허용</h3>
+<p>동일한 사용자가 같은 도서를 대여하는 요청을 두 번 동시에 보내면, 두 요청 모두 애플리케이션의 <code>find_active</code> 검사("이미 빌린 책인가요?")를 동시에 통과할 수 있습니다. 이때 도서 재고가 2권 이상 넉넉하게 남아 있다면 조건부 UPDATE마저 두 요청 모두 성공하게 됩니다. 이러한 중복 대여 문제는 데이터베이스의 유일 제약(Unique Constraint)으로 원천 차단해야 합니다.</p>
+<p>하지만 이미 반납을 완료한 도서를 나중에 다시 대여하는 정상적인 이용은 허용해야 하므로, <code>(user_id, book_id)</code> 조합 전체에 무조건 유일 제약을 걸 수는 없습니다. 대신 특정 조건을 만족하는 행에만 제약을 적용하는 부분 유일 인덱스(Partial Unique Index)를 사용합니다. 이는 개발용 SQLite와 운영용 PostgreSQL 모두에서 완벽하게 지원됩니다.</p>
 <div class="codeblock"><span class="file">app/models.py</span><pre><code>from sqlalchemy import ForeignKey, Index, String, func, text</code></pre></div>
 <div class="codeblock"><span class="file">app/models.py</span><pre><code>class Loan(Base):
     __tablename__ = "loans"
@@ -72,15 +92,18 @@
 ...
 INFO  [alembic.autogenerate.compare.indexes] Detected added index 'uq_loans_active_user_book' on '('user_id', 'book_id')'</code></pre></div>
 
-<p>만들어진 리비전 파일의 <code>upgrade</code>를 열어 <code>sqlite_where</code>와 <code>postgresql_where</code>가 들어 있는지 확인합니다. 조건이 빠지면 반납한 책을 다시 빌릴 수 없게 됩니다.</p>
+<p>생성된 마이그레이션 리비전 파일의 <code>upgrade()</code> 함수를 열어 <code>sqlite_where</code>와 <code>postgresql_where</code> 옵션이 정확히 포함되어 있는지 확인합니다. 만약 이 조건절이 누락되면 일반 유일 인덱스로 생성되어, 한 번 반납한 도서를 다시 대여하지 못하는 문제가 발생합니다.</p>
 <div class="codeblock"><span class="file">migrations/versions/xxxx_unique_active_loan.py(upgrade 부분)</span><pre><code>with op.batch_alter_table('loans', schema=None) as batch_op:
     batch_op.create_index('uq_loans_active_user_book', ['user_id', 'book_id'], unique=True,
                           sqlite_where=sa.text('returned_at IS NULL'),
                           postgresql_where=sa.text('returned_at IS NULL'))</code></pre></div>
 <div class="codeblock term"><pre><code>alembic upgrade head</code></pre></div>
-<div class="callout warn"><p class="callout-title">이미 중복된 데이터가 있다면</p><p>앞 페이지의 재현은 서로 다른 10명이 빌린 것이므로 이 인덱스와 충돌하지 않습니다. 운영 중인 데이터베이스에 이미 같은 사용자의 중복 대여가 있다면 인덱스 만들기가 실패합니다. 그때는 중복 행을 먼저 정리하는 리비전을 따로 만든 뒤 인덱스를 만듭니다.</p></div>
-</li><li><h3>서비스: 유일 제약 위반을 409로</h3>
-<p>유일 제약에 걸리면 SQLAlchemy가 <code>IntegrityError</code>를 냅니다. 그대로 두면 500 오류가 되므로, 대여 서비스에서 잡아 "이미 빌린 도서" 409로 바꿉니다. 가져오기에 <code>from sqlalchemy.exc import IntegrityError</code>를 추가합니다.</p>
+<div class="callout warn"><p class="callout-title">이미 중복된 데이터가 존재하는 경우</p><p>앞 페이지의 동시 대여 재현 테스트는 서로 다른 10명의 사용자가 빌린 것이므로 새로 생성하는 부분 유일 인덱스와 충돌하지 않습니다. 하지만 실제 운영 중인 데이터베이스에 이미 동일 사용자의 중복 대여 기록이 남아 있다면 인덱스 생성 과정에서 오류가 발생하며 실패합니다. 이 경우에는 기존 중복 데이터를 먼저 정리하는 마이그레이션 리비전을 별도로 실행한 뒤, 부분 유일 인덱스를 생성하는 리비전을 적용해야 합니다.
+</p></div>
+
+
+</li><li><h3>서비스: 유일 제약 위반을 409 응답으로 변환</h3>
+<p>데이터베이스의 부분 유일 제약에 걸리면 SQLAlchemy가 IntegrityError 예외를 발생시킵니다. 이 예외를 그대로 두면 500 서버 오류가 되므로, 대여 서비스에서 직접 포착해 "이미 빌린 도서"라는 안내와 함께 409 Conflict 오류로 변환합니다. 먼저 파일 상단의 임포트(import) 구문에 <code>from sqlalchemy.exc import IntegrityError</code>를 추가합니다.</p>
 <div class="codeblock"><span class="file">app/services/loans.py(borrow 함수 안)</span><pre><code>    change_stock(db, book, -1, "대여")  # 다른 요청이 먼저 마지막 재고를 가져갔다면 여기서 409가 납니다.
     try:
         loan = loan_repo.add(db, Loan(user_id=user.id, book_id=book.id))
@@ -88,9 +111,12 @@ INFO  [alembic.autogenerate.compare.indexes] Detected added index 'uq_loans_acti
         db.rollback()
         raise AppError(409, "ALREADY_LOANED", "이미 빌린 도서입니다. 반납한 뒤 다시 빌릴 수 있습니다.")</code></pre></div>
 
-<p><code>db.rollback()</code>은 실패한 트랜잭션을 되돌립니다. 바로 앞에서 줄인 재고도 함께 원래대로 돌아갑니다. 재고 감소, 재고 기록, 대여 기록을 하나의 트랜잭션으로 묶어 둔 덕분입니다(S6-P21).</p>
-</li><li><h3>지연을 둔 채로 다시 시험</h3>
-<p>실습용 <code>time.sleep(0.2)</code>는 아직 지우지 않습니다. 틈이 있어도 결과가 맞아야 진짜로 고친 것입니다. 이미지를 다시 만들고 마이그레이션을 적용한 뒤, 재고 1권짜리 도서를 새로 등록해 시험합니다(아래 예는 8번).</p>
+<p>여기서 호출하는 <code>db.rollback()</code>은 실패한 현재 트랜잭션의 모든 변경 사항을 초기 상태로 되돌립니다. 덕분에 바로 직전 줄에서 <code>change_stock</code>으로 차감했던 도서 재고와 재고 로그까지 함께 원래대로 안전하게 복구됩니다. 재고 감소, 재고 이력 기록, 대여 기록 생성을 하나의 원자적 트랜잭션으로 묶어 두었기 때문에 데이터 정합성이 완벽하게 유지됩니다(S6-P21).</p>
+
+</li><li><h3>지연을 유지한 상태로 재시험</h3>
+<p>실습용 지연 코드(<code>time.sleep(0.2)</code>)는 아직 삭제하지 않습니다. 의도적으로 만든 시간차가 그대로 존재하는 상황에서도 데이터 정합성이 지켜져야 경쟁 조건이 근본적으로 해결된 것입니다. 컨테이너 이미지를 다시 빌드하고 데이터베이스 마이그레이션을 적용한 뒤, 재고가 1권인 도서를 새로 등록하여 테스트를 진행합니다(아래 예시에서는 8번 도서).
+</p>
+
 <div class="codeblock term"><pre><code>docker compose up -d --build
 docker compose run --rm api alembic upgrade head
 python tools/race_test.py 8
@@ -98,23 +124,34 @@ python tools/race_test.py 8
 대여 성공(201): 1
 남은 재고: 0</code></pre></div>
 
-<p>어느 요청이 성공할지는 실행할 때마다 다릅니다. 성공이 정확히 1건이면 됩니다. 재고 기록도 입고 1건과 대여 1건만 남습니다.</p>
+<p>10개의 요청 중 어느 요청이 가장 먼저 도착해 성공할지는 실행할 때마다 달라질 수 있습니다. 전체 응답 중 성공(201)이 정확히 1건만 존재하면 정상입니다. 데이터베이스의 재고 변경 이력(<code>stock_logs</code>)을 조회해 보아도 최초 입고 1건과 대여 1건만 깔끔하게 기록되어 있습니다.</p>
+
 <div class="codeblock term"><pre><code>docker compose exec db psql -U bookapi -d bookapi -c "select change, reason from stock_logs where book_id=8 order by id"
  change | reason
 --------+--------
       1 | 입고
      -1 | 대여</code></pre></div>
 
-<p>같은 사용자의 동시 대여도 시험합니다. 재고가 5권인 도서를 하나 만들고, Python 대화형 셸에서 한 사용자의 토큰으로 요청 5개를 동시에 보냅니다.</p>
-<div class="codeblock"><span class="file">같은 사용자의 동시 대여(Python 셸)</span><pre><code>from concurrent.futures import ThreadPoolExecutor
+<p>이어서 같은 사용자가 동일한 도서를 동시에 여러 번 대여하는 경우도 검증합니다. 재고가 5권인 도서(예: 9번)를 새로 등록한 뒤, Python 대화형 셸을 열어 한 사용자의 인증 토큰으로 대여 요청 5개를 동시에 전송합니다.</p>
+<div class="codeblock"><span class="file">같은 사용자의 중복 대여 테스트</span><pre><code>from concurrent.futures import ThreadPoolExecutor
 import httpx
 headers = {"Authorization": "Bearer 내_토큰"}
 send = lambda _: httpx.post("http://127.0.0.1:8000/loans", json={"book_id": 9}, headers=headers).status_code
 print(list(ThreadPoolExecutor(5).map(send, range(5))))</code></pre></div>
 <div class="codeblock term"><pre><code>[201, 409, 409, 409, 409]</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>시험</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>서로 다른 10명, 재고 1권</td><td>201이 1건, 남은 재고 0</td><td><input data-save="fix1" aria-label="내 결과"></td></tr><tr><td>같은 사용자 5번, 재고 5권</td><td>201이 1건, 나머지 409, 남은 재고 4</td><td><input data-save="fix2" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>지연 지우기와 회귀 테스트</h3>
-<p><code>app/services/loans.py</code>에서 <code>import time</code>과 <code>time.sleep(0.2)</code> 줄을 지웁니다. 그리고 다시는 이 문제가 생기지 않도록 테스트를 남깁니다. pytest에서 스레드로 진짜 동시 요청을 만들기는 어렵고, 테스트용 SQLite에서는 결과가 다르게 나옵니다. 그래서 "동시에 들어온 늦은 요청"을 순서대로 흉내 냅니다. 재고가 1일 때 읽어 둔 객체를 손에 쥐고 있다가, 다른 요청이 먼저 빌린 뒤에 그 낡은 객체로 재고를 줄여 봅니다.</p>
+
+<div class="table-wrap"><table><thead><tr><th>테스트 시나리오</th><th>기대하는 정상 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>서로 다른 10명 동시 요청 (재고 1권)</td><td>201 응답 1건, 나머지 409, 남은 재고 0권</td><td><input data-save="fix1" aria-label="내 결과"></td></tr><tr><td>동일 사용자 5회 동시 요청 (재고 5권)</td><td>201 응답 1건, 나머지 409, 남은 재고 4권</td><td><input data-save="fix2" aria-label="내 결과"></td></tr></tbody></table></div>
+
+</li><li><h3>실습용 지연 제거 및 회귀 테스트 추가</h3>
+<ol>
+    <li>테스트가 완료되었으므로 <code>app/services/loans.py</code> 파일에 임시로 추가했던 <code>import time</code>과 <code>time.sleep(0.2)</code> 코드를 삭제합니다.</li>
+    <li>향후 코드 수정 과정에서 동일한 경쟁 조건 버그가 재발하지 않도록 자동화된 회귀 테스트(Regression Test)를 작성해 남깁니다.</li>
+</ol>
+<p>
+<b>동시성 상황을 재현하는 테스트 전략</b></p>
+<p>pytest 환경에서 멀티 스레드로 실제 동시 요청을 정확히 타이밍 맞춰 발생시키기는 까다로우며, 테스트용 SQLite는 쓰기 잠금 방식 때문에 운영 환경(PostgreSQL)과 다른 동작을 보입니다.</p>
+<p>따라서 스레드를 띄우는 대신 "동시에 요청이 들어와 간발의 차로 뒤늦게 처리되는 상황"을 순차적인 코드 흐름으로 모사합니다. 구체적으로 재고가 1권인 시점에 미리 조회해 둔 오래된(Stale) Book 객체를 메모리에 쥐고 있다가, 다른 요청이 먼저 재고를 차감한 직후에 그 낡은 객체로 다시 재고 감소를 시도해 정상적으로 차단되는지 검증합니다.</p>
+
 <div class="codeblock"><span class="file">tests/test_race.py</span><pre><code>"""동시성 문제가 다시 생기지 않는지 확인하는 테스트"""
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -151,11 +188,11 @@ def test_only_one_active_loan_per_user_and_book(client, db_session, auth_headers
         db_session.commit()
     db_session.rollback()</code></pre></div>
 
-<p>고치기 전 코드로 실행하면 두 테스트 모두 실패합니다. 낡은 값(1)을 믿고 재고를 줄이는 데 성공하고, 같은 대여가 두 번 들어가기 때문입니다.</p>
+<p>경쟁 조건을 수정하기 전 코드로 테스트를 실행하면 두 가지 검증 항목이 모두 실패합니다. 애플리케이션이 메모리에 남아 있는 오래된 재고 값(1)을 그대로 신뢰해 재고를 초과 차감하고, 동일 사용자의 중복 대여 기록 역시 데이터베이스에 두 번 저장되기 때문입니다.</p>
 <div class="codeblock term"><pre><code>pytest tests/test_race.py
 FAILED tests/test_race.py::test_stale_stock_cannot_be_oversold - Failed: DID NOT RAISE &lt;class 'app.errors.AppError'&gt;
 FAILED tests/test_race.py::test_only_one_active_loan_per_user_and_book - Failed: DID NOT RAISE &lt;class 'sqlalchemy.exc.IntegrityError'&gt;</code></pre></div>
-<p>고친 뒤에는 전체 테스트가 모두 통과해야 합니다.</p><div class="codeblock term"><pre><code>pytest
+<p>조건부 UPDATE와 부분 유일 제약을 모두 적용한 뒤 전체 테스트 스위트를 실행하면, 새롭게 추가한 동시성 회귀 테스트를 포함한 모든 테스트가 정상적으로 통과합니다.</p><div class="codeblock term"><pre><code>pytest
 ...
 61 passed</code></pre></div>
 </li></ol>
