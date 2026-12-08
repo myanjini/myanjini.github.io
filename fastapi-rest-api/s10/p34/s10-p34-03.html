@@ -22,10 +22,16 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S10-P34-03</span></div>
 <h1>인증 보강</h1>
 
-<p class="lead">로그인 실패 제한과 비밀번호 규칙을 적용하고, 토큰 검증까지 공격 값으로 시험해 회귀 테스트로 남깁니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>로그인 실패 제한, 비밀번호 규칙, 토큰 검증을 적용하고 테스트로 확인할 수 있습니다.</p></div>
-<ol class="steps"><li><h3>실패 기록 테이블</h3>
-<p>앞 페이지의 <code>LoginFailure</code>를 <code>app/models.py</code> 맨 아래에 추가하고 리비전을 만듭니다. 출력에 테이블과 함께 인덱스 3개가 보입니다. 인덱스는 이메일, IP, 시각으로 실패를 빨리 세려고 만든 것입니다.</p>
+<p class="lead">로그인 실패 횟수 제한과 강화된 비밀번호 규칙을 서비스에 적용합니다. 또한, 변조된 공격 토큰으로 검증 로직을 직접 시험해 이를 회귀 테스트로 남깁니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>로그인 실패 제한, 비밀번호 규칙, 토큰 검증 로직을 구현하고 테스트 코드로 정상 작동을 확인할 수 있습니다.
+</p></div>
+<ol class="steps"><li><h3>실패 기록 테이블 생성</h3>
+<ol>
+    <li>앞 페이지에서 설계한 <code>LoginFailure</code> 모델을 <code>app/models.py</code> 파일 맨 아래에 추가한 뒤 마이그레이션 리비전을 생성합니다.</li>
+    <li>생성된 마이그레이션 출력 결과에서 테이블과 함께 3개의 인덱스가 포함된 것을 확인할 수 있습니다. </li>
+    <li>이 인덱스들은 이메일, IP 주소, 발생 시각을 기준으로 로그인 실패 횟수를 빠르게 집계하기 위해 추가된 것입니다.</li>
+</ol>
+
 <div class="codeblock term"><pre><code>alembic revision --autogenerate -m "create login_failures"
 ...
 INFO  [alembic.autogenerate.compare.tables] Detected added table 'login_failures'
@@ -59,11 +65,19 @@ def add(db: Session, email: str, ip: str, at: datetime) -&gt; None:
 def clear(db: Session, email: str) -&gt; None:
     db.execute(delete(LoginFailure).where(LoginFailure.email == email))</code></pre></div>
 
-<p><code>app/services/login_guard.py</code>를 만들고, 로그인 API를 앞 페이지의 코드로 바꿉니다. <code>app/routers/auth.py</code>의 가져오기에 <code>Request</code>와 <code>from app.services import login_guard</code>를 추가합니다.</p>
-</li><li><h3>잠금 확인</h3>
-<div class="table-wrap"><table><thead><tr><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>user1, 틀린 비밀번호 5번</td><td>모두 401</td><td><input data-save="l1" aria-label="내 결과"></td></tr><tr><td>user1, 맞는 비밀번호</td><td>429, <code>TOO_MANY_ATTEMPTS</code>, 응답 헤더 <code>retry-after: 900</code></td><td><input data-save="l2" aria-label="내 결과"></td></tr><tr><td>가입하지 않은 <code>nobody@example.com</code>로 6번</td><td>5번은 401, 6번째는 429</td><td><input data-save="l3" aria-label="내 결과"></td></tr></tbody></table></div>
+<ol>
+    <li><code>app/services/login_guard.py</code> 파일을 생성하고 로그인 실패 제한 로직을 작성합니다. </li>
+    <li><code>app/routers/auth.py</code> 파일 상단의 임포트(<code>import</code>) 구문에 <code>Request</code>와 <code>from app.services import login_guard</code>를 추가합니다.</li>
+    <li>기존 로그인 API의 앤드포인트 코드를 앞 페이지에서 안내한 새로운 코드로 교체합니다.</li>
+</ol>
 
-<p>15분을 기다리는 대신 실패 기록을 지워 풀어 줍니다. 실습이 끝나면 꼭 실행해 둡니다.</p>
+
+</li><li><h3>잠금 동작 확인</h3>
+<div class="table-wrap"><table><thead><tr><th>테스트 요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody>
+    <tr><td>user1 계정으로 틀린 비밀번호 5회 연속 입력</td><td>모두 401 Unauthorized 반환</td><td><input data-save="l1" aria-label="내 결과"></td></tr>
+    <tr><td>잠긴 상태에서 user1 계정의 올바른 비밀번호 입력</td><td>429 Too Many Requests, <code>TOO_MANY_ATTEMPTS</code> 코드 및 <code>retry-after: 900</code> 헤더 반환</td><td><input data-save="l2" aria-label="내 결과"></td></tr><tr><td>미가입 계정(<code>nobody@example.com</code>)으로 6회 시도</td><td>1~5회차는 401, 6번째는 429 반환</td><td><input data-save="l3" aria-label="내 결과"></td></tr></tbody></table></div>
+
+<p>잠금이 풀릴 때까지 15분을 기다리는 대신, 데이터베이스의 실패 기록을 직접 삭제해 차단 상태를 즉시 해제할 수 있습니다. 다음 실습에 영향이 없도록 테스트를 마친 후 아래 명령어를 반드시 실행해 주세요.</p>
 <div class="codeblock term"><pre><code>python -c "import sqlite3; c = sqlite3.connect('books.db'); c.execute('delete from login_failures'); c.commit()"</code></pre></div>
 </li><li><h3>비밀번호 규칙</h3>
 <div class="codeblock"><span class="file">app/schemas.py</span><pre><code># 실제 서비스에서는 유출된 비밀번호 목록 수십만 개를 씁니다. 여기서는 예시로 몇 개만 둡니다.
@@ -88,16 +102,38 @@ COMMON_PASSWORDS = {
             raise ValueError("같은 글자를 반복한 비밀번호는 쓸 수 없습니다.")
         return self</code></pre></div>
 
-<p>가져오기에 <code>model_validator</code>를 추가합니다. 비밀번호와 이메일을 함께 봐야 하므로 필드 하나가 아니라 모델 전체를 검사하는 <code>model_validator(mode="after")</code>를 씁니다. 규칙에 어긋나면 <code>ValueError</code>를 내고, FastAPI가 422로 바꿔 줍니다.</p>
-<div class="table-wrap"><table><thead><tr><th>비밀번호(이메일 mybook@example.com)</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>short-pw1</code></td><td>422, at least 10 characters</td><td><input data-save="l4" aria-label="내 결과"></td></tr><tr><td><code>password1234</code></td><td>422, 너무 흔한 비밀번호입니다.</td><td><input data-save="l5" aria-label="내 결과"></td></tr><tr><td><code>aaaaaaaaaaaa</code></td><td>422, 같은 글자를 반복한 비밀번호는 쓸 수 없습니다.</td><td><input data-save="l6" aria-label="내 결과"></td></tr><tr><td><code>mybook-is-good</code></td><td>422, 비밀번호에 이메일 아이디를 넣을 수 없습니다.</td><td><input data-save="l7" aria-label="내 결과"></td></tr><tr><td><code>correct-horse-battery</code></td><td>201</td><td><input data-save="l8" aria-label="내 결과"></td></tr></tbody></table></div>
+<ol>
+    <li>스키마 파일 상단의 임포트 구문에 <code>model_validator</code>를 추가합니다.</li>
+    <li>비밀번호와 이메일 값을 동시에 비교해야 하므로, 단일 필드가 아닌 모델 전체를 검증하는 <code>@model_validator(mode="after")</code> 데코레이터를 사용합니다.</li>
+    <li>검증 과정에서 규칙에 어긋나면 <code>ValueError</code>를 발생시키며, FastAPI가 이를 자동으로 감지해 422 Unprocessable Entity 에러 응답으로 변환해 줍니다.</li>
+</ol>
 
-<p>이미 가입한 사용자의 비밀번호는 바뀌지 않습니다. 실제 서비스에서는 다음 로그인 때 새 규칙에 맞게 바꾸도록 안내합니다.</p>
+<div class="table-wrap">
+    <p>기준 이메일 <code>mybook@example.com</code>으로 회원가입을 시도할 때, 입력한 비밀번호에 따른 결과는 다음과 같습니다.</p>
+    <table><thead><tr><th>입력 비밀번호</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>short-pw1</code></td><td>422, at least 10 characters</td><td><input data-save="l4" aria-label="내 결과"></td></tr><tr><td><code>password1234</code></td><td>422, 너무 흔한 비밀번호입니다.</td><td><input data-save="l5" aria-label="내 결과"></td></tr><tr><td><code>aaaaaaaaaaaa</code></td><td>422, 같은 글자를 반복한 비밀번호는 쓸 수 없습니다.</td><td><input data-save="l6" aria-label="내 결과"></td></tr><tr><td><code>mybook-is-good</code></td><td>422, 비밀번호에 이메일 아이디를 넣을 수 없습니다.</td><td><input data-save="l7" aria-label="내 결과"></td></tr><tr><td><code>correct-horse-battery</code></td><td>201</td><td><input data-save="l8" aria-label="내 결과"></td></tr></tbody></table></div>
+
+<p><b>참고</b>: 새로운 비밀번호 규칙을 적용해도 이미 가입된 기존 사용자의 비밀번호는 바뀌지 않습니다. 실제 운영 서비스에서는 기존 사용자가 다음번에 로그인할 때 새 보안 정책에 맞춰 비밀번호를 변경하도록 안내하는 절차를 둡니다.
+</p>
 </li><li><h3>회귀 테스트 추가</h3>
-<p>토큰을 직접 만들려면 테스트 키가 필요합니다. <code>tests/conftest.py</code>의 키 설정을 상수로 바꿉니다.</p>
+<p>변조된 공격 토큰을 직접 생성해 검증하려면 테스트 환경 전용 비밀 키가 필요합니다. 먼저 <code>tests/conftest.py</code> 파일에서 키 설정을 상수로 분리해 정의합니다.</p>
 <div class="codeblock"><span class="file">tests/conftest.py</span><pre><code>TEST_KEY = "test-secret-key-only-for-pytest-0123456789"
 os.environ["SECRET_KEY"] = TEST_KEY</code></pre></div>
 
-<p><code>tests/test_attacks.py</code> 위쪽에 <code>from datetime import datetime, timedelta, timezone</code>, <code>import jwt</code>, <code>from tests.conftest import TEST_KEY</code>를 추가하고 덧붙입니다. 마지막 테스트는 만료된 토큰, 만료 시각 없는 토큰, 다른 키로 서명한 토큰, 서명 없는 토큰을 모두 401로 막는지 확인합니다.</p>
+<p>이어서 <code>tests/test_attacks.py</code> 파일 상단에 필요한 모듈과 방금 정의한 테스트 키를 가져옵니다. </p>
+<div class="codeblock">
+<pre><code>from datetime import datetime, timedelta, timezone
+import jwt
+from tests.conftest import TEST_KEY</code></pre>
+</div>
+
+<p>마지막으로 파일 하단에 공격 토큰 검증 테스트 코드를 덧붙입니다. 이 테스트는 다음 네 가지 비정상 토큰을 모두 401 Unauthorized로 차단하는지 확인합니다.
+    <ul>
+        <li>만료된 토큰 (유효 기간이 지난 토큰)</li>
+        <li>만료 시각(exp)이 없는 토큰</li>
+        <li>다른 비밀 키로 서명한 토큰</li>
+        <li>서명이 없는 토큰 (<code>alg: none</code>)</li>
+    </ul>
+</p>
 <div class="codeblock"><span class="file">tests/test_attacks.py</span><pre><code>def login(client, email, password):
     return client.post("/auth/token", data={"username": email, "password": password})
 

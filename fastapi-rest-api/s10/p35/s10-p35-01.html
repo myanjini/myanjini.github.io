@@ -21,12 +21,15 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S10-P35-01</span></div>
 <h1>에러처리 보안약점</h1>
-<div class="goal"><p><strong>이 파트의 학습 목표</strong>오류 응답과 로그를 통한 정보 노출을 막을 수 있습니다.</p></div>
+<div class="goal"><p><strong>이 파트의 학습 목표</strong>오류 응답과 시스템 로그를 통해 민감한 내부 정보가 외부로 노출되는 것을 막을 수 있습니다.
+</p></div>
 
-<p class="lead">오류는 반드시 일어납니다. 문제는 오류가 났을 때 무엇을 보여 주고, 무엇을 기록하고, 어떻게 처리하느냐입니다.</p>
+<p class="lead">소프트웨어 운영 중 오류는 필연적으로 발생합니다. 보안 관점에서 중요한 것은 오류가 발생했을 때 <b>사용자에게 무엇을 보여주고, 서버에 무엇을 기록하며, 이후 흐름을 어떻게 처리할 것인가</b>입니다.</p>
 
 <h2>에러처리 보안약점 3가지</h2>
-<div class="table-wrap"><table><thead><tr><th>KISA 보안약점</th><th>뜻</th><th>예</th></tr></thead><tbody><tr><td>오류 메시지를 통한 정보 노출</td><td>오류 응답에 내부 정보가 담겨 공격자에게 단서를 줍니다.</td><td>스택 트레이스, SQL 문장, 파일 경로, 라이브러리 버전</td></tr><tr><td>오류 상황 대응 부재</td><td>오류를 잡고도 아무것도 하지 않아 잘못된 상태로 계속 진행합니다.</td><td><code>except: pass</code></td></tr><tr><td>부적절한 예외 처리</td><td>너무 넓게 잡거나 잘못 처리해 진짜 문제를 숨깁니다.</td><td>모든 예외를 잡아 200으로 응답</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>KISA 보안약점</th><th>의미와 위험성</th><th>주요 예시</th></tr></thead><tbody><tr><td>오류 메시지를 통한 정보 노출</td><td>오류 응답 화면이나 메시지에 시스템 내부 정보가 포함되어 공격자에게 공격의 단서를 제공합니다.</td><td>스택 트레이스(Stack Trace), SQL 쿼리문, 서버 파일 경로, 사용 중인 라이브러리 버전</td></tr>
+    <tr><td>오류 상황 대응 부재</td><td>예외나 오류를 감지하고도 적절한 후속 조치를 취하지 않아, 비정상적인 상태 그대로 다음 로직이 계속 실행됩니다.</td><td><code>except: pass</code> 구문으로 오류를 무시하고 통과시킴</td></tr>
+    <tr><td>부적절한 예외 처리</td><td>예외 범위를 지나치게 넓게 잡거나 잘못된 방식으로 처리해, 실제로 해결해야 할 심각한 문제를 은폐합니다.</td><td>모든 예외를 포괄적으로 잡은 뒤 정상 처리된 것처럼 200 OK로 응답</td></tr></tbody></table></div>
 
 <h2>나쁜 예와 고친 예</h2>
 <div class="codeblock"><span class="file">나쁜 예</span><pre><code># 오류 상황 대응 부재: 파일 삭제가 실패해도 아무도 모릅니다.
@@ -49,10 +52,10 @@ except OSError:
     logger.exception("업로드 파일 읽기 실패")  # 자세한 내용은 로그에만
     raise AppError(400, "UPLOAD_FAILED", "파일을 읽지 못했습니다.")  # 사용자에게는 정해진 문구만</code></pre></div>
 
-<h2>원칙: 응답과 로그를 나눕니다</h2>
-<div class="table-wrap"><table><thead><tr><th></th><th>사용자에게 가는 응답</th><th>로그</th></tr></thead><tbody><tr><td>목적</td><td>무엇을 하면 되는지 알려 줍니다.</td><td>개발자가 원인을 찾게 합니다.</td></tr><tr><td>담는 것</td><td>정해진 오류 코드와 문구, 요청 ID</td><td>예외 종류, 트레이스백, 요청 정보</td></tr><tr><td>담지 않는 것</td><td>트레이스백, SQL, 경로, 버전</td><td>비밀번호, 토큰, 개인정보 원문</td></tr></tbody></table></div>
+<h2>원칙: 응답과 로그를 분리</h2>
+<div class="table-wrap"><table><thead><tr><th>구분</th><th>사용자에게 반환하는 응답</th><th>서버에 기록하는 로그</th></tr></thead><tbody><tr><td>목적</td><td>사용자가 다음에 취해야 할 행동을 안내합니다.</td><td>개발자가 오류의 근본 원인을 추적할 수 있게 합니다.</td></tr><tr><td>포함할 내용</td><td>사전에 정의된 오류 코드와 안내 문구, 요청 ID</td><td>예외 종류, 트레이스백(Traceback), 상세 요청 정보</td></tr><tr><td>제외할 내용</td><td>트레이스백, SQL 쿼리문, 서버 경로, 버전 정보</td><td>비밀번호, 인증 토큰, 개인정보 원문</td></tr></tbody></table></div>
 
-<p>두 쪽을 이어 주는 것이 요청 ID입니다. 사용자는 요청 ID만 알려 주면 되고, 개발자는 그 ID로 로그에서 자세한 내용을 찾습니다(S8-P28).</p>
+<p>두 영역을 안전하게 연결해 주는 매개체가 바로 요청 ID(Request ID)입니다. 오류가 발생했을 때 사용자는 안내받은 요청 ID만 고객센터나 개발팀에 전달하면 되고, 개발자는 해당 ID를 검색해 서버 로그에서 상세한 원인(트레이스백 등)을 찾아낼 수 있습니다(S8-P28).</p>
 
 </main>
 <footer class="pager">

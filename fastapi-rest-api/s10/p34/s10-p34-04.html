@@ -22,12 +22,21 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>5분</span><span>S10-P34-04</span></div>
 <h1>요청 제한의 운영 방식</h1>
 
-<p class="lead">요청 제한은 애플리케이션 한곳에서만 하지 않습니다. 요청이 서버에 닿기 전의 여러 단계에서 나눠 맡습니다.</p>
+<p class="lead">요청 제한(Rate Limiting)은 애플리케이션 코드 한 곳에서만 처리하지 않습니다. 클라이언트의 요청이 실제 서버에 도달하기 전까지, 인프라의 여러 계층이 각자의 역할을 나누어 방어합니다.</p>
 <figure><svg viewBox="0 0 640 110" role="img" aria-label="앞단은 많고 단순한 공격을, 애플리케이션은 업무 규칙이 필요한 공격을 막습니다." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink-soft)"/></marker></defs><rect x="10" y="30" width="110" height="60" rx="8" class="svg-box"/><text x="65.0" y="65.0" text-anchor="middle" class="svg-text">사용자</text><rect x="150" y="30" width="150" height="60" rx="8" class="svg-box"/><text x="225.0" y="56.0" text-anchor="middle" class="svg-text">WAF</text><text x="225.0" y="76.0" text-anchor="middle" class="svg-small">IP별 요청 수</text><rect x="330" y="30" width="150" height="60" rx="8" class="svg-box"/><text x="405.0" y="56.0" text-anchor="middle" class="svg-text">로드 밸런서</text><text x="405.0" y="76.0" text-anchor="middle" class="svg-small">연결 관리</text><rect x="510" y="30" width="120" height="60" rx="8" class="svg-box-accent"/><text x="570.0" y="56.0" text-anchor="middle" class="svg-text">도서 API</text><text x="570.0" y="76.0" text-anchor="middle" class="svg-small">계정별 실패</text><line x1="125" y1="60" x2="145" y2="60" class="svg-line" marker-end="url(#arr)"/><line x1="305" y1="60" x2="325" y2="60" class="svg-line" marker-end="url(#arr)"/><line x1="485" y1="60" x2="505" y2="60" class="svg-line" marker-end="url(#arr)"/></svg><figcaption>앞단은 많고 단순한 공격을, 애플리케이션은 업무 규칙이 필요한 공격을 막습니다.</figcaption></figure>
-<div class="table-wrap"><table><thead><tr><th>위치</th><th>잘하는 일</th><th>못하는 일</th></tr></thead><tbody><tr><td>애플리케이션(S10-P34에서 만든 것)</td><td>계정별 실패 횟수처럼 업무를 알아야 하는 규칙</td><td>요청이 이미 서버까지 와서 서버의 힘을 쓴 뒤에 막습니다.</td></tr><tr><td>WAF(웹 방화벽, AWS WAF)</td><td>IP별 요청 수 제한, 알려진 공격 패턴과 봇 차단</td><td>누가 어떤 계정으로 몇 번 실패했는지는 모릅니다.</td></tr><tr><td>로드 밸런서, API 게이트웨이</td><td>연결 수 관리, API 전체의 초당 요청 수 제한</td><td>세밀한 업무 규칙</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>방어 위치</th><th>잘하는 일 (강점)</th><th>못하는 일 (한계)</th></tr></thead><tbody><tr><td>애플리케이션(S10-P34에서 구현한 로직)</td><td>계정별 로그인 실패 횟수처럼 비즈니스 로직(업무 규칙)을 이해해야 하는 정교한 제어를 수행합니다.</td><td>요청이 이미 서버까지 도달해 CPU·메모리 등 서버 자원을 소모한 뒤에야 차단할 수 있습니다.</td></tr><tr><td>WAF(웹 방화벽)<br/>(예: AWS WAF)</td><td>IP별 요청 수 제한과 더불어 알려진 공격 패턴 및 악성 봇을 앞단에서 빠르게 차단합니다.</td><td>요청 내부의 상세 맥락(어떤 계정으로 몇 번 실패했는지 등)은 알 수 없습니다.</td></tr><tr><td>로드 밸런서 / API 게이트웨이</td><td>동시 연결 수를 관리하고 API 전체의 초당 요청 수(RPS) 한도를 제어합니다.</td><td>개별 사용자나 특정 기능에 맞춘 세밀한 업무 규칙은 처리하기 어렵습니다.</td></tr></tbody></table></div>
 
-<p>두 겹이 함께 있어야 합니다. 대량의 요청은 앞단에서 걸러 서버를 지키고, 앞단을 통과한 정교한 시도는 애플리케이션이 업무 규칙으로 막습니다. S15에서 로드 밸런서를 구성할 때 이 구조를 다시 봅니다.</p>
-<div class="callout note"><p class="callout-title">로그인 말고도 제한할 곳</p><p>회원가입(가짜 계정 대량 생성), 대여(S6의 1인 3권 한도), 업로드(S6의 2MB 제한)처럼 남용될 수 있는 기능도 요청 제한의 대상입니다. OWASP API 목록의 API4(제한 없는 자원 소비)와 API6(민감한 업무 흐름 무제한 접근)이 이것입니다.</p></div>
+<p>따라서 인프라 앞단과 애플리케이션의 이중 방어 체계가 함께 작동해야 합니다. 대규모 트래픽 공격은 앞단(WAF·게이트웨이)에서 먼저 걸러내어 서버 부하를 막고, 이를 통과한 정교한 시도는 애플리케이션이 세밀한 업무 규칙으로 차단합니다. 추후 S15 단계에서 로드 밸런서를 직접 구성할 때 이 다층 방어 구조를 다시 살펴보겠습니다.</p>
+
+<div class="callout note"><p class="callout-title">로그인 외에 요청 제한이 필요한 기능</p>
+  <p>로그인뿐만 아니라 악의적인 남용으로 서비스에 부담을 줄 수 있는 모든 핵심 기능도 요청 제한의 대상이 됩니다.</p>
+  <ul>
+    <li><b>회원가입</b>: 자동화 도구를 이용한 가짜 계정의 대량 생성 방지</li>
+    <li><b>도서 대여</b>: 특정 사용자의 과도한 자원 점유 차단 (S6에서 다룬 1인당 3권 대여 한도 등)</li>
+    <li><b>파일 업로드</b>: 대용량·다중 파일 전송을 통한 서버 저장 공간 및 대역폭 고갈 방지 (S6의 2MB 용량 제한 등)</li>
+  </ul>
+  <p>이러한 취약점은 OWASP API Security Top 10에서도 주요 위협으로 다루고 있습니다. 과도한 요청으로 서버 자원을 고갈시키는 행위는 <b>API4(제한 없는 자원 소비)</b>에 해당하며, 회원가입이나 대여 같은 핵심 기능을 무제한으로 호출해 악용하는 행위는 <b>API6(민감한 업무 흐름에 대한 무제한 접근)</b>에 해당합니다.</p>
+</div>
 
 </main>
 <footer class="pager">

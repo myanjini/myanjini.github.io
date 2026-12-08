@@ -22,21 +22,25 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>5분</span><span>S10-P35-04</span></div>
 <h1>캡슐화와 디버그 코드</h1>
 
-<p class="lead">개발하면서 잠깐 넣은 코드가 그대로 운영에 나가는 일은 생각보다 흔합니다. KISA 가이드의 캡슐화 유형과 이어지는 내용을 정리합니다.</p>
+<p class="lead">개발 과정에서 디버깅을 위해 임시로 작성한 코드가 삭제되지 않은 채 실제 운영 환경에 배포되는 일은 생각보다 자주 발생합니다. KISA 보안 가이드의 '캡슐화(Encapsulation)' 유형과 관련된 핵심 주의 사항을 정리합니다.</p>
 
 <h2>제거되지 않고 남은 디버그 코드</h2>
-<div class="codeblock"><span class="file">이런 코드가 남아 있으면 안 됩니다</span><pre><code>print(f"로그인 시도: {form.username} / {form.password}")   # 개발 중에 확인하려고 넣은 출력
-breakpoint()                                                # 디버거 정지점
-@app.get("/debug/settings")                                 # 확인용으로 만든 API
+<p>운영 코드에는 아래와 같은 임시 확인용 코드가 절대 남아 있어서는 안 됩니다.</p>
+<div class="codeblock"><pre><code>print(f"로그인 시도: {form.username} / {form.password}")    # 개발 중에 확인하려고 넣은 출력
+breakpoint()                                              # 디버거 정지점
+@app.get("/debug/settings")                               # 확인용으로 만든 API
 def show_settings():
-    return settings.model_dump()                            # 비밀 키까지 모두 응답</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>코드</th><th>위험</th></tr></thead><tbody><tr><td>비밀번호를 출력하는 <code>print</code></td><td>컨테이너 로그에 비밀번호가 그대로 남습니다(S8에서 출력은 모두 로그가 됩니다).</td></tr><tr><td><code>breakpoint()</code></td><td>운영 서버에서 그 줄에 오면 요청이 멈춥니다.</td></tr><tr><td>확인용 API</td><td>인증 없이 설정과 비밀 키를 보여 줍니다. 만든 사람도 잊어버려 OWASP API9(부적절한 자산 관리)가 됩니다.</td></tr></tbody></table></div>
+    return settings.model_dump()                          # 비밀 키까지 모두 응답</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>디버그 코드 유형</th><th>발생하는 보안 및 운영 위험</th></tr></thead><tbody><tr><td>비밀번호를 출력하는 <code>print</code></td><td>표준 출력이 모두 컨테이너 로그로 수집되므로(S8), 로그 파일에 비밀번호 평문이 그대로 남습니다.</td></tr><tr><td><code>breakpoint()</code> (또는 <code>pdb</code>)</code></td><td>운영 서버에서 해당 코드가 실행되는 순간 응답이 멈추고 서비스 장애로 이어집니다.</td></tr><tr><td>임시 확인용 API<br/>(예: <code>/debug/...</code>)</td><td>별도 인증 없이 내부 설정과 비밀 키를 외부에 노출합니다. 개발자조차 존재를 잊어버려 OWASP API9(부적절한 자산 관리) 취약점이 됩니다.</td></tr></tbody></table></div>
 
-<p>찾는 방법은 다음과 같습니다. S11에서는 bandit 같은 자동 점검 도구를 CI에 넣어 이런 코드를 푸시할 때마다 찾게 합니다.</p>
+<p>배포 전 아래 <code>git grep</code> 명령어를 실행해 코드베이스에 남은 디버그 흔적을 직접 검색할 수 있습니다. 추후 S11 단계에서는 <code>bandit</code> 같은 정적 보안 분석 도구를 CI 파이프라인에 연동해, 코드를 푸시할 때마다 이러한 위험 요소를 자동으로 검출합니다.</p>
+
 <div class="codeblock term"><pre><code>git grep -n -E "print\(|breakpoint\(|pdb|/debug|/test"</code></pre></div>
 
-<h2>시스템 데이터와 내부 필드 노출</h2>
-<div class="table-wrap"><table><thead><tr><th>노출</th><th>도서 API에서 한 조치</th></tr></thead><tbody><tr><td>서버 프로그램 이름과 버전</td><td><code>--no-server-header</code>(S10-P35-03)</td></tr><tr><td>오류 속 SQL, 경로, 트레이스백</td><td>전역 예외 처리와 <code>hide_parameters</code>(S10-P35-03)</td></tr><tr><td>전체 API 구조</td><td>운영 환경에서 문서 끄기(S10-P35-03)</td></tr><tr><td>응답 모델의 내부 필드</td><td>입력과 출력 모델 분리, <code>extra="forbid"</code>(S9-P32-04)</td></tr><tr><td>설정값 전체</td><td>설정을 응답하거나 로그에 찍는 코드를 두지 않음, <code>hide_input_in_errors</code>(S10-P33-03)</td></tr></tbody></table></div>
+<h2>시스템 데이터와 내부 필드 노출 방지 요약</h2>
+<p>도서 API 구축 과정에서 시스템 내부 정보가 외부로 새어나가지 않도록 적용한 조치들은 다음과 같습니다.</p>
+
+<div class="table-wrap"><table><thead><tr><th>노출 위험 요소</th><th>도서 API에 적용한 방어 조치</th></tr></thead><tbody><tr><td>서버 프로그램 이름과 버전</td><td><code>uvicorn</code> 실행 시 <code>--no-server-header</code> 옵션 적용 (S10-P35-03)</td></tr><tr><td>오류 내 SQL, 파일 경로, 트레이스백</td><td>전역 예외 처리 미들웨어 및 SQLAlchemy <code>hide_parameters=True</code> 적용 (S10-P35-03)</td></tr><tr><td>전체 API 명세 및 엔드포인트 구조</td><td>운영 환경(<code>APP_ENV=production</code>)에서 Swagger/OpenAPI 문서 비활성화 (S10-P35-03)</td></tr><tr><td>응답 모델의 불필요한 내부 필드</td><td>요청(입력)과 응답(출력) 스키마 모델 분리 및 <code>extra="forbid"</code> 설정 (S9-P32-04)</td></tr><tr><td>애플리케이션 설정값 전체</td><td>설정 객체를 응답이나 로그에 출력하는 코드 배제 및 <code>hide_input_in_errors</code> 적용 (S10-P33-03)</td></tr></tbody></table></div>
 
 </main>
 <footer class="pager">
