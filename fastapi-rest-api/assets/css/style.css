@@ -382,7 +382,7 @@ figcaption { margin-top: 0.4rem; color: var(--ink-soft); font-size: 0.88rem; }
 .toc-section { margin: 0 0 2.5rem; }
 .toc-section h2 { margin-bottom: 0.25rem; }
 .toc-section .when { color: var(--ink-soft); font-size: 0.92rem; margin: 0 0 0.75rem; }
-.toc-part { margin: 0 0 1rem; padding: 0 0 0.75rem; border-bottom: 1px solid var(--line); }
+.toc-part { margin: 0 0 1rem; padding: 0 0 0.75rem;  /*border-bottom: 1px solid var(--line); */ }
 .toc-part h3 { margin: 0.75rem 0 0.25rem; font-size: 1.02rem; }
 .toc-part ol { margin: 0.25rem 0 0; font-size: 0.95rem; }
 .toc-part .pending { color: var(--ink-soft); font-size: 0.9rem; margin: 0; }
