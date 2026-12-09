@@ -22,40 +22,64 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S12-P40-03</span></div>
 <h1>실습 계정과 콘솔</h1>
 
-<p class="lead">기관이 준비한 실습 계정으로 AWS 관리 콘솔에 로그인하고, 서울 리전을 확인합니다. 이어서 명령으로 AWS를 다루는 AWS CLI를 설치하고, 액세스 키 없이 로그인되는지 확인합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>실습 계정으로 콘솔과 AWS CLI에 로그인하고, 서울 리전에서 작업할 준비를 마칠 수 있습니다.</p></div>
-<div class="callout warn"><p class="callout-title">실습 계정 수칙(<a href="../../appendix/appendix-e.html">부록 E</a>)</p><p>서울 리전에서만 자원을 만들고, 모든 자원에 Owner 태그를 붙입니다. 액세스 키는 만들지 않습니다. 계정 정보(비밀번호, MFA 코드, 로그인 주소)는 화면 공유나 메신저에 올리지 않습니다.</p></div>
+<p class="lead">기관이 준비한 실습 계정으로 AWS 관리 콘솔에 로그인한 뒤, 배정된 리전을 확인합니다. 이어서 터미널 명령어로 AWS 자원을 제어하는 AWS CLI를 설치하고, 영구적인 액세스 키 발급 없이 안전하게 로그인되는지 검증합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>실습 계정으로 AWS 관리 콘솔과 AWS CLI에 로그인하고, 배정된 리전에서 실습을 진행할 기본 준비를 마칠 수 있습니다.</p></div>
+<div class="callout warn"><p class="callout-title">실습 계정 수칙(<a href="../../appendix/appendix-e.html">부록 E</a>)</p>
+  <ul>
+    <li><b>리전 및 태그 준수</b>: 모든 클라우드 자원은 반드시 배정된 리전에만 생성하며, 생성하는 모든 자원에 Owner 태그를 부착합니다.</li>
+    <li><b>보안 키 발급 금지</b>: 보안 사고 예방을 위해 장기 자격 증명인 액세스 키(Access Key)는 생성하지 않습니다.</li>
+    <li><b>민감 정보 보호</b>: 계정 로그인 주소, 비밀번호, MFA(다중 인증) 코드 등 계정 관련 정보는 화면 공유나 메신저에 절대 노출하지 않습니다.</li>
+  </ul>
+</div>
 <ol class="steps"><li><h3>콘솔에 로그인</h3>
-<p>기관이 안내한 방식으로 로그인합니다. 방식은 두 가지 가운데 하나입니다.</p>
-<div class="table-wrap"><table><thead><tr><th>안내받은 것</th><th>로그인 방법</th></tr></thead><tbody><tr><td>계정 ID(12자리 숫자)나 별칭, IAM 사용자 이름, 비밀번호</td><td>AWS 로그인 화면에서 IAM 사용자로 로그인합니다. 처음이면 비밀번호를 바꾸고 MFA(추가 인증)를 등록하라는 안내가 나옵니다.</td></tr><tr><td>AWS 접근 포털 주소(<code>https://...awsapps.com/start</code>)</td><td>IAM Identity Center 방식입니다. 포털에 로그인한 뒤 실습 계정과 권한을 골라 콘솔로 들어갑니다.</td></tr></tbody></table></div>
+<p>기관에서 안내받은 계정 유형에 따라 아래 두 가지 방식 중 하나로 AWS 관리 콘솔에 로그인합니다.</p>
+<div class="table-wrap"><table><thead><tr><th>안내받은 계정 정보</th><th>로그인 방법</th></tr></thead><tbody><tr><td>계정 ID(12자리 숫자) 또는 별칭, IAM 사용자 이름, 비밀번호</td><td>AWS 기본 로그인 화면에서 IAM 사용자 옵션을 선택해 로그인합니다. 최초 로그인 시 비밀번호 변경 및 MFA(다중 인증) 등록 안내가 표시됩니다.</td></tr><tr><td>AWS 접근 포털 주소(<code>https://...awsapps.com/start</code>)</td><td>IAM Identity Center 방식입니다. 안내받은 포털 주소로 접속해 로그인한 뒤, 할당된 실습 계정과 권한을 선택해 관리 콘솔로 진입합니다.</td></tr></tbody></table></div>
 
-<p>루트 사용자(계정을 만든 이메일 주소로 로그인하는 사용자)로는 로그인하지 않습니다. 이유는 다음 파트(S12-P41-01)에서 배웁니다.</p>
-</li><li><h3>서울 리전 확인</h3>
-<p>콘솔 오른쪽 위의 리전 메뉴가 <strong>아시아 태평양(서울) ap-northeast-2</strong>인지 확인합니다. 다르면 눌러서 서울로 바꿉니다. 주소창의 주소에도 <code>region=ap-northeast-2</code>가 들어 있습니다. IAM처럼 리전 구분이 없는 서비스는 리전 메뉴에 "Global"이 보이는데, 정상입니다.</p>
+<p><b>참고</b>: AWS 계정을 처음 생성할 때 사용한 이메일 주소로 접속하는 루트 사용자(Root User)로는 로그인하지 않습니다. 루트 사용자를 사용하지 않는 구체적인 보안 이유는 다음 파트(S12-P41-01)에서 자세히 다룹니다.</p>
+
+
+</li><li><h3>리전 확인</h3>
+<p>콘솔 화면 오른쪽 상단의 리전 선택 메뉴가 어디로 설정되어 있는지 확인합니다. 배정된 리전과 다른 리전으로 되어 있다면 메뉴를 클릭해 배정된 리전으로 변경합니다.</p>
+<p><b>참고</b>: IAM처럼 특정 리전에 속하지 않는 글로벌 서비스 화면에서는 리전 메뉴에 Global이라고 표시되며, 이는 정상적인 동작입니다.</p>
+
 </li><li><h3>서비스 찾기와 즐겨찾기</h3>
-<p>위쪽 검색창에 서비스 이름을 입력하면 바로 찾을 수 있습니다. 앞으로 자주 쓸 서비스를 즐겨찾기(별 모양)에 추가해 두면 위쪽 막대에서 바로 열 수 있습니다.</p>
+<ul>
+  <li><b>서비스 검색</b>: 콘솔 상단 검색창에 원하는 서비스 이름을 입력하면 해당 서비스 페이지로 바로 이동할 수 있습니다.</li>
+  <li><b>즐겨찾기 등록</b>: 앞으로 실습에서 자주 사용할 서비스는 이름 옆의 별 모양 아이콘을 눌러 즐겨찾기에 추가해 두면, 상단 내비게이션 바에서 언제든 빠르게 열 수 있습니다.</li>
+</li>
+</ul>
 <ul class="checklist"><li><label><input type="checkbox" data-save="fav1"> <span>EC2</span></label></li><li><label><input type="checkbox" data-save="fav2"> <span>VPC</span></label></li><li><label><input type="checkbox" data-save="fav3"> <span>RDS</span></label></li><li><label><input type="checkbox" data-save="fav4"> <span>IAM</span></label></li><li><label><input type="checkbox" data-save="fav5"> <span>Systems Manager</span></label></li><li><label><input type="checkbox" data-save="fav6"> <span>Elastic Container Registry(ECR)</span></label></li><li><label><input type="checkbox" data-save="fav7"> <span>S3</span></label></li><li><label><input type="checkbox" data-save="fav8"> <span>CloudWatch</span></label></li><li><label><input type="checkbox" data-save="fav9"> <span>Billing and Cost Management(비용 확인)</span></label></li></ul>
+
 </li><li><h3>AWS CLI 설치</h3>
-<p>AWS CLI는 AWS를 명령으로 다루는 공식 도구입니다. 콘솔에서 클릭으로 하는 일을 명령 한 줄로 할 수 있고, 같은 작업을 정확히 반복하기 좋습니다. 버전 2를 설치합니다.</p>
+<p>AWS CLI는 터미널 명령어로 AWS 서비스를 제어할 수 있는 공식 도구입니다. 관리 콘솔에서 마우스로 일일이 클릭해야 하는 작업을 명령어 한 줄로 처리할 수 있으며, 동일한 작업을 실수 없이 반복 실행하는 데 매우 유용합니다. 최신 기능 지원을 위해 버전 2(AWS CLI v2)를 설치합니다.</p>
 <div class="table-wrap"><table><thead><tr><th>운영체제</th><th>설치 방법</th></tr></thead><tbody><tr><td>Windows</td><td>명령 프롬프트에서 <code>msiexec.exe /i https://awscli.amazonaws.com/AWSCLIV2.msi</code>를 실행하거나, 같은 주소의 설치 파일을 내려받아 실행합니다.</td></tr><tr><td>macOS</td><td><code>https://awscli.amazonaws.com/AWSCLIV2.pkg</code>를 내려받아 실행합니다.</td></tr><tr><td>Linux</td><td>AWS 문서의 설치 안내("Installing or updating to the latest version of the AWS CLI")를 따릅니다.</td></tr></tbody></table></div>
 
-<p>설치한 뒤 터미널을 새로 열고 버전을 확인합니다. 뒤에서 쓸 <code>aws login</code> 명령은 2.32.0 이상에서만 쓸 수 있습니다.</p>
+<p>설치를 마친 뒤 터미널을 새로 열어 버전을 확인합니다. 이후 단계에서 사용할 <code>aws login</code> 명령어는 2.32.0 이상 버전에서만 지원됩니다.</p>
+
 <div class="codeblock term"><pre><code>aws --version
 aws-cli/2.42.1 Python/3.13.11 Windows/11 exe/AMD64</code></pre></div>
-<p>위 출력은 예시입니다. 버전 숫자와 뒷부분은 설치한 시점과 운영체제에 따라 다르게 보입니다.</p></li><li><h3>명령을 실행할 터미널 정하기</h3>
-<p>S12부터 S18까지 내 PC에서 실행하는 AWS 명령은 <strong>bash 문법</strong>으로 씁니다. 값을 이름에 담는 <code>VPC=vpc-...</code>, 명령의 결과를 끼워 넣는 <code>$(...)</code>, 긴 명령을 다음 줄로 잇는 줄 끝의 <code>\</code> 같은 문법입니다. 이 문법은 Windows의 명령 프롬프트와 PowerShell에서는 동작하지 않습니다.</p>
-<div class="table-wrap"><table><thead><tr><th>어디서 실행하나요</th><th>쓸 터미널</th></tr></thead><tbody><tr><td>macOS</td><td>기본 터미널을 그대로 씁니다.</td></tr><tr><td>Windows</td><td><strong>Git Bash</strong>를 씁니다. Git을 설치할 때 함께 설치되며, 시작 메뉴에서 Git Bash를 검색해 엽니다.</td></tr><tr><td>EC2 서버(Session Manager 접속 화면)</td><td>서버가 리눅스이므로 어느 PC에서 접속하든 명령을 그대로 입력합니다.</td></tr></tbody></table></div>
+<p><b>참고</b>: 위 출력 결과는 예시이며, 실제 표시되는 버전 번호와 세부 정보는 설치 시점 및 사용 중인 운영체제 환경에 따라 다르게 나타납니다.
 
-<p>Windows라면 Git Bash를 처음 열었을 때 다음 두 줄을 한 번만 실행합니다.</p>
+</li><li><h3>명령을 실행할 터미널 정하기</h3>
+<p>앞으로 S12부터 S18까지 로컬 PC에서 실행하는 모든 AWS CLI 명령은 <strong>bash 문법</strong>을 기준으로 작성합니다. 변수에 값을 할당하는 <code>VPC=vpc-...</code>, 명령어의 실행 결과를 치환해 넣는 <code>$(...)</code>, 긴 명령어를 다음 줄로 이어주는 줄 끝의 역슬래시(<code>\</code>) 등이 이에 해당합니다. 이러한 문법은 Windows의 기본 명령 프롬프트(CMD)나 PowerShell에서는 정상적으로 동작하지 않으므로, 환경에 맞는 터미널을 선택해야 합니다.</p>
+
+<div class="table-wrap"><table><thead><tr><th>실행 환경</th><th>사용할 터미널</th></tr></thead><tbody><tr><td>macOS</td><td>기본 내장 터미널을 그대로 사용합니다.</td></tr><tr><td>Windows</td><td><strong>Git Bash</strong>를 사용합니다. Git 설치 시 함께 설치되며, 시작 메뉴에서 "Git Bash"를 검색해 실행합니다.</td></tr><tr><td>EC2 서버(Session Manager 접속 화면)</td><td>서버 환경 자체가 리눅스이므로, 어떤 PC에서 접속하든 안내된 명령어를 그대로 입력합니다.</td></tr></tbody></table></div>
+
+<p>Windows 환경에서 Git Bash를 처음 실행했다면, 아래 두 줄의 명령어를 한 번만 입력해 초기 설정을 마칩니다.</p>
 <div class="codeblock term"><pre><code>echo 'export MSYS_NO_PATHCONV=1' &gt;&gt; ~/.bashrc
 source ~/.bashrc</code></pre></div>
 
-<p>Git Bash에는 <code>/</code>로 시작하는 값을 Windows 경로로 바꿔 주는 기능이 있습니다. 그대로 두면 Parameter Store 이름 <code>/book-api/SECRET_KEY</code>나 로그 그룹 이름 <code>/book-api/app</code>이 <code>C:/Program Files/Git/book-api/...</code>로 바뀌어 AWS에 전달되고, "찾을 수 없다"는 오류가 납니다. 위 설정이 이 변환을 끕니다. <code>~/.bashrc</code>에 적어 두었으므로 Git Bash를 새로 열 때마다 자동으로 적용됩니다.</p>
-<div class="table-wrap"><table><thead><tr><th>Git Bash에서 할 일</th><th>명령</th></tr></thead><tbody><tr><td>AWS CLI 확인</td><td><code>aws --version</code>(명령 프롬프트와 같은 결과가 나와야 합니다)</td></tr><tr><td>가상환경 켜기</td><td><code>source .venv/Scripts/activate</code>(Windows의 가상환경은 <code>bin</code>이 아니라 <code>Scripts</code> 폴더에 있습니다)</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">S1~S10처럼 써도 되는 것</p><p>가상환경, <code>pip</code>, <code>fastapi dev</code>, <code>pytest</code>, <code>docker</code>처럼 지금까지 명령 프롬프트에서 하던 일은 계속 명령 프롬프트에서 해도 됩니다. bash 문법이 들어간 명령만 Git Bash에서 실행하면 됩니다. 이후 페이지에서 bash 문법을 쓰는 곳에는 이 안내를 다시 붙여 둡니다.</p></div>
+<p>
+  Git Bash에는 슬래시(<code>/</code>)로 시작하는 문자열을 Windows 로컬 파일 경로로 자동 변환하는 기능이 있습니다. 이 설정을 끄지 않으면 AWS Parameter Store 경로(<code>/book-api/SECRET_KEY</code>)나 CloudWatch 로그 그룹 이름(<code>/book-api/app</code>)이 <code>C:/Program Files/Git/book-api/...</code> 형태로 변조되어 전달되므로, AWS에서 리소스를 찾을 수 없다는 오류가 발생합니다. 위 명령어로 <code>~/.bashrc</code>에 설정을 저장해 두면 앞으로 Git Bash를 새로 열 때마다 자동 적용됩니다.
+</p>
+
+<div class="table-wrap"><table><thead><tr><th>Git Bash 기본 확인 명령어</th><th>실행 명령어</th></tr></thead><tbody><tr><td>AWS CLI 정상 인식 확인</td><td><code>aws --version</code> (기존 명령 프롬프트에서 확인한 것과 동일한 버전이 출력되어야 합니다)</td></tr><tr><td>Python 가상환경 활성화</td><td><code>source .venv/Scripts/activate</code>(Windows 환경은 가상환경 실행 파일은 <code>bin</code>이 아닌 <code>Scripts</code> 폴더 안에 있습니다)</td></tr></tbody></table></div>
+
+<div class="callout note"><p class="callout-title">참고: 기존 명령 프롬프트(CMD) 병행 사용</p><p>Python 가상환경 관리, <code>pip</code>, <code>fastapi dev</code>, <code>pytest</code>, <code>docker</code> 등 이전 파트(S1~S10)에서 사용하던 로컬 개발 명령어는 계속 기존 명령 프롬프트에서 실행해도 무방합니다. bash 문법이 들어간 ASW 실습 명령어만 Git Bash에서 실행하면 됩니다. 이후 페이지에서 bash 문법이 쓰는 구간마다 이 안내를 다시 표시하겠습니다.</p></div>
+
 </li><li><h3>액세스 키 없이 CLI 로그인</h3>
-<p>예전에는 CLI를 쓰려고 "액세스 키"라는 오래 쓰는 비밀 값을 만들어 컴퓨터에 저장했습니다. 지금은 콘솔에 로그인하듯 브라우저로 로그인하고, 잠깐만 쓸 수 있는 임시 자격 증명을 받는 방식을 권장합니다. 로그인 방식에 맞는 명령을 고릅니다.</p>
-<div class="table-wrap"><table><thead><tr><th>콘솔 로그인 방식</th><th>CLI 로그인 명령</th></tr></thead><tbody><tr><td>IAM 사용자</td><td><code>aws login</code></td></tr><tr><td>AWS 접근 포털(IAM Identity Center)</td><td>처음 한 번 <code>aws configure sso</code>로 포털 주소와 계정을 등록하고, 그 뒤로는 <code>aws sso login</code></td></tr></tbody></table></div>
+<p>예전에는 AWS CLI를 사용하기 위해 '액세스 키(Access Key)'라는 영구적인 비밀 값을 발급받아 로컬 컴퓨터에 저장해 두었습니다. 하지만 현재는 관리 콘솔에 접속할 때처럼 브라우저를 통해 인증을 거친 뒤, 일정 시간 동안만 유효한 임시 자격 증명을 발급받아 사용하는 방식을 권장합니다. 본인의 콘솔 로그인 방식에 맞는 명령어를 선택해 실행하세요.</p>
+<div class="table-wrap"><table><thead><tr><th>콘솔 로그인 방식</th><th>CLI 로그인 명령</th></tr></thead><tbody><tr><td>IAM 사용자</td><td><code>aws login</code></td></tr><tr><td>AWS 접근 포털(IAM Identity Center)</td><td>최초 1회 <code>aws configure sso</code> 명령으로 포털 주소와 계정을 등록한 뒤, 이후부터는 <code>aws sso login</code> 사용</td></tr></tbody></table></div>
 <div class="codeblock term"><pre><code>aws login
 No AWS region has been configured. ...
 AWS Region [us-east-1]: ap-northeast-2
@@ -63,8 +87,9 @@ Attempting to open your default browser.
 ...
 Updated profile default to use arn:aws:iam::123456789012:user/student07 credentials.</code></pre></div>
 
-<p>리전을 물으면 <code>ap-northeast-2</code>를 입력합니다. 브라우저가 열리면 지금 로그인한 콘솔 세션을 고르거나 다시 로그인합니다. 받은 임시 자격 증명은 CLI가 알아서 갱신합니다.</p>
-</li><li><h3>누구로 로그인했는지 확인</h3><div class="codeblock term"><pre><code>aws sts get-caller-identity
+<p>터미널에서 기본 리전을 물어보면 본인에게 부여된 리전의 코드(예: 서울 리전인 경우, <code>ap-northeast-2</code>)를 입력합니다. 이어서 기본 웹 브라우저가 자동으로 열리면, 현재 로그인된 콘솔 세션을 선택하거나 계정 정보를 입력해 인증을 완료합니다. 이렇게 발급받은 임시 자격 증명은 만료 시점에 맞춰 AWS CLI가 자동으로 갱신하므로 별도로 신경 쓰지 않아도 됩니다.</p>
+
+</li><li><h3>로그인 정보 및 리전 최종 확인</h3><div class="codeblock term"><pre><code>aws sts get-caller-identity
 {
     "UserId": "AIDASAMPLEUSERID",
     "Account": "123456789012",
@@ -77,11 +102,15 @@ ap-northeast-2
 aws ec2 describe-availability-zones --query "AvailabilityZones[].ZoneName" --output text
 ap-northeast-2a	ap-northeast-2b	ap-northeast-2c	ap-northeast-2d</code></pre></div>
 
-<p><code>sts get-caller-identity</code>는 "지금 이 CLI가 누구의 권한으로 요청하는가"를 알려 줍니다. 권한 문제를 만났을 때 가장 먼저 실행할 명령입니다. 계정 ID와 사용자 이름(또는 역할 이름)이 안내받은 것과 같은지 확인합니다.</p>
+<p><code>sts get-caller-identity</code>는 현재 실행 중인 CLI가 누구의 권한으로 요청을 보내는지 확인해 주는 명령어입니다. 추후 실습 중 권한 오류가 발생했을 때 가장 먼저 실행해 보아야 할 기본 진단 도구이기도 합니다. 출력된 계정 ID(Account)와 사용자 또는 역할 이름(Arn)이 기관에서 안내받은 정보와 일치하는지 대조해 보세요.</p>
 </li></ol>
-<div class="table-wrap"><table><thead><tr><th>확인</th><th>내 결과</th></tr></thead><tbody><tr><td>로그인한 계정 ID(뒤 4자리만)</td><td><input data-save="acct" aria-label="내 결과"></td></tr><tr><td>Arn의 사용자 또는 역할 이름</td><td><input data-save="arn" aria-label="내 결과"></td></tr><tr><td>aws --version의 버전</td><td><input data-save="ver" aria-label="내 결과"></td></tr></tbody></table></div>
-<ul class="checklist"><li><label><input type="checkbox" data-save="p40c1"> <span>루트 사용자가 아닌 계정으로 콘솔에 로그인했다.</span></label></li><li><label><input type="checkbox" data-save="p40c2"> <span>콘솔의 리전이 아시아 태평양(서울)이다.</span></label></li><li><label><input type="checkbox" data-save="p40c3"> <span>AWS CLI 2.32.0 이상을 설치했다.</span></label></li><li><label><input type="checkbox" data-save="p40c4"> <span>액세스 키 없이 CLI에 로그인했고, get-caller-identity 결과가 내 계정이다.</span></label></li><li><label><input type="checkbox" data-save="p40c5"> <span>CLI의 기본 리전이 ap-northeast-2이다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">AccessDenied가 나올 때</p><p>실습 계정은 필요한 서비스만 쓸 수 있게 권한이 좁혀져 있습니다. 명령이 <code>AccessDenied</code>로 실패하면 먼저 <code>aws sts get-caller-identity</code>로 내 계정과 리전을 확인하고, 그래도 안 되면 오류 메시지 전체를 강사에게 보여 줍니다. 오류 메시지에 계정 ID가 들어 있으므로 공개된 곳에는 올리지 않습니다.</p></div>
+
+<div class="table-wrap"><table><thead><tr><th>확인 항목</th><th>내 결과</th></tr></thead><tbody><tr><td>로그인한 계정 ID (보안을 위해 뒤 4자리만 기록)</td><td><input data-save="acct" aria-label="내 결과"></td></tr><tr><td>Arn에 표시된 사용자 또는 역할 이름</td><td><input data-save="arn" aria-label="내 결과"></td></tr><tr><td><code>aws --version</code> 출력 버전</td><td><input data-save="ver" aria-label="내 결과"></td></tr></tbody></table></div>
+<ul class="checklist">
+  
+  <li><label><input type="checkbox" data-save="p40c1"> <span>루트 사용자가 아닌 일반 IAM 사용자(또는 SSO 역할) 계정으로 콘솔에 로그인했습니다.</span></label></li><li><label><input type="checkbox" data-save="p40c2"> <span>AWS 관리 콘솔의 리전이 부여받은 리전으로 설정되어 있습니다.</span></label></li><li><label><input type="checkbox" data-save="p40c3"> <span>AWS CLI 2.32.0 이상 버전을 설치했습니다.</span></label></li><li><label><input type="checkbox" data-save="p40c4"> <span>영구 액세스 키 없이 CLI에 로그인했으며, <code>get-caller-identity</code> 결과에 내 계정 정보가 정확히 표시됩니다..</span></label></li><li><label><input type="checkbox" data-save="p40c5"> <span>ASW CLI의 기본 리전이 부여 받은 리전으로 설정되어 있습니다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">AccessDenied 권한 오류가 발생할 때</p><p>실습 계정은 보안상 필요한 AWS 서비스만 사용할 수 있도록 최소 권한으로 제한되어 있습니다. 명령 실행 중 AccessDenied 오류가 발생하면 먼저 <code>aws sts get-caller-identity</code>와 리전 설정을 다시 확인해 보세요. 
+</p></div>
 
 </main>
 <footer class="pager">

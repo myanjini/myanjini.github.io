@@ -24,7 +24,7 @@
 
 <p class="lead">도서 API의 실제 응답과 로그를 공격자의 시선으로 다시 점검하며 민감한 정보가 노출되는 지점을 찾아봅니다. 아래 사례들은 모두 현재 코드에서 실제로 출력된 결과입니다.</p>
 
-<h2>1. 422 응답이 사용자가 보낸 응답값을 그대로 되돌려 줍니다</h2>
+<h2>1. 422 응답이 사용자가 보낸 요청값을 그대로 되돌려 줍니다</h2>
 <div class="codeblock"><pre><code>POST /auth/signup  {"email": "leak@example.com", "password": "pw-leak"}
 
 422 {"detail": [{"type": "string_too_short", "loc": ["body", "password"],

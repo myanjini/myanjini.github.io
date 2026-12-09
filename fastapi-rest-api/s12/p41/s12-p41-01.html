@@ -1,46 +1,219 @@
 <!doctype html>
 <html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>S12-P41-01 IAM 핵심 개념 | FastAPI로 배우는 REST API 백엔드 개발</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/css/style.css">
-</head>
-<body data-page="S12-P41-01">
-<header class="topbar has-pager">
-  <a class="course" href="../../index.html">FastAPI로 배우는 REST API 백엔드 개발</a>
-  <nav class="pager-top" aria-label="이전 페이지와 다음 페이지"><a class="prev" href="../../s12/p40/s12-p40-05.html" title="이전: S12-P40-05 정리: AWS 개요" aria-label="이전: S12-P40-05 정리: AWS 개요"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="next" href="../../s12/p41/s12-p41-02.html" title="다음: S12-P41-02 정책 문서 읽기" aria-label="다음: S12-P41-02 정책 문서 읽기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
-  <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S12. AWS 기초</a><span class="sep">/</span><span>S12-P41 IAM과 접근 관리</span></nav>
-</header>
-<nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s12-p41-01.html" style="flex:10" data-type="주요 개념" title="IAM 핵심 개념 (10분)" aria-current="page"><span class="seg-num">01</span><span class="seg-min">10분</span></a><a href="s12-p41-02.html" style="flex:10" data-type="주요 개념" title="정책 문서 읽기 (10분)"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s12-p41-03.html" style="flex:20" data-type="실습" title="IAM 역할 만들기 (20분)"><span class="seg-num">03</span><span class="seg-min">20분</span></a><a href="s12-p41-04.html" style="flex:5" data-type="주요 개념" title="액세스 키 관리 수칙 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s12-p41-05.html" style="flex:5" data-type="정리" title="정리: IAM (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
-</nav>
-<main class="page">
-<div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S12-P41-01</span></div>
-<h1>IAM 핵심 개념</h1>
-<div class="goal"><p><strong>이 파트의 학습 목표</strong>IAM 정책을 읽고 최소 권한의 역할을 만들 수 있습니다.</p></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      S12-P41-01 IAM 핵심 개념 | FastAPI로 배우는 REST API 백엔드 개발
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+  </head>
+  <body data-page="S12-P41-01">
+    <header class="topbar has-pager">
+      <a class="course" href="../../index.html"
+        >FastAPI로 배우는 REST API 백엔드 개발</a
+      >
+      <nav class="pager-top" aria-label="이전 페이지와 다음 페이지">
+        <a
+          class="prev"
+          href="../../s12/p40/s12-p40-05.html"
+          title="이전: S12-P40-05 정리: AWS 개요"
+          aria-label="이전: S12-P40-05 정리: AWS 개요"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M10 3 5 8l5 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg></a
+        ><a
+          class="next"
+          href="../../s12/p41/s12-p41-02.html"
+          title="다음: S12-P41-02 정책 문서 읽기"
+          aria-label="다음: S12-P41-02 정책 문서 읽기"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="m6 3 5 5-5 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+        ></a>
+      </nav>
+      <nav class="crumbs" aria-label="현재 위치">
+        <a href="../index.html">S12. AWS 기초</a><span class="sep">/</span
+        ><span>S12-P41 IAM과 접근 관리</span>
+      </nav>
+    </header>
+    <nav class="timebar" aria-label="이 파트의 페이지와 시간">
+      <a
+        href="s12-p41-01.html"
+        style="flex: 10"
+        data-type="주요 개념"
+        title="IAM 핵심 개념 (10분)"
+        aria-current="page"
+        ><span class="seg-num">01</span><span class="seg-min">10분</span></a
+      ><a
+        href="s12-p41-02.html"
+        style="flex: 10"
+        data-type="주요 개념"
+        title="정책 문서 읽기 (10분)"
+        ><span class="seg-num">02</span><span class="seg-min">10분</span></a
+      ><a
+        href="s12-p41-03.html"
+        style="flex: 20"
+        data-type="실습"
+        title="IAM 역할 만들기 (20분)"
+        ><span class="seg-num">03</span><span class="seg-min">20분</span></a
+      ><a
+        href="s12-p41-04.html"
+        style="flex: 5"
+        data-type="주요 개념"
+        title="액세스 키 관리 수칙 (5분)"
+        ><span class="seg-num">04</span><span class="seg-min">5분</span></a
+      ><a
+        href="s12-p41-05.html"
+        style="flex: 5"
+        data-type="정리"
+        title="정리: IAM (5분)"
+        ><span class="seg-num">05</span><span class="seg-min">5분</span></a
+      >
+    </nav>
+    <main class="page">
+      <div class="page-meta">
+        <span class="type type-concept">주요 개념</span><span>10분</span
+        ><span>S12-P41-01</span>
+      </div>
+      <h1>IAM 핵심 개념</h1>
+      <div class="goal">
+        <p>
+          <strong>이 파트의 학습 목표</strong>IAM 정책 문서를 해석하고, 꼭
+          필요한 권한만 부여하는 최소 권한 역할(Role)을 직접 생성할 수 있습니다.
+        </p>
+      </div>
 
-<p class="lead">IAM(Identity and Access Management)은 AWS 계정 안에서 "누가(인증) 무엇을 할 수 있는가(인가)"를 관리하는 서비스입니다. S5에서 도서 API에 로그인과 권한 검사를 만든 것과 같은 일을, AWS 자원에 대해 해 주는 서비스라고 생각하면 됩니다.</p>
+      <p class="lead">
+        IAM(Identity and Access Management)은 AWS 계정 내에서 "누가(인증) 무엇을 할 수 있는가(인가)"를 통제하는 보안 서비스입니다. 앞서 S5 단계에서 도서 API에 로그인 기능과 권한 검사를 구현했던 것과 같은 역할을, AWS 클라우드 자원 전체에 대해 수행하는 서비스라고 이해하면 됩니다.
+      </p>
 
-<h2>IAM의 구성 요소</h2>
-<div class="table-wrap"><table><thead><tr><th>구성 요소</th><th>뜻</th><th>이 과정에서</th></tr></thead><tbody><tr><td>루트 사용자</td><td>계정을 만들 때 쓴 이메일 주소로 로그인하는 사용자입니다. 계정 안의 모든 것을 할 수 있고, 권한을 줄일 수 없습니다.</td><td>쓰지 않습니다. 기관 관리자가 MFA를 걸어 보관합니다.</td></tr><tr><td>IAM 사용자</td><td>사람(또는 프로그램) 하나에 해당하는 오래 쓰는 신원입니다. 비밀번호나 액세스 키를 가집니다.</td><td>기관이 IAM 사용자 방식이라면 내 실습 계정</td></tr><tr><td>그룹</td><td>IAM 사용자의 묶음입니다. 그룹에 권한을 주면 속한 사용자 모두가 받습니다.</td><td>기관이 "수강생" 그룹에 실습 권한을 줍니다.</td></tr><tr><td>역할</td><td>필요할 때 잠깐 "쓰는" 신원입니다. 비밀번호나 장기 키가 없고, 역할을 맡으면 몇 시간짜리 임시 자격 증명을 받습니다.</td><td>EC2 서버가 맡을 역할을 S12-P41에서 만듭니다.</td></tr><tr><td>정책</td><td>무엇을 허용하고 거부하는지 적은 JSON 문서입니다. 사용자, 그룹, 역할에 붙입니다.</td><td>다음 페이지에서 읽는 법을 배웁니다.</td></tr></tbody></table></div>
+      <h2>IAM의 5가지 핵심 구성 요소</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구성 요소</th>
+              <th>의미 및 특징</th>
+              <th>이 과정의 활용 방식</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>루트 사용자 (Root User)</td>
+              <td>
+                AWS 계정을 처음 생성할 때 사용한 이메일 주소로 로그인하는 최고 관리자 계정입니다. 계정 내 모든 권한을 가지며 권한을 축소할 수 없습니다.
+              </td>
+              <td>사용하지 않습니다. 보안상 기관 관리자가 MFA(다중 인증)를 설정해 엄격히 보관합니다.</td>
+            </tr>
+            <tr>
+              <td>IAM 사용자 (IAM User)</td>
+              <td>
+                특정 사람이나 애플리케이션을 위해 생성하는 영구적인 신원입니다. 로그인 비밀번호나 액세스 키를 가집니다.
+              </td>
+              <td>기관이 IAM 사용자 방식을 채택한 경우, 수강생 각자가 발급받은 개인 실습 계정이 이에 해당합니다.</td>
+            </tr>
+            <tr>
+              <td>그룹 (Group)</td>
+              <td>
+                여러 IAM 사용자를 하나로 묶어 관리하는 집합입니다. 그룹에 권한을 부여하면 소속된 모든 사용자에게 동일한 권한이 적용됩니다.
+              </td>
+              <td>기관 관리자가 '수강생' 그룹을 만들고, 실습에 필요한 권한을 일괄 부여하는 데 사용합니다.</td>
+            </tr>
+            <tr>
+              <td>역할 (Role)</td>
+              <td>
+                특정 대상이 필요할 때 일시적으로 '빌려 쓰는' 신원입니다. 비밀번호나 영구 키가 없으며, 역할을 맡으면 몇 시간 동안만 유효한 임시 자격 증명을 발급받습니다.
+              </td>
+              <td>추후 S12-P41 단계에서 EC2 서버에 권한을 부여하기 위한 역할을 직접 만듭니다.</td>
+            </tr>
+            <tr>
+              <td>정책 (Policy)</td>
+              <td>
+                어떤 작업을 허용(<code>Allow</code>)하고 거부(<code>Deny</code>)할지 정의한 JSON 형식의 권한 명세서입니다. 사용자, 그룹, 역할에 연결해 사용합니다.
+              </td>
+              <td>바로 다음 페이지에서 IAM 정책 문서를 읽고 해석하는 방법을 배웁니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-<h2>역할이 중요한 이유</h2>
-<p>역할은 "직무 모자"와 비슷합니다. 모자를 쓰는 동안만 그 직무의 권한을 갖고, 벗으면 사라집니다. EC2 서버가 Parameter Store의 비밀 값을 읽으려면 권한이 필요한데, 서버 안에 액세스 키를 넣어 두는 대신 서버에 역할을 붙이면 AWS가 임시 자격 증명을 서버에 주고 자동으로 바꿔 줍니다. 서버의 코드나 이미지 어디에도 오래 쓰는 비밀 값이 남지 않습니다. S10에서 "비밀 값은 코드에서 분리한다"고 배운 원칙을 클라우드에서 지키는 방법입니다.</p>
-<div class="table-wrap"><table><thead><tr><th>누가 역할을 맡나요</th><th>예</th></tr></thead><tbody><tr><td>AWS 서비스</td><td>EC2 인스턴스가 역할을 맡아 ECR에서 이미지를 받습니다(S12-P41에서 만드는 역할).</td></tr><tr><td>다른 계정이나 외부 신원</td><td>GitHub Actions가 OIDC로 역할을 맡아 배포합니다(S15-P53).</td></tr><tr><td>사람</td><td>IAM Identity Center로 로그인하면 사실은 "권한 세트"에 해당하는 역할을 맡은 것입니다.</td></tr></tbody></table></div>
+      <h2>역할이 중요한 이유</h2>
+      <p>
+        역할은 필요할 때 잠깐 바꿔 쓰는 '직무 모자'와 같습니다. 모자를 쓰고 있는 동안에만 해당 직무의 권한을 행사할 수 있고, 모자를 벗으면 권한도 즉시 사라집니다.
+      </p>
+      <p>
+        예를 들어 EC2 서버가 Parameter Store에서 비밀 값을 읽어오려면 접근 권한이 필요합니다. 이때 서버 내부에 영구적인 액세스 키를 저장해 두는 대신, 서버에 역할을 연결하면 AWS가 임시 자격 증명을 자동으로 발급하고 주기적으로 갱신해 줍니다. 결과적으로 서버의 소스 코드나 컨테이너 이미지 어디에도 오래 남는 비밀 값이 저장되지 않습니다. 이는 앞서 S10에서 배운 "비밀 값은 코드에서 분리한다"는 보안 원칙을 클라우드 환경에서 구현하는 핵심 방법입니다.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>역할을 맡는 주체</th>
+              <th>실제 활용 예시</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AWS 서비스</td>
+              <td>
+                EC2 인스턴스가 역할을 맡아 ECR 저장소에서 도커 이미지를 내려받습니다. (S12-P41에서 직접 생성할 역할)
+              </td>
+            </tr>
+            <tr>
+              <td>다른 계정이나 외부 시스템</td>
+              <td>GitHub Actions가 OIDC 인증을 통해 역할을 임시로 맡아 자동 배포를 수행합니다. (S15-P53)</td>
+            </tr>
+            <tr>
+              <td>사람(사용자)</td>
+              <td>
+                IAM Identity Center 포털로 로그인할 때 선택한 '권한 세트' 역시 내부적으로는 해당 역할을 맡아 동작합니다.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-<h2>루트 사용자 보호와 MFA</h2>
-<p>루트 사용자의 비밀번호가 새면 계정 전체를 잃습니다. 그래서 루트 사용자에는 반드시 <strong>MFA</strong>(Multi-Factor Authentication, 다중 인증)를 걸고, 계정 설정 변경처럼 루트만 할 수 있는 일을 할 때만 씁니다. MFA는 비밀번호(아는 것)에 휴대폰 인증 앱이나 보안 키(가진 것)를 더해, 비밀번호가 새도 로그인할 수 없게 합니다. 내 IAM 사용자에도 MFA를 등록합니다.</p>
-<div class="callout note"><p class="callout-title">권한 경계</p><p>실습 계정에는 기관이 <strong>권한 경계</strong>(Permissions Boundary)를 걸어 두었을 수 있습니다. 권한 경계는 "아무리 많은 권한을 받아도 이 범위는 넘을 수 없다"는 상한선입니다. 학생이 역할을 만들 수 있게 하되, 그 역할이 실습 범위를 넘는 권한을 갖지 못하게 막는 장치입니다. 역할을 만들 때 기관이 안내한 권한 경계를 붙여야 하는 경우가 있습니다(S12-P41-03).</p></div>
-
-</main>
-<footer class="pager">
-  <a class="prev" href="../../s12/p40/s12-p40-05.html"><span class="dir">이전</span>S12-P40-05 정리: AWS 개요</a>
-  <a class="next" href="../../s12/p41/s12-p41-02.html"><span class="dir">다음</span>S12-P41-02 정책 문서 읽기</a>
-</footer>
-<script src="../../assets/js/main.js"></script>
-</body>
+      <h2>루트 사용자 보호와 MFA</h2>
+      <p>
+        루트 사용자의 비밀번호가 유출되면 AWS 계정 전체의 통제권을 잃게 됩니다. 따라서 루트 사용자에는 반드시 MFA(Multi-Factor Authentication, 다중 인증)를 설정해야 하며, 계정 폐쇄나 결제 수단 변경처럼 루트 권한이 꼭 필요한 작업 외에는 절대 사용하지 말아야 합니다.
+      </p>
+      <p>
+        MFA는 비밀번호(지식 기반)에 스마트폰 인증 앱이나 물리적 보안 키(소유 기반)를 결합해, 비밀번호가 노출되더라도 제3자가 로그인할 수 없도록 막아주는 장치입니다. 보안을 위해 본인의 IAM 사용자 계정에도 반드시 MFA를 등록해 두어야 합니다.
+      </p>
+      <div class="callout note">
+        <p class="callout-title">참고: 권한 경계</p>
+        <p>
+          실습 계정에는 기관 관리자가 미리 설정한 권한 경계가 적용되어 있을 수 있습니다. 권한 경계란 "아무리 많은 권한을 부여받더라도 이 최대 범위는 절대 넘을 수 없다"고 지정하는 일종의 권한 상한선입니다. 수강생이 실습을 위해 직접 역할을 생성할 수 있도록 허용하면서도, 그 역할이 허용된 실습 범위를 벗어나 위험한 권한을 갖지 못하도록 통제하는 안전장치입니다. 역할을 생성할 때 기관이 안내한 권한 경계를 필수로 연결해야 하는 경우가 있습니다(S12-P41-03).
+        </p>
+      </div>
+    </main>
+    <footer class="pager">
+      <a class="prev" href="../../s12/p40/s12-p40-05.html"
+        ><span class="dir">이전</span>S12-P40-05 정리: AWS 개요</a
+      >
+      <a class="next" href="../../s12/p41/s12-p41-02.html"
+        ><span class="dir">다음</span>S12-P41-02 정책 문서 읽기</a
+      >
+    </footer>
+    <script src="../../assets/js/main.js"></script>
+  </body>
 </html>
