@@ -21,20 +21,20 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S13-P45-01</span></div>
 <h1>서버에 Docker 설치하기</h1>
-<div class="goal"><p><strong>이 파트의 학습 목표</strong>EC2에 Docker를 설치하고 도서 API 컨테이너를 실행할 수 있습니다.</p></div>
+<div class="goal"><p><strong>이 파트의 학습 목표</strong>EC2 인스턴스에 Docker 환경을 구축하고 도서 API 컨테이너를 구동할 수 있습니다.</p></div>
 
-<p class="lead">S8에서는 Docker Desktop을 설치 프로그램으로 깔았습니다. 서버에는 화면이 없으므로 명령으로 패키지를 설치하고, 서버가 켜질 때 Docker가 자동으로 시작되게 설정합니다. 실습 전에 각 명령의 뜻을 정리합니다.</p>
+<p class="lead">앞서 S8에서는 그래픽 인터페이스(GUI)가 있는 PC 환경에서 Docker Desktop 설치 프로그램을 사용했습니다. 반면 클라우드 리눅스 서버에는 화면이 없으므로 터미널 명령어로 패키지를 직접 설치하고, 서버 재부팅 시에도 Docker 데몬이 자동 실행되도록 구성해야 합니다. 본격적인 실습에 앞서 각 명령어의 역할을 먼저 정리합니다.</p>
 
 <h2>패키지 설치: dnf</h2>
-<p>Amazon Linux 2023은 <code>dnf</code>라는 패키지 관리자로 프로그램을 설치합니다. 내 PC의 <code>pip install</code>이 Python 패키지를 PyPI에서 받아 설치하듯, <code>dnf install</code>은 운영체제용 프로그램을 Amazon Linux 저장소에서 받아 설치합니다. 운영체제 전체에 설치하므로 관리자 권한이 필요해 앞에 <code>sudo</code>를 붙입니다.</p>
+<p>Amazon Linux 2023에서는 <code>dnf</code> 패키지 관리자를 이용해 소프트웨어를 설치합니다. 개발 PC에서 <code>pip install</code>로 PyPI 저장소의 Python 라이브러리를 설치하듯, <code>dnf install</code>은 Amazon Linux 공식 패키지 저장소에서 운영체제용 프로그램을 내려받아 설치합니다. 시스템 전역 영역에 패키지를 설치하므로 관리자 권한을 부여하는 <code>sudo</code>를 앞에 붙여 실행합니다.</p>
 <div class="codeblock"><span class="file">설치 명령</span><pre><code>sudo dnf install -y docker git
 sudo systemctl enable --now docker
 sudo usermod -aG docker ssm-user</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>명령</th><th>뜻</th></tr></thead><tbody><tr><td><code>sudo dnf install -y docker git</code></td><td>Docker 엔진과 Git을 설치합니다. <code>-y</code>는 "설치할까요?" 질문에 미리 예라고 답하는 옵션입니다.</td></tr><tr><td><code>sudo systemctl enable --now docker</code></td><td><code>systemctl</code>은 서버의 백그라운드 프로그램(서비스)을 관리합니다. <code>enable</code>은 부팅할 때 자동 시작, <code>--now</code>는 지금 바로 시작입니다.</td></tr><tr><td><code>sudo usermod -aG docker ssm-user</code></td><td><code>ssm-user</code>를 <code>docker</code> 그룹에 추가합니다. 이 그룹에 속한 사용자는 <code>sudo</code> 없이 <code>docker</code> 명령을 쓸 수 있습니다. 그룹 변경은 새로 접속해야 적용됩니다.</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">docker 그룹은 관리자와 같습니다</p><p>docker 그룹에 속한 사용자는 컨테이너를 통해 서버의 모든 파일에 접근할 수 있어 사실상 관리자 권한을 가집니다. 서버에 접속할 수 있는 사람이 이미 <code>sudo</code>를 쓸 수 있는 실습 환경이라 편의를 위해 추가하지만, 여러 사람이 함께 쓰는 서버라면 신중하게 정합니다.</p></div>
+<div class="table-wrap"><table><thead><tr><th>명령어</th><th>동작 설명</th></tr></thead><tbody><tr><td><code>sudo dnf install -y docker git</code></td><td>Docker 엔진과 Git 클라이언트를 함께 설치합니다. <code>-y</code> 옵션은 설치 진행 여부를 묻는 확인 프롬프트에 자동으로 'Yes'를 응답합니다.</td></tr><tr><td><code>sudo systemctl enable --now docker</code></td><td><code>systemctl</code>은 리눅스의 백그라운드 서비스(데몬)를 제어하는 도구입니다. <code>enable</code>은 부팅 시 자동 실행 등록을, <code>--now</code>는 현재 즉시 서비스 시작을 의미합니다.</td></tr><tr><td><code>sudo usermod -aG docker ssm-user</code></td><td><code>ssm-user</code> 계정을 <code>docker</code> 사용자 그룹에 추가합니다. 이 그룹에 속하면 매번 <code>sudo</code>를 붙이지 않고도 <code>docker</code> 명령어를 실행할 수 있으며, 변경된 그룹 권한은 새 터미널 세션으로 다시 접속해야 적용됩니다.</td></tr></tbody></table></div>
+<div class="callout note"><p class="callout-title">docker 그룹 권한은 루트(관리자) 권한과 같습니다</p><p><code>docker</code> 그룹에 속한 사용자는 호스트 디렉터리를 마운트한 컨테이너를 실행해 서버의 모든 시스템 파일에 접근할 수 있으므로 사실상 루트(root) 권한을 가진 것과 같습니다. 본 실습 환경은 접속 계정이 이미 <code>sudo</code> 권한을 보유한 개인 실습 서버이므로 편의를 위해 그룹에 추가하지만, 여러 운영자가 공유하는 실무 서버에서는 <code>docker</code> 그룹 부여 대상을 엄격히 통제해야 합니다.</p></div>
 
 <h2>Compose와 Buildx 플러그인</h2>
-<p>Amazon Linux 저장소의 Docker 패키지에는 <code>docker compose</code> 명령을 제공하는 Compose 플러그인이 들어 있지 않습니다. 또 최신 Compose는 이미지를 만들 때 Buildx 플러그인(0.17 이상)을 요구합니다. 그래서 두 플러그인을 GitHub에 공개된 공식 배포 파일로 내려받아 Docker 플러그인 폴더에 넣습니다. 이 과정에서는 S14에서 운영용 Compose 파일로 서버를 실행할 때 쓰므로 지금 함께 설치해 둡니다.</p>
+<p>Amazon Linux 기본 저장소에서 제공하는 Docker 패키지에는 <code>docker compose</code> 명령어를 지원하는 Compose 플러그인이 포함되어 있지 않습니다. 또한 최신 버전의 Compose는 이미지를 빌드할 때 Buildx 플러그인(0.17 이상)을 필수로 요구합니다. 따라서 GitHub 공식 릴리스에서 두 플러그인의 바이너리 파일을 직접 내려받아 Docker CLI 플러그인 디렉터리에 배치합니다. 이어지는 S14에서 운영용 Compose 설정 파일로 서비스를 구동할 때 사용하므로 지금 함께 설치해 둡니다.</p>
 <div class="codeblock"><span class="file">플러그인 설치 명령</span><pre><code>sudo mkdir -p /usr/local/lib/docker/cli-plugins
 sudo curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose \
   https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64
@@ -42,11 +42,11 @@ BUILDX_VERSION=v0.39.1
 sudo curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-buildx \
   https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.linux-amd64
 sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose /usr/local/lib/docker/cli-plugins/docker-buildx</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>부분</th><th>뜻</th></tr></thead><tbody><tr><td><code>/usr/local/lib/docker/cli-plugins</code></td><td>Docker가 추가 명령(플러그인)을 찾는 폴더입니다. 여기에 있는 <code>docker-compose</code> 파일이 <code>docker compose</code> 명령이 됩니다.</td></tr><tr><td><code>curl -fsSL -o 파일 주소</code></td><td>주소의 파일을 내려받아 저장합니다. <code>-f</code>는 실패하면 오류로 끝내고, <code>-L</code>은 다른 주소로 넘겨주면 따라갑니다.</td></tr><tr><td><code>releases/latest/download/...</code></td><td>Compose의 가장 최신 배포 파일 주소입니다.</td></tr><tr><td><code>BUILDX_VERSION=v0.39.1</code></td><td>Buildx는 파일 이름에 버전이 들어가므로 버전을 정해 받습니다. 더 새 버전이 나왔다면 GitHub의 docker/buildx 배포 페이지에서 확인해 바꿔도 됩니다.</td></tr><tr><td><code>chmod +x</code></td><td>파일에 실행 권한을 줍니다.</td></tr><tr><td><code>linux-x86_64</code>, <code>linux-amd64</code></td><td>서버의 프로세서 종류(x86_64)용 파일입니다. Graviton 서버라면 <code>aarch64</code>, <code>arm64</code>를 받습니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>구성 요소</th><th>동작 설명</th></tr></thead><tbody><tr><td><code>/usr/local/lib/docker/cli-plugins</code></td><td>Docker CLI가 확장 명령어(플러그인)를 탐색하는 표준 경로입니다. 이 디렉터리에 <code>docker-compose</code> 실행 파일을 두면 <code>docker compose</code> 하위 명령으로 인식됩니다.</td></tr><tr><td><code>curl -fsSL -o 파일 주소</code></td><td>지정한 URL에서 파일을 다운로드해 저장합니다. <code>-f</code>는 HTTP 오류 발생 시 실패로 처리하고, <code>-L</code>은 리다이렉트(301/302) 응답을 자동으로 따라갑니다.</td></tr><tr><td><code>releases/latest/download/...</code></td><td>Docker Compose의 가장 최신 안정화 릴리스 바이너리를 가리키는 고정 경로입니다.</td></tr><tr><td><code>BUILDX_VERSION=v0.39.1</code></td><td>Buildx는 다운로드 URL 경로에 버전 태그가 포함되므로 변수를 지정해 내려받습니다. 이후 더 최신 버전이 출시되었다면 GitHub의 <code>docker/buildx</code> 릴리스 페이지에서 버전을 확인해 변경해도 됩니다.</td></tr><tr><td><code>chmod +x</code></td><td>다운로드한 바이너리 파일에 실행(Execute) 권한을 부여합니다.</td></tr><tr><td><code>linux-x86_64</code>, <code>linux-amd64</code></td><td>현재 EC2 서버의 CPU 아키텍처(<code>x86_64</code>)에 맞는 바이너리입니다. Graviton(ARM64) 인스턴스를 사용할 경우 <code>aarch64</code> 및 <code>arm64</code>용 파일을 내려받습니다.</td></tr></tbody></table></div>
 
-<h2>소스는 Git으로 받습니다</h2>
-<p>서버에서 이미지를 만들려면 도서 API의 소스 코드가 서버에 있어야 합니다. S7에서 GitHub 저장소에 올려 두었으므로 <code>git clone</code>으로 받습니다. <code>.env</code>와 데이터베이스 파일은 Git에 올리지 않았으므로(<code>.gitignore</code>), 서버에서 따로 만듭니다. 이렇게 소스는 저장소에서, 비밀 값은 서버에서 따로 준비하는 것이 배포의 기본 모양입니다.</p>
-<div class="callout note"><p class="callout-title">서버에서 빌드하는 것은 S13까지만</p><p>서버에서 소스를 받아 이미지를 만드는 방식은 단계를 눈으로 확인하기 좋지만, 서버마다 빌드 결과가 달라질 수 있고 서버에 Git 접근 권한이 필요합니다. S14에서는 이미지를 한 번만 만들어 ECR에 올리고, 서버는 그 이미지를 받아 실행만 하도록 바꿉니다(S14-P48).</p></div>
+<h2>소스 코드는 Git으로 내려받습니다</h2>
+<p>EC2 서버에서 직접 도커 이미지를 빌드하려면 도서 API의 애플리케이션 소스 코드가 서버에 있어야 합니다. 앞서 S7에서 GitHub 원격 저장소에 코드를 푸시해 두었으므로 <code>git clone</code> 명령으로 간편하게 복제합니다. 이때 보안상 Git에 올리지 않고 <code>.gitignore</code>로 제외한 <code>.env</code> 파일과 SQLite 데이터베이스 파일은 서버 환경에서 별도로 생성합니다. 이처럼 애플리케이션 코드는 저장소에서 가져오고 민감한 환경 설정과 데이터는 배포 대상 서버에서 분리해 구성하는 것이 표준 배포 방식입니다.</p>
+<div class="callout note"><p class="callout-title">서버에서 직접 이미지를 빌드하는 과정은 S13까지만 진행합니다</p><p>배포 대상 서버에서 소스 코드를 내려받아 직접 이미지를 빌드하는 방식은 배포 흐름을 직관적으로 익히기에는 좋지만, 서버 환경에 따라 빌드 결과가 달라질 수 있고 운영 서버마다 Git 저장소 접근 권한을 부여해야 하는 부담이 있습니다. 이어지는 S14에서는 이미지를 단 한 번만 빌드해 ECR(컨테이너 레지스트리)에 업로드하고, 운영 서버는 완성된 이미지만 내려받아 실행하도록 아키텍처를 개선합니다(S14-P48).</p></div>
 
 </main>
 <footer class="pager">

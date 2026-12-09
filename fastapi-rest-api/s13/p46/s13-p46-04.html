@@ -22,17 +22,17 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>5분</span><span>S13-P46-04</span></div>
 <h1>RDS 보안 설정</h1>
 
-<p class="lead">데이터베이스 보안은 "닿지 못하게"(네트워크), "읽혀도 알 수 없게"(암호화), "권한을 꼭 필요한 만큼만"(계정) 세 겹으로 생각합니다. 네트워크는 앞에서 막았으니, 나머지 두 겹을 정리합니다.</p>
+<p class="lead">데이터베이스 보안은 크게 '외부에서 접근하지 못하게 차단하는 네트워크 격리', '데이터가 노출되더라도 내용을 해독할 수 없게 만드는 암호화', '꼭 필요한 최소 권한만 부여하는 계정 관리'라는 세 가지 방어 계층으로 구성됩니다. 네트워크 격리는 앞서 구축했으므로, 이번 페이지에서는 나머지 두 계층인 암호화와 계정 관리 원칙을 정리합니다.</p>
 
-<h2>저장 데이터 암호화</h2>
-<p>RDS의 암호화를 켜면 디스크에 저장되는 데이터, 자동 백업, 스냅샷, 읽기 복제본이 모두 암호화됩니다. 키는 AWS KMS(키 관리 서비스)가 관리하고, 기본으로 AWS 관리형 키 <code>aws/rds</code>를 씁니다. 앱은 아무것도 바꿀 필요가 없습니다. 읽고 쓸 때 RDS가 알아서 풀고 잠급니다.</p>
-<p>주의할 점은 <strong>암호화는 만들 때만 정할 수 있다</strong>는 것입니다. 암호화하지 않고 만든 DB를 나중에 암호화하려면 스냅샷을 찍고, 스냅샷을 암호화해 복사한 뒤, 그것으로 새 DB를 만들어야 합니다. 그래서 처음부터 켭니다.</p>
+<h2>저장 데이터 암호화(Encryption at Rest)</h2>
+<p>RDS 스토리지 암호화를 활성화하면 데이터베이스 디스크 볼륨뿐만 아니라 자동 백업, 수동 스냅샷, 읽기 전용 복제본에 기록되는 모든 데이터가 자동으로 암호화됩니다. 암호화 키는 AWS KMS(Key Management Service)가 관리하며, 기본적으로 AWS 관리형 키(<code>aws/rds</code>)를 사용합니다. 애플리케이션 코드를 수정할 필요 없이 RDS 엔진이 디스크 입출력 시점에 투명하게 암복호화를 처리합니다.</p>
+<p>반드시 기억해야 할 점은 <strong>저장 데이터 암호화 여부는 DB 인스턴스를 최초 생성할 때만 결정할 수 있다</strong>는 것입니다. 암호화 옵션을 끈 채 생성한 기존 DB를 나중에 암호화 상태로 전환하려면, 먼저 DB 스냅샷을 생성한 뒤 해당 스냅샷을 암호화 옵션으로 복사하고, 그 암호화된 스냅샷을 기반으로 새 DB 인스턴스를 복원해야 합니다. 따라서 인스턴스 생성 단계부터 암호화를 활성화하는 것이 원칙입니다.</p>
 
 <h2>전송 구간 암호화(SSL/TLS)</h2>
-<p>EC2와 RDS 사이를 오가는 SQL과 결과에는 비밀번호 해시, 이메일 같은 개인정보가 들어 있습니다. PostgreSQL 15 이상의 RDS는 <code>rds.force_ssl</code>이 기본으로 켜져 있어 암호화하지 않은 연결을 거부합니다. 앞 실습에서 <code>sslmode=disable</code>이 거부된 이유입니다.</p>
-<div class="table-wrap"><table><thead><tr><th>sslmode</th><th>암호화</th><th>서버 확인</th><th>쓰임</th></tr></thead><tbody><tr><td><code>disable</code></td><td>안 함</td><td>안 함</td><td>RDS에서는 거부됩니다.</td></tr><tr><td><code>require</code></td><td>함</td><td>안 함</td><td>이번 실습. 엿보기는 막지만, 상대가 진짜 RDS인지는 확인하지 않습니다.</td></tr><tr><td><code>verify-full</code></td><td>함</td><td>인증서와 호스트 이름까지 확인</td><td>권장. RDS 인증서 묶음 파일이 필요합니다.</td></tr></tbody></table></div>
+<p>EC2 서버와 RDS 인스턴스 사이를 오가는 SQL 쿼리와 응답 패킷에는 사용자 비밀번호 해시나 이메일 등 민감한 개인정보가 담겨 있습니다. PostgreSQL 15 이상 버전의 RDS 파라미터 그룹은 <code>rds.force_ssl</code> 설정이 기본으로 활성화되어 있어 암호화되지 않은 평문 연결을 원천 거부합니다. 앞선 실습에서 <code>sslmode=disable</code> 옵션으로 접속했을 때 연결이 차단된 이유가 바로 이 정책 때문입니다.</p>
+<div class="table-wrap"><table><thead><tr><th><code>sslmode</code> 옵션</th><th>통신 암호화</th><th>서버 인증서 검증</th><th>특징 및 활용</th></tr></thead><tbody><tr><td><code>disable</code></td><td>미적용</td><td>미수행</td><td>평문 통신을 시도하므로 기본 설정된 RDS에서는 즉시 거부됩니다.</td></tr><tr><td><code>require</code></td><td>적용</td><td>미수행</td><td>이번 실습에 사용한 모드입니다. 패킷 도청(스니핑)은 차단하지만, 접속 대상 서버가 실제 AWS RDS 인증서를 가졌는지는 검증하지 않습니다.</td></tr><tr><td><code>verify-full</code></td><td>적용</td><td>CA 인증서 및 호스트 이름 검증</td><td>실무 운영 환경에서 권장하는 최고 수준 보안 모드입니다. AWS가 배포하는 RDS 루트 CA 인증서 묶음 파일이 필요합니다.</td></tr></tbody></table></div>
 
-<p><code>verify-full</code>을 쓰려면 AWS가 공개한 서울 리전용 인증서 묶음(<code>ap-northeast-2-bundle.pem</code>)을 받아 컨테이너에 넣고 위치를 알려 줍니다. 아래는 그 모양입니다. 이 과정에서는 VPC 안에서만 오가는 연결이라 <code>require</code>로 진행하고, 운영 구성으로 바꿀 때 적용 여부를 다시 검토합니다.</p>
+<p>운영 환경에서 <code>verify-full</code> 모드를 적용하려면 AWS 공식 신뢰 저장소에서 서울 리전용 인증서 번들(<code>ap-northeast-2-bundle.pem</code>)을 내려받아 컨테이너 내부에 마운트하고 경로를 지정해야 합니다. 아래는 해당 구성 예시입니다. 본 실습 과정에서는 외부와 격리된 단일 VPC 내부 통신이므로 <code>require</code> 모드로 진행하며, 실제 상용 배포 환경으로 전환할 때 적용 여부를 검토합니다.</p>
 <div class="codeblock term"><pre><code>mkdir -p ~/certs
 curl -fsSL -o ~/certs/rds-ca.pem https://truststore.pki.rds.amazonaws.com/ap-northeast-2/ap-northeast-2-bundle.pem
 
@@ -41,11 +41,11 @@ curl -fsSL -o ~/certs/rds-ca.pem https://truststore.pki.rds.amazonaws.com/ap-nor
 # 컨테이너에 인증서 폴더를 읽기 전용으로 붙입니다.
 docker run ... -v ~/certs:/app/certs:ro ...</code></pre></div>
 
-<h2>마스터 암호와 앱 계정</h2>
-<div class="table-wrap"><table><thead><tr><th>수칙</th><th>이번 과정에서</th></tr></thead><tbody><tr><td>마스터 암호는 길고 무작위로</td><td><code>secrets.token_urlsafe(24)</code>로 만든 32자</td></tr><tr><td>암호를 코드와 이미지에 넣지 않기</td><td>지금은 서버의 권한 600 파일, S14에서 Parameter Store의 SecureString으로 옮김(S14-P47)</td></tr><tr><td>앱은 마스터 계정을 쓰지 않기</td><td>마스터 계정은 DB 안의 모든 것을 할 수 있습니다. 실제 서비스에서는 테이블 읽기와 쓰기만 할 수 있는 앱 전용 계정을 따로 만들고, 마이그레이션처럼 테이블을 바꾸는 작업만 별도 계정으로 합니다. 이 과정은 단순하게 마스터 계정 하나를 씁니다.</td></tr><tr><td>AWS가 암호를 관리하게 하기(선택)</td><td>생성 화면의 "AWS Secrets Manager에서 관리"를 고르면 AWS가 암호를 만들고 주기적으로 바꿔 줍니다. Secrets Manager는 비밀 값마다 요금이 붙어 이번에는 쓰지 않습니다.</td></tr></tbody></table></div>
+<h2>마스터 암호 및 데이터베이스 계정 관리</h2>
+<div class="table-wrap"><table><thead><tr><th>보안 수칙</th><th>본 과정에서의 적용 방식</th></tr></thead><tbody><tr><td>마스터 암호는 길고 무작위로 생성</td><td>Python <code>secrets.token_urlsafe(24)</code>로 생성한 32자 난수 문자열을 사용합니다.</td></tr><tr><td>암호를 소스 코드 및 도커 이미지에서 분리</td><td>현재는 EC2 서버의 <code>600</code> 권한 설정 파일에 보관하며, 이어지는 S14에서 AWS Systems Manager Parameter Store의 <code>SecureString</code>으로 이전합니다(S14-P47).</td></tr><tr><td>애플리케이션에는 최소 권한 전용 계정 부여</td><td>마스터 계정은 데이터베이스 전체를 제어할 수 있는 슈퍼유저 권한을 가집니다. 상용 서비스에서는 일반 데이터 조회·수정(<code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>)만 허용된 앱 전용 계정을 분리하고, 스키마 변경(마이그레이션) 작업만 별도 계정을 사용합니다. 본 실습에서는 학습 편의를 위해 마스터 계정 하나를 공용으로 사용합니다.</td></tr><tr><td>AWS 관리형 비밀 순환 기능 활용(선택)</td><td>RDS 생성 시 'AWS Secrets Manager에서 관리' 옵션을 선택하면 AWS가 마스터 암호를 자동 생성하고 주기적으로 교체(Rotation)해 줍니다. 다만 Secrets Manager는 저장된 비밀 값당 월별 비용이 청구되므로 본 실습에서는 사용하지 않습니다.</td></tr></tbody></table></div>
 
-<p>정리하면, 도서 API의 데이터는 프라이빗 서브넷과 보안 그룹으로 닿지 못하게 막고, 디스크와 전송 구간 모두 암호화하고, 암호는 무작위로 만들어 코드 밖에 둡니다. S9~S10에서 비밀번호를 해시로 저장한 것까지 합치면, DB가 통째로 새더라도 사용자의 비밀번호 원문은 알 수 없습니다.</p>
-<div class="quiz" data-answer="4"><p class="q">RDS를 암호화하지 않고 만들었습니다. 나중에 암호화하려면 어떻게 하나요?</p><label><input type="radio" name="p46q1" value="1"> <span>1. 파라미터 그룹에서 rds.force_ssl을 켠다</span></label><label><input type="radio" name="p46q1" value="2"> <span>2. 보안 그룹을 바꾼다</span></label><label><input type="radio" name="p46q1" value="3"> <span>3. 수정 화면에서 암호화를 켠다</span></label><label><input type="radio" name="p46q1" value="4"> <span>4. 스냅샷을 암호화해 복사한 뒤 그것으로 새 DB를 만든다</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>저장 데이터 암호화는 만들 때만 정할 수 있습니다.</p></div>
+<p>종합하면, 도서 API의 데이터는 프라이빗 서브넷과 보안 그룹으로 네트워크 접근을 원천 차단하고, 디스크(KMS)와 통신 구간(TLS)을 이중으로 암호화하며, 무작위 암호를 소스 코드 외부에 분리해 보관합니다. 여기에 앞서 S9~S10에서 구현한 비밀번호 단방향 해싱까지 결합하면, 데이터베이스가 유출되는 최악의 상황에서도 사용자의 실제 비밀번호 원문은 안전하게 보호됩니다.</p>
+<div class="quiz" data-answer="4"><p class="q">저장 데이터 암호화를 비활성화한 상태로 RDS 인스턴스를 이미 생성했습니다. 추후 이 데이터베이스를 암호화된 상태로 전환하려면 어떤 절차를 거쳐야 하나요?</p><label><input type="radio" name="p46q1" value="1"> <span>1. 파라미터 그룹에서 rds.force_ssl을 켠다</span></label><label><input type="radio" name="p46q1" value="2"> <span>2. 보안 그룹을 바꾼다</span></label><label><input type="radio" name="p46q1" value="3"> <span>3. 수정 화면에서 암호화를 켠다</span></label><label><input type="radio" name="p46q1" value="4"> <span>4. 스냅샷을 암호화해 복사한 뒤 그것으로 새 DB를 만든다</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>저장 데이터 암호화는 DB 인스턴스를 최초 생성할 때만 설정할 수 있으며, 생성 완료 후에는 수정 화면에서 직접 활성화할 수 없습니다.</p></div>
 
 </main>
 <footer class="pager">
