@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S14-P49-02</span></div>
 <h1>운영용 Compose 설정</h1>
 
-<p class="lead">S8에서 만든 개발용 Compose 파일은 PostgreSQL 컨테이너를 함께 띄우고, 소스에서 이미지를 빌드했습니다. 운영용은 데이터베이스를 RDS로, 이미지를 ECR로, 비밀 값을 Parameter Store로 바꾼 별도의 파일입니다.</p>
+<p class="lead">앞서 S8에서 작성한 개발용 Compose 파일은 로컬 PostgreSQL 컨테이너를 함께 실행하고 소스 코드에서 직접 이미지를 빌드했습니다. 반면 운영용 Compose 파일(<code>compose.prod.yaml</code>)은 데이터베이스를 Amazon RDS로, 이미지를 Amazon ECR로, 민감한 비밀정보를 AWS Parameter Store로 분리·전환한 운영 전용 구성 파일입니다.</p>
 <div class="codeblock"><span class="file">compose.prod.yaml</span><pre><code># 운영(EC2)용 Compose 파일
 # - 이미지는 ECR에서 받습니다. 어떤 이미지를 쓸지는 같은 폴더의 .env에 IMAGE=... 로 적습니다.
 # - 비밀 값(SECRET_KEY, DATABASE_URL)은 이 파일에도 .env에도 적지 않고, 앱이 Parameter Store에서 읽습니다.
@@ -32,14 +32,14 @@ services:
     image: ${IMAGE:?IMAGE를 .env에 적어 주세요}
     restart: unless-stopped
     ports:
-      - "8000:8000"
+- "8000:8000"
     environment:
       APP_ENV: production              # /docs, /redoc, /openapi.json을 끕니다.
       SSM_PREFIX: /book-api/           # 이 경로 아래의 비밀 값을 읽습니다.
       AWS_DEFAULT_REGION: ap-northeast-2
       LOG_LEVEL: INFO
     volumes:
-      - uploads:/app/uploads
+- uploads:/app/uploads
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
@@ -54,13 +54,13 @@ services:
 
 volumes:
   uploads:</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>설정</th><th>뜻</th></tr></thead><tbody><tr><td><code>image: ${IMAGE:?...}</code></td><td>실행할 이미지를 같은 폴더의 <code>.env</code>에서 읽습니다. 값이 없으면 <code>:?</code> 뒤의 문구를 보여 주고 멈춥니다. 태그를 파일에 고정하지 않아, 배포할 때 <code>.env</code> 한 줄만 바꿉니다.</td></tr><tr><td><code>build</code>가 없음</td><td>서버에서 빌드하지 않습니다.</td></tr><tr><td><code>environment</code></td><td>비밀이 아닌 설정만 적습니다. <code>SSM_PREFIX</code>로 비밀 값을 읽습니다.</td></tr><tr><td><code>restart: unless-stopped</code></td><td>컨테이너가 죽거나 서버가 재부팅되면 다시 시작합니다.</td></tr><tr><td><code>healthcheck</code></td><td>30초마다 컨테이너 안에서 <code>/health</code>를 부릅니다. 세 번 연속 실패하면 <code>unhealthy</code>로 표시됩니다. <code>start_period</code> 동안의 실패는 세지 않아, Parameter Store를 읽고 시작하는 시간을 기다려 줍니다.</td></tr><tr><td><code>logging</code></td><td>Docker가 모으는 로그 파일을 10MB씩 최대 3개로 제한합니다.</td></tr><tr><td><code>db</code> 서비스가 없음</td><td>데이터베이스는 RDS입니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>설정 항목</th><th>동작 원리 및 목적</th></tr></thead><tbody><tr><td><code>image: ${IMAGE:?...}</code></td><td>실행할 컨테이너 이미지 URI를 같은 디렉터리의 <code>.env</code> 파일에서 읽어 옵니다. 변수가 비어 있거나 미설정 상태이면 <code>:?</code> 뒤의 오류 메시지를 출력하고 즉시 중단합니다. 이미지 태그를 YAML 파일에 하드코딩하지 않으므로 신규 배포나 롤백 시 <code>.env</code> 파일 한 줄만 수정하면 됩니다.</td></tr><tr><td><code>build</code> 섹션 제거</td><td>운영 서버에서 직접 소스를 빌드하지 않고 ECR에서 검증된 완성 이미지만 내려받아 실행합니다.</td></tr><tr><td><code>environment</code></td><td>민감 정보가 아닌 일반 설정값만 주입합니다. 애플리케이션은 <code>SSM_PREFIX</code> 값을 참조해 기동 시 Parameter Store에서 비밀 값을 직접 복호화합니다.</td></tr><tr><td><code>restart: unless-stopped</code></td><td>애플리케이션 프로세스가 비정상 종료되거나 EC2 인스턴스가 재부팅되더라도 컨테이너를 자동으로 다시 시작합니다.</td></tr><tr><td><code>healthcheck</code></td><td>30초 간격으로 컨테이너 내부에서 <code>/health</code> 엔드포인트를 호출해 상태를 점검하며, 3회 연속 실패 시 상태를 <code>unhealthy</code>로 전환합니다. 초기 <code>start_period</code>(20초) 동안의 실패는 카운트에서 제외하여 Parameter Store 조회 및 앱 초기화 시간을 보장합니다.</td></tr><tr><td><code>logging</code></td><td>Docker 기본 <code>json-file</code> 드라이버의 로그 파일을 1개당 최대 10MB, 최대 3개까지만 유지하도록 순환(Rotation) 제한을 걸어 EC2 루트 볼륨이 로그로 가득 차는 장애를 예방합니다.</td></tr><tr><td><code>db</code> 서비스 제거</td><td>별도의 관리형 데이터베이스인 Amazon RDS를 사용하므로 로컬 DB 컨테이너를 정의하지 않습니다.</td></tr></tbody></table></div>
 
-<h2>개발용과 운영용 비교</h2>
-<div class="table-wrap"><table><thead><tr><th></th><th>compose.yaml(개발)</th><th>compose.prod.yaml(운영)</th></tr></thead><tbody><tr><td>어디서</td><td>내 PC</td><td>EC2</td></tr><tr><td>이미지</td><td><code>build: .</code></td><td>ECR의 버전 태그</td></tr><tr><td>데이터베이스</td><td>PostgreSQL 컨테이너</td><td>RDS</td></tr><tr><td>비밀 값</td><td><code>.env</code>의 <code>SECRET_KEY</code>, <code>POSTGRES_PASSWORD</code></td><td>Parameter Store(<code>.env</code>에는 <code>IMAGE</code> 한 줄)</td></tr><tr><td>API 문서</td><td>켜짐</td><td>꺼짐(<code>APP_ENV=production</code>)</td></tr></tbody></table></div>
+<h2>개발용 Compose와 운영용 Compose 비교</h2>
+<div class="table-wrap"><table><thead><tr><th>비교 항목</th><th><code>compose.yaml</code> (개발 환경)</th><th><code>compose.prod.yaml</code> (운영 환경)</th></tr></thead><tbody><tr><td>실행 위치</td><td>로컬 개발 PC</td><td>AWS EC2 운영 서버</td></tr><tr><td>컨테이너 이미지</td><td>로컬 소스에서 직접 빌드 (<code>build: .</code>)</td><td>Amazon ECR의 버전 태그 이미지 풀(Pull)</td></tr><tr><td>데이터베이스</td><td>로컬 PostgreSQL 컨테이너</td><td>프라이빗 서브넷의 Amazon RDS</td></tr><tr><td>비밀정보 관리</td><td>로컬 <code>.env</code> 파일의 <code>SECRET_KEY</code>, <code>POSTGRES_PASSWORD</code></td><td>AWS Parameter Store (<code>.env</code>에는 배포할 <code>IMAGE</code> 주소만 기록)</td></tr><tr><td>API 문서 노출</td><td>활성화 (<code>/docs</code>, <code>/redoc</code>)</td><td>비활성화 (<code>APP_ENV=production</code>)</td></tr></tbody></table></div>
 
-<p>운영용 파일도 저장소에 함께 올립니다. 비밀 값이 하나도 없으므로 올려도 안전하고, 서버의 설정이 어떤지 코드처럼 리뷰하고 이력을 남길 수 있습니다.</p>
-<div class="callout note"><p class="callout-title">Compose의 .env와 앱의 .env</p><p>서버 폴더의 <code>.env</code>는 Compose가 <code>${IMAGE}</code> 같은 변수를 채울 때 읽는 파일이고, 컨테이너 안으로 들어가지 않습니다. 이미지에는 <code>.dockerignore</code> 때문에 내 PC의 <code>.env</code>도 들어가지 않습니다(S8-P26). 그래서 서버의 <code>.env</code>에는 비밀이 아닌 <code>IMAGE</code>만 둡니다.</p></div>
+<p>운영용 설정 파일인 <code>compose.prod.yaml</code> 역시 일반 소스 코드와 함께 Git 저장소에 커밋해 관리합니다. 파일 내부에 비밀번호나 인증 키가 전혀 포함되어 있지 않아 버전 관리 저장소에 올려도 안전하며, 인프라 실행 설정의 변경 이력을 추적하고 코드 리뷰를 수행할 수 있습니다.</p>
+<div class="callout note"><p class="callout-title">Docker Compose의 호스트 <code>.env</code>와 컨테이너 내부 <code>.env</code> 구분</p><p>EC2 서버 디렉터리에 두는 <code>.env</code> 파일은 Docker Compose CLI가 <code>compose.prod.yaml</code> 내부의 <code>${IMAGE}</code> 같은 변수 치환을 처리할 때만 참조하며, 컨테이너 내부 파일 시스템으로 복사되지 않습니다. 또한 로컬 PC의 개발용 <code>.env</code> 파일도 <code>.dockerignore</code> 설정 덕분에 이미지 빌드 시 포함되지 않습니다(S8-P26). 따라서 운영 서버의 <code>.env</code>에는 민감 정보가 아닌 배포 대상 <code>IMAGE</code> 경로만 깔끔하게 유지합니다.</p></div>
 
 </main>
 <footer class="pager">
