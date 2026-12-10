@@ -23,15 +23,15 @@
 <h1>S7~S8 복습</h1>
 <div class="goal"><p><strong>이 파트의 학습 목표</strong>소프트웨어 개발보안의 필요성과 KISA 가이드의 보안약점 분류를 설명할 수 있습니다.</p></div>
 
-<p class="lead">S9를 시작하기 전에 S7~S8에서 만든 것을 돌아봅니다. 이 섹션부터는 지금까지 만든 도서 API를 공격자의 눈으로 다시 봅니다.</p>
+<p class="lead"><strong>S9</strong>를 시작하기 전에 <strong>S7~S8</strong>에서 구축한 품질·운영 기반을 되짚어 봅니다. 이 섹션부터는 지금까지 구현한 도서 API를 공격자의 시각으로 다시 점검하고 보안약점을 체계적으로 제거합니다.</p>
 
-<h2>S7~S8에서 만든 것</h2>
-<div class="table-wrap"><table><thead><tr><th>주제</th><th>한 줄 요약</th><th>어디에 있나요</th></tr></thead><tbody><tr><td>테스트</td><td>fixture로 테스트마다 빈 데이터베이스를 쓰고, 인증과 권한까지 자동으로 시험합니다.</td><td><code>tests/</code>, <code>pytest --cov</code></td></tr><tr><td>CI</td><td>푸시할 때마다 GitHub Actions가 빈 서버에서 테스트를 실행합니다.</td><td><code>.github/workflows/test.yml</code></td></tr><tr><td>컨테이너</td><td>Dockerfile로 이미지를 만들고, Compose로 API와 PostgreSQL을 함께 실행합니다.</td><td><code>Dockerfile</code>, <code>compose.yaml</code></td></tr><tr><td>로깅</td><td>JSON 로그와 요청 ID로 한 요청에서 일어난 일을 모아 봅니다.</td><td><code>app/logging_config.py</code></td></tr></tbody></table></div>
+<h2>S7~S8에서 구축한 핵심 기반</h2>
+<div class="table-wrap"><table><thead><tr><th>주제</th><th>핵심 요약</th><th>저장소 내 위치</th></tr></thead><tbody><tr><td>자동화 테스트</td><td>픽스처(Fixture)로 테스트마다 격리된 데이터베이스를 구성해 인증·인가 동작까지 자동으로 검증합니다.</td><td><code>tests/</code>, <code>pytest --cov</code></td></tr><tr><td>지속적 통합(CI)</td><td>코드를 푸시할 때마다 GitHub Actions가 클린 환경에서 전체 테스트 스위트를 자동 실행합니다.</td><td><code>.github/workflows/test.yml</code></td></tr><tr><td>컨테이너화</td><td><code>Dockerfile</code>로 실행 이미지를 빌드하고, Docker Compose로 API 서버와 PostgreSQL을 함께 기동합니다.</td><td><code>Dockerfile</code>, <code>compose.yaml</code></td></tr><tr><td>구조화 로깅</td><td>JSON 로그와 요청 ID(Request ID)를 활용해 단일 요청의 처리 흐름을 추적합니다.</td><td><code>app/logging_config.py</code></td></tr></tbody></table></div>
 
-<h2>이 섹션에서 하는 방식</h2>
-<p>보안약점마다 다음 네 단계를 거칩니다. S7에서 배운 테스트가 마지막 단계에서 다시 쓰입니다.</p>
-<div class="table-wrap"><table><thead><tr><th>단계</th><th>하는 일</th></tr></thead><tbody><tr><td>재현</td><td>약점이 있는 코드에서 공격이 실제로 통하는 것을 확인합니다.</td></tr><tr><td>원인</td><td>왜 통했는지 코드에서 찾습니다.</td></tr><tr><td>조치</td><td>안전한 코드로 고치고, 같은 공격이 막히는지 확인합니다.</td></tr><tr><td>회귀 테스트</td><td>그 공격을 테스트로 남겨, 나중에 누가 코드를 고쳐도 약점이 되살아나지 않게 합니다.</td></tr></tbody></table></div>
-<div class="callout warn"><p class="callout-title">실습용 취약 코드입니다</p><p>이 페이지의 "위험한 코드"는 공격을 직접 확인하려고 일부러 만든 것입니다. 내 PC에서만 실행하고, 확인이 끝나면 바로 안전한 코드로 바꿉니다. Git에 올리거나 서버에 배포하지 않습니다. 공격 실습은 내가 만든 서비스에서만 합니다. 허락받지 않은 남의 서비스에 시도하면 법에 따라 처벌받습니다.</p></div>
+<h2>보안 실습 진행 방식(4단계 사이클)</h2>
+<p>각 보안약점 항목은 아래 네 단계에 따라 실습합니다. <strong>S7</strong>에서 익힌 자동화 테스트가 마지막 회귀 검증 단계의 핵심 도구로 활용됩니다.</p>
+<div class="table-wrap"><table><thead><tr><th>단계</th><th>수행 활동</th></tr></thead><tbody><tr><td>1. 재현</td><td>보안약점이 존재하는 코드에 실제 공격 페이로드를 전송해 취약 동작을 확인합니다.</td></tr><tr><td>2. 원인 분석</td><td>외부 입력이 어떤 경로로 흐르며 왜 공격이 성립했는지 코드 수준에서 규명합니다.</td></tr><tr><td>3. 보안 조치</td><td>안전한 시큐어코딩 패턴으로 수정하고, 동일한 공격 요청이 차단되는지 검증합니다.</td></tr><tr><td>4. 회귀 테스트</td><td>해당 공격 시나리오를 자동화 테스트로 작성해 추후 코드 변경 시 약점이 재발하지 않도록 보호합니다.</td></tr></tbody></table></div>
+<div class="callout warn"><p class="callout-title">실습용 취약 코드 취급 주의사항</p><p>교안에 제시된 "위험한 코드"는 보안약점의 동작 원리를 직접 검증하기 위해 의도적으로 작성한 예제입니다. 반드시 로컬 개발 PC에서만 실행하고, 재현 확인이 끝나면 즉시 안전한 코드로 수정하세요. 취약한 상태의 코드를 원격 Git 저장소에 푸시하거나 운영 서버에 배포해서는 안 되며, 모든 공격 테스트는 본인이 구축한 실습 환경에만 수행해야 합니다. 허가받지 않은 외부 서비스에 대한 모의 공격 시도는 관련 법령에 따라 처벌받을 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">

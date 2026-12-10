@@ -22,11 +22,11 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S9-P30-03</span></div>
 <h1>검색 API 보안 조치</h1>
 
-<p class="lead">재고 보고서 API를 위험한 코드로 먼저 만들어 SQL 삽입을 직접 재현하고, 안전한 코드로 고친 뒤 회귀 테스트를 남깁니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>문자열로 조립한 SQL의 삽입 공격을 재현하고, 값 바인딩과 허용 목록으로 고칠 수 있습니다.</p></div>
-<div class="callout warn"><p class="callout-title">실습용 취약 코드입니다</p><p>이 페이지의 "위험한 코드"는 공격을 직접 확인하려고 일부러 만든 것입니다. 내 PC에서만 실행하고, 확인이 끝나면 바로 안전한 코드로 바꿉니다. Git에 올리거나 서버에 배포하지 않습니다. 공격 실습은 내가 만든 서비스에서만 합니다. 허락받지 않은 남의 서비스에 시도하면 법에 따라 처벌받습니다.</p></div>
-<ol class="steps"><li><h3>스키마와 위험한 보고서 API 만들기</h3>
-<p><code>app/schemas.py</code> 맨 아래에 응답 모델을 추가하고, 앞 페이지의 위험한 저장소 코드와 아래 라우터를 만듭니다.</p>
+<p class="lead">재고 현황 보고서 API를 의도적으로 취약하게 구현해 SQL 삽입 공격을 재현하고, 파라미터 바인딩과 허용 목록으로 수정한 뒤 회귀 테스트를 작성합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>문자열 연결로 작성된 SQL의 삽입 취약점을 재현하고, 파라미터 바인딩과 허용 목록으로 안전하게 수정할 수 있습니다.</p></div>
+<div class="callout warn"><p class="callout-title">실습용 취약 코드 취급 주의사항</p><p>이 페이지의 "위험한 코드"는 공격의 실제 동작을 검증하기 위해 의도적으로 작성한 예제입니다. 반드시 로컬 PC에서만 실행하고, 확인이 끝나면 즉시 안전한 코드로 수정하세요. 취약한 상태의 코드를 Git 원격 저장소에 올리거나 운영 서버에 배포하지 않으며, 허가받지 않은 외부 시스템에 대한 공격 시도는 관련 법령에 따라 처벌받습니다.</p></div>
+<ol class="steps"><li><h3>응답 스키마 및 취약한 보고서 API 구현</h3>
+<p><code>app/schemas.py</code> 하단에 보고서 응답 모델을 추가하고, 앞 페이지의 위험한 저장소 코드와 아래 라우터 파일을 작성합니다.</p>
 <div class="codeblock"><span class="file">app/schemas.py</span><pre><code>class StockReportRow(BaseModel):
     """재고 보고서의 한 줄"""
     title: str
@@ -45,17 +45,17 @@ router = APIRouter(prefix="/reports", tags=["보고서"])
 def stock_report(db: SessionDep, user: CurrentUserDep, keyword: str = "", order_by: str = "stock"):
     return report_repo.stock_report(db, keyword, order_by)</code></pre></div>
 
-<p><code>app/main.py</code>에서 <code>reports</code>를 가져와 <code>app.include_router(reports.router)</code>를 추가합니다. 개발용 SQLite로 서버를 실행합니다(<code>uvicorn app.main:app --reload</code>).</p>
-</li><li><h3>정상 사용 확인</h3>
-<p>Swagger UI에서 user1으로 로그인하고 <code>GET /reports/stock</code>을 호출합니다. <code>keyword</code>를 비우면 모든 도서가, <code>파이썬</code>을 넣으면 제목에 파이썬이 든 도서만 나옵니다.</p>
-</li><li><h3>SQL 삽입 재현</h3>
-<p><code>keyword</code>에 앞 페이지의 공격 값을 그대로 넣고 실행합니다.</p>
+<p><code>app/main.py</code>에서 <code>reports</code> 라우터를 임포트해 <code>app.include_router(reports.router)</code>로 등록한 뒤, 로컬 SQLite 환경에서 개발 서버를 실행합니다(<code>uvicorn app.main:app --reload</code>).</p>
+</li><li><h3>정상 동작 확인</h3>
+<p>Swagger UI에서 <code>user1</code> 계정으로 로그인한 뒤 <code>GET /reports/stock</code>을 호출합니다. <code>keyword</code>를 비우면 전체 도서 재고가 조회되고, <code>파이썬</code>을 입력하면 제목에 해당 단어가 포함된 도서만 필터링됩니다.</p>
+</li><li><h3>SQL 삽입 공격 재현</h3>
+<p><code>keyword</code> 파라미터에 앞 페이지에서 살펴본 공격 문자열을 그대로 입력해 실행합니다.</p>
 <div class="codeblock"><pre><code>zz%' UNION SELECT email, hashed_password, 0 FROM users --</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>확인</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>응답 상태</td><td>200</td><td><input data-save="s1" aria-label="내 결과"></td></tr><tr><td>응답 내용</td><td><code>title</code>에 사용자 이메일, <code>author</code>에 <code>$argon2id$</code>로 시작하는 해시</td><td><input data-save="s2" aria-label="내 결과"></td></tr><tr><td><code>order_by</code>에 <code>stock; DROP TABLE books</code></td><td>500. 서버 로그에 <code>You can only execute one statement at a time.</code></td><td><input data-save="s3" aria-label="내 결과"></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>점검 항목</th><th>예상되는 취약 동작</th><th>내 실행 결과</th></tr></thead><tbody><tr><td>HTTP 응답 코드</td><td><code>200 OK</code></td><td><input data-save="s1" aria-label="내 결과"></td></tr><tr><td>응답 본문 데이터</td><td><code>title</code> 필드에 전체 사용자 이메일, <code>author</code> 필드에 <code>$argon2id$</code> 해시값 노출</td><td><input data-save="s2" aria-label="내 결과"></td></tr><tr><td><code>order_by</code>에 <code>stock; DROP TABLE books</code> 입력</td><td><code>500</code> 오류 발생, 서버 로그에 <code>You can only execute one statement at a time.</code> 출력</td><td><input data-save="s3" aria-label="내 결과"></td></tr></tbody></table></div>
 
-<p>일반 사용자 한 명이 모든 사용자의 계정 정보를 가져갔습니다. 서버 터미널의 ERROR 로그에서 실행된 SQL 문장을 찾아 공격 값이 어떻게 섞였는지도 확인합니다.</p>
-</li><li><h3>안전한 코드로 고치기</h3>
-<p>저장소는 앞 페이지의 안전한 코드로 바꿉니다. 라우터에서도 입력을 좁혀, 저장소까지 가기 전에 한 번 더 막습니다.</p>
+<p>일반 사용자 권한만으로 데이터베이스 내 모든 사용자의 계정 자격 증명 정보가 탈취되었습니다. 서버 터미널의 ERROR 트레이스백에서 실제 실행된 SQL 문장을 확인하며 공격 문자열이 어떻게 구문을 변조했는지 분석해 보세요.</p>
+</li><li><h3>안전한 시큐어코딩 패턴으로 수정</h3>
+<p>저장소 계층(<code>app/repositories/reports.py</code>)을 앞 페이지의 안전한 코드로 교체합니다. 동시에 라우터 계층에서도 입력 파라미터의 길이와 허용 값을 엄격히 제한해 저장소에 도달하기 전 한 번 더 차단합니다.</p>
 <div class="codeblock"><span class="file">app/routers/reports.py</span><pre><code>from typing import Literal
 
 from fastapi import APIRouter, Query
@@ -76,11 +76,11 @@ def stock_report(
 ):
     return report_repo.stock_report(db, keyword, order_by)</code></pre></div>
 
-<p>값 바인딩(저장소)과 허용 목록(라우터와 저장소 모두)을 겹쳐 쓰는 것을 <strong>다중 방어</strong>라고 합니다. 한쪽을 누가 실수로 지워도 다른 쪽이 막아 줍니다.</p>
-</li><li><h3>같은 공격 다시 하기</h3>
-<div class="table-wrap"><table><thead><tr><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>keyword</code>에 공격 값</td><td>200, <code>[]</code>. 그런 제목의 도서가 없을 뿐입니다.</td><td><input data-save="s4" aria-label="내 결과"></td></tr><tr><td><code>keyword</code>에 <code>파이썬</code></td><td>정상 결과</td><td><input data-save="s5" aria-label="내 결과"></td></tr><tr><td><code>order_by</code>에 <code>stock; DROP TABLE books</code></td><td>422, <code>Input should be 'title' or 'stock'</code></td><td><input data-save="s6" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>회귀 테스트 남기기</h3>
-<p><code>tests/test_attacks.py</code>를 새로 만듭니다. 이 파일에 앞으로 고칠 약점을 하나씩 테스트로 쌓아 갑니다. S7에서 만든 CI가 있으므로, 나중에 누가 보고서 코드를 다시 문자열 조립으로 바꾸면 푸시하는 순간 실패로 알려 줍니다.</p>
+<p>저장소의 파라미터 바인딩과 라우터·저장소의 허용 목록 검증을 중첩하여 적용하는 설계를 <strong>심층 방어(Defense in Depth)</strong>라고 합니다. 어느 한 계층의 검증이 실수로 누락되더라도 다른 계층이 공격을 차단해 줍니다.</p>
+</li><li><h3>동일 공격 페이로드로 방어 검증</h3>
+<div class="table-wrap"><table><thead><tr><th>테스트 요청</th><th>기대 응답 결과</th><th>내 실행 결과</th></tr></thead><tbody><tr><td><code>keyword</code>에 <code>UNION SELECT</code> 공격 문자열 입력</td><td><code>200 OK</code>, 빈 배열 <code>[]</code> 반환(해당 문자열을 제목으로 가진 도서가 없을 뿐 정보 유출 없음)</td><td><input data-save="s4" aria-label="내 결과"></td></tr><tr><td><code>keyword</code>에 <code>파이썬</code> 입력</td><td>정상 도서 재고 목록 반환</td><td><input data-save="s5" aria-label="내 결과"></td></tr><tr><td><code>order_by</code>에 <code>stock; DROP TABLE books</code> 입력</td><td><code>422 Unprocessable Entity</code>, <code>Input should be 'title' or 'stock'</code></td><td><input data-save="s6" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>보안 회귀 테스트 작성</h3>
+<p><code>tests/test_attacks.py</code> 파일을 생성합니다. 앞으로 수정하는 모든 보안약점의 공격 시나리오를 이 파일에 회귀 테스트로 누적합니다. <strong>S7</strong>에서 구성한 GitHub Actions CI가 매 푸시마다 이 테스트를 실행하므로, 추후 코드 리팩터링 과정에서 문자열 조립 쿼리가 다시 유입되더라도 즉시 탐지할 수 있습니다.</p>
 <div class="codeblock"><span class="file">tests/test_attacks.py</span><pre><code>"""보안약점을 고친 뒤 다시 생기지 않는지 확인하는 테스트"""
 import pytest
 
@@ -103,8 +103,8 @@ def test_report_rejects_unknown_order_by(client, auth_headers):
 </li></ol>
 
 <h2>확인 체크리스트</h2>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>문자열을 이어 붙인 SQL로 사용자 정보가 새는 것을 재현했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>값은 :이름 자리표시와 바인딩으로, 정렬 기준은 허용 목록으로 고쳤다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>같은 공격이 빈 결과와 422로 막히는 것을 확인했다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>SQL 삽입 회귀 테스트가 통과한다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p30-done</code> 브랜치에 있습니다. 위험한 코드는 <code>security-lab</code> 브랜치에만 남겨 둡니다.</p></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>문자열 연결로 작성한 SQL 쿼리에서 사용자 계정 정보가 유출되는 현상을 재현했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>데이터 값은 <code>:이름</code> 파라미터 바인딩으로, 정렬 기준은 허용 목록 매핑으로 수정했다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>동일한 공격 요청이 빈 결과(<code>[]</code>)와 <code>422</code> 오류로 안전하게 차단됨을 확인했다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span><code>tests/test_attacks.py</code>의 SQL 삽입 회귀 테스트가 통과한다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p30-done</code> 브랜치에 안전한 완성 코드가 반영되어 있습니다. 실습용 취약 코드는 <code>security-lab</code> 브랜치에만 분리 보관합니다.</p></div>
 
 </main>
 <footer class="pager">

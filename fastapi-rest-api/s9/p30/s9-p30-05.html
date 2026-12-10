@@ -24,19 +24,19 @@
 
 <h2>핵심 요약</h2>
 <ul>
-  <li>입력데이터 검증 보안약점은 외부 입력이 SQL, 경로, HTML, 셸 명령의 구조에 섞여 들어가서 생깁니다.</li>
-  <li>받을 때는 Pydantic으로 타입, 길이, 형식을 허용 목록 방식으로 좁히고, 쓸 때는 쓰는 곳에 맞게 처리합니다.</li>
-  <li>SQL은 값 바인딩(<code>:이름</code>)으로 값과 구조를 나누고, 바인딩할 수 없는 정렬 기준과 열 이름은 허용 목록에서 꺼냅니다.</li>
-  <li>파일 경로는 <code>resolve()</code>로 정규화한 뒤 <code>is_relative_to()</code>로 기준 폴더 안인지 확인합니다.</li>
-  <li>고친 약점은 공격 값을 담은 회귀 테스트로 남겨 CI가 지키게 합니다.</li>
+  <li>입력데이터 검증 보안약점은 신뢰할 수 없는 외부 입력이 SQL 쿼리, 파일 경로, HTML, 셸 명령의 제어 구조에 섞여 들어가면서 발생합니다.</li>
+  <li>데이터 수신 시에는 Pydantic으로 타입·길이·형식을 <strong>허용 목록(Allowlist)</strong> 방식으로 제한하고, 사용 시에는 출력 문맥에 맞는 안전한 API를 적용합니다.</li>
+  <li>SQL 쿼리는 <strong>파라미터 바인딩(<code>:이름</code>)</strong>으로 구문 구조와 값을 분리하고, 바인딩할 수 없는 정렬 기준·컬럼명은 허용 목록 딕셔너리에서 매핑합니다.</li>
+  <li>파일 경로는 <code>resolve()</code>로 정규화한 뒤 <code>is_relative_to()</code>로 기준 디렉터리 내부인지 검증합니다.</li>
+  <li>조치 완료된 취약점은 공격 페이로드를 포함한 <strong>회귀 테스트</strong>로 남겨 CI 파이프라인에서 지속적으로 검증합니다.</li>
 </ul>
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q">SQLAlchemy에서 SQL 삽입에 안전한 코드는 무엇인가요?</p><label><input type="radio" name="p30q1" value="1"> <span>1. <code>text("SELECT * FROM books WHERE title = :t")</code>에 <code>{"t": t}</code>를 넘김</span></label><label><input type="radio" name="p30q1" value="2"> <span>2. <code>text("SELECT * FROM books WHERE title = '" + t + "'")</code></span></label><label><input type="radio" name="p30q1" value="3"> <span>3. <code>.order_by(text(t))</code></span></label><label><input type="radio" name="p30q1" value="4"> <span>4. <code>text(f"SELECT * FROM books WHERE title = '{t}'")</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>값 바인딩은 SQL 구조와 값을 따로 보내므로 값이 구조를 바꿀 수 없습니다.</p></div>
-<div class="quiz" data-answer="3"><p class="q"><code>ORDER BY</code> 뒤의 정렬 기준을 사용자에게서 받을 때 알맞은 방법은 무엇인가요?</p><label><input type="radio" name="p30q2" value="1"> <span>1. 값 바인딩을 쓴다.</span></label><label><input type="radio" name="p30q2" value="2"> <span>2. 작은따옴표를 지운다.</span></label><label><input type="radio" name="p30q2" value="3"> <span>3. 허용 목록에 있는 값만 받아 정해 둔 열 이름으로 바꾼다.</span></label><label><input type="radio" name="p30q2" value="4"> <span>4. 길이를 10자로 제한한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>열 이름은 바인딩할 수 없으므로 허용 목록을 씁니다. 따옴표 제거나 길이 제한은 금지 목록 방식이라 우회될 수 있습니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q"><code>(FILES_DIR / name).resolve()</code> 다음에 꼭 해야 하는 검사는 무엇인가요?</p><label><input type="radio" name="p30q3" value="1"> <span>1. 정규화한 경로가 FILES_DIR 안에 있는지 검사</span></label><label><input type="radio" name="p30q3" value="2"> <span>2. 확장자가 txt인지 검사</span></label><label><input type="radio" name="p30q3" value="3"> <span>3. 파일 이름이 영어인지 검사</span></label><label><input type="radio" name="p30q3" value="4"> <span>4. 파일 크기 검사</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>정규화만으로는 ../가 풀린 실제 경로를 얻을 뿐입니다. 그 경로가 기준 폴더 안인지 확인해야 막힙니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">SQLAlchemy에서 Raw SQL을 실행할 때 SQL 삽입 공격에 안전한 코드는 무엇인가요?</p><label><input type="radio" name="p30q1" value="1"> <span>1. <code>text("SELECT * FROM books WHERE title = :t")</code>에 <code>{"t": t}</code>를 바인딩하여 전달함</span></label><label><input type="radio" name="p30q1" value="2"> <span>2. <code>text("SELECT * FROM books WHERE title = '" + t + "'")</code></span></label><label><input type="radio" name="p30q1" value="3"> <span>3. <code>.order_by(text(t))</code></span></label><label><input type="radio" name="p30q1" value="4"> <span>4. <code>text(f"SELECT * FROM books WHERE title = '{t}'")</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>파라미터 바인딩은 SQL 구문 구조와 데이터 값을 분리하여 전송하므로, 입력값 내 특수문자가 쿼리 구조를 변경할 수 없습니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q"><code>ORDER BY</code> 절에 사용할 정렬 기준을 사용자 입력으로 받을 때 가장 안전한 처리 방법은 무엇인가요?</p><label><input type="radio" name="p30q2" value="1"> <span>1. 파라미터 바인딩(<code>:order_by</code>)을 사용한다.</span></label><label><input type="radio" name="p30q2" value="2"> <span>2. 입력 문자열에서 작은따옴표(<code>'</code>)와 세미콜론(<code>;</code>)을 제거한다.</span></label><label><input type="radio" name="p30q2" value="3"> <span>3. 허용 목록에 포함된 키만 받아 사전에 정의된 안전한 컬럼명으로 매핑한다.</span></label><label><input type="radio" name="p30q2" value="4"> <span>4. 입력 문자열의 최대 길이를 10자로 제한한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>컬럼명과 정렬 키워드는 SQL 식별자 영역이므로 바인딩이 불가능합니다. 특수문자 제거(금지 목록)나 길이 제한은 우회 가능하므로 허용 목록 매핑을 사용해야 합니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q"><code>(FILES_DIR / name).resolve()</code>로 경로를 정규화한 직후 반드시 수행해야 하는 검증은 무엇인가요?</p><label><input type="radio" name="p30q3" value="1"> <span>1. 정규화된 최종 경로가 기준 폴더(<code>FILES_DIR</code>) 하위에 속하는지(<code>is_relative_to</code>) 검사</span></label><label><input type="radio" name="p30q3" value="2"> <span>2. 파일 확장자가 <code>.txt</code>인지 검사</span></label><label><input type="radio" name="p30q3" value="3"> <span>3. 파일 이름이 영문 알파벳으로만 구성되었는지 검사</span></label><label><input type="radio" name="p30q3" value="4"> <span>4. 파일 크기가 10MB 이하인지 검사</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>resolve()</code>는 <code>../</code>나 심볼릭 링크를 풀어 실제 절대 경로로 변환할 뿐 차단 기능은 없습니다. 변환된 경로가 기준 디렉터리 내부인지 반드시 확인해야 경로 조작을 막을 수 있습니다.</p></div>
 
 <h2>다음 파트</h2>
-<p>S9-P31에서는 API가 내준 데이터가 화면에서 스크립트로 실행되는 크로스사이트 스크립트와, 이미지로 위장한 파일 업로드를 막고, 명령어 삽입과 서버사이드 요청 위조의 방어 원칙을 정리합니다.</p>
+<p><strong>S9-P31</strong>에서는 API 응답 데이터가 클라이언트 화면에서 스크립트로 실행되는 크로스사이트 스크립트(XSS)와 이미지로 위장한 악성 파일 업로드를 방어하고, 운영체제 명령어 삽입 및 서버사이드 요청 위조(SSRF)의 방어 원칙을 학습합니다.</p>
 
 </main>
 <footer class="pager">

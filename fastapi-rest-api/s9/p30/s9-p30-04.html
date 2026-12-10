@@ -22,10 +22,10 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>10분</span><span>S9-P30-04</span></div>
 <h1>경로 조작과 자원 삽입</h1>
 
-<p class="lead">파일 이름을 받아 파일을 내주는 기능에서는 "그 파일"이 정말 내가 의도한 폴더 안의 파일인지 확인해야 합니다. 자료실 내려받기 API로 경로 조작을 재현하고 고칩니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>../를 이용한 경로 조작을 재현하고, 경로 정규화와 기준 폴더 검사로 막을 수 있습니다.</p></div>
-<ol class="steps"><li><h3>자료 폴더와 위험한 내려받기 API</h3>
-<p><code>book-api</code> 안에 <code>files</code> 폴더를 만들고 <code>guide.txt</code>를 넣은 뒤, 라우터를 만들고 <code>main.py</code>에 연결합니다.</p>
+<p class="lead">외부에서 파일 이름을 전달받아 파일을 응답하는 기능에서는 최종 해석된 경로가 의도한 기준 디렉터리 내부에 위치하는지 반드시 검증해야 합니다. 자료실 다운로드 API를 통해 경로 조작 취약점을 재현하고 조치합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong><code>../</code> 시퀀스를 이용한 경로 조작 공격을 재현하고, 경로 정규화와 기준 디렉터리 검증으로 방어할 수 있습니다.</p></div>
+<ol class="steps"><li><h3>자료실 폴더 생성 및 취약한 다운로드 API 구현</h3>
+<p><code>book-api</code> 루트 디렉터리에 <code>files</code> 폴더를 생성하고 <code>guide.txt</code> 파일을 작성한 뒤, 아래 라우터를 만들어 <code>app/main.py</code>에 연결합니다.</p>
 <div class="codeblock"><span class="file">files/guide.txt</span><pre><code>도서관 이용 안내
 
 1. 한 번에 3권까지 빌릴 수 있습니다.
@@ -50,22 +50,22 @@ def download_file(name: str):
         raise AppError(404, "FILE_NOT_FOUND", "파일을 찾을 수 없습니다.")
     return FileResponse(path)</code></pre></div>
 
-<p><code>GET /files/download?name=guide.txt</code>로 이용 안내가 내려오는지 확인합니다.</p>
-</li><li><h3>경로 조작 재현</h3>
-<div class="table-wrap"><table><thead><tr><th>name 값</th><th>실제로 열리는 파일</th><th>결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>../.env</code></td><td><code>files/../.env</code>, 즉 프로젝트의 <code>.env</code></td><td><code>SECRET_KEY</code>가 그대로 보입니다.</td><td><input data-save="f1" aria-label="내 결과"></td></tr><tr><td><code>../app/config.py</code></td><td>앱의 소스 코드</td><td>설정 코드가 보입니다.</td><td><input data-save="f2" aria-label="내 결과"></td></tr><tr><td><code>/etc/passwd</code>(macOS), <code>C:/Windows/win.ini</code>(Windows)</td><td>절대 경로는 앞의 <code>files</code>를 무시합니다.</td><td>운영체제 파일이 보입니다.</td><td><input data-save="f3" aria-label="내 결과"></td></tr></tbody></table></div>
+<p><code>GET /files/download?name=guide.txt</code>를 호출해 안내 문서가 정상적으로 조회되는지 확인합니다.</p>
+</li><li><h3>경로 조작(Path Traversal) 재현</h3>
+<div class="table-wrap"><table><thead><tr><th>전달한 <code>name</code> 값</th><th>실제로 접근하는 파일 경로</th><th>취약 동작 결과</th><th>내 실행 결과</th></tr></thead><tbody><tr><td><code>../.env</code></td><td><code>files/../.env</code> → 프로젝트 루트의 <code>.env</code></td><td><code>SECRET_KEY</code>와 DB 접속 정보가 그대로 노출됩니다.</td><td><input data-save="f1" aria-label="내 결과"></td></tr><tr><td><code>../app/config.py</code></td><td>애플리케이션 소스 코드 파일</td><td>백엔드 설정 및 내부 구조 코드가 노출됩니다.</td><td><input data-save="f2" aria-label="내 결과"></td></tr><tr><td><code>/etc/passwd</code> (Linux/macOS), <code>C:/Windows/win.ini</code> (Windows)</td><td><code>pathlib</code>에서 우항이 절대 경로이면 좌항(<code>FILES_DIR</code>)을 무시합니다.</td><td>운영체제 시스템 파일이 그대로 반환됩니다.</td><td><input data-save="f3" aria-label="내 결과"></td></tr></tbody></table></div>
 
-<p><code>..</code>는 "한 단계 위 폴더"라는 뜻입니다. 비밀 키가 새면 공격자는 아무 사용자의 토큰이나 만들 수 있습니다(S5-P16). 이것이 <strong>경로 조작</strong>입니다. KISA 가이드는 사용자 입력으로 파일, 포트, 호스트 같은 자원을 고르게 하는 <strong>자원 삽입</strong>과 함께 묶어 다룹니다.</p>
-</li><li><h3>기준 폴더 검사로 고치기</h3>
+<p>상위 디렉터리를 의미하는 <code>..</code>이나 루트 경로를 조합해 허용된 폴더 바깥의 파일에 접근하는 공격을 <strong>경로 조작(Path Traversal)</strong>이라고 합니다. 서버의 <code>SECRET_KEY</code>가 유출되면 공격자가 임의의 관리자 JWT 토큰까지 위조할 수 있습니다(<strong>S5-P16</strong>). KISA 가이드에서는 이처럼 외부 입력으로 파일 경로·포트·호스트 등 시스템 자원을 직접 선택하게 하는 결함을 <strong>경로 조작 및 자원 삽입</strong>으로 분류합니다.</p>
+</li><li><h3>경로 정규화 및 기준 디렉터리 검증으로 조치</h3>
 <div class="codeblock"><span class="file">app/routers/files.py</span><pre><code>def safe_path(name: str) -&gt; Path:
     """자료실 폴더 안의 파일만 가리키는지 확인한 실제 경로를 돌려줍니다."""
     path = (FILES_DIR / name).resolve()  # ..와 바로 가기를 모두 풀어 실제 경로로 바꿉니다.
     if not path.is_relative_to(FILES_DIR):
         raise AppError(400, "INVALID_FILE_NAME", "허용되지 않는 파일 이름입니다.")
     return path</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>코드</th><th>하는 일</th></tr></thead><tbody><tr><td><code>.resolve()</code></td><td><code>..</code>, 바로 가기, 상대 경로를 모두 풀어 실제 절대 경로로 바꿉니다. 이것을 경로 정규화라고 합니다.</td></tr><tr><td><code>is_relative_to(FILES_DIR)</code></td><td>정규화한 경로가 자료 폴더 안에 있는지 확인합니다. 문자열 비교(<code>startswith</code>)는 <code>files2</code> 같은 이웃 폴더를 통과시키므로 쓰지 않습니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>핵심 메서드</th><th>보안 역할</th></tr></thead><tbody><tr><td><code>.resolve()</code></td><td><code>..</code>, 심볼릭 링크, 상대 경로를 모두 해석하여 정식(Canonical) 절대 경로로 변환합니다(경로 정규화).</td></tr><tr><td><code>.is_relative_to(FILES_DIR)</code></td><td>정규화된 최종 경로가 기준 디렉터리(<code>FILES_DIR</code>) 하위에 속하는지 검증합니다. 단순 문자열 접두사 비교(<code>startswith</code>)는 <code>files_secret</code> 같은 유사 이름의 형제 폴더를 통과시키는 우회 허점이 있으므로 사용하지 않습니다.</td></tr></tbody></table></div>
 
-<p>입력 단계에서도 좁힙니다. 파일 이름에는 글자, 숫자, 점, 하이픈만 허용해 <code>/</code>와 <code>\</code>가 아예 들어오지 못하게 하고, 내려받기로 응답해 브라우저가 화면에 열지 않게 합니다.</p>
-<details><summary>app/routers/files.py 전체 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/routers/files.py</span><pre><code>from pathlib import Path
+<p>입력 검증 단계에서도 허용 문자 집합을 제한합니다. 영문·숫자·밑줄(<code>\w</code>), 점(<code>.</code>), 하이픈(<code>-</code>)만 허용하는 정규식을 적용해 경로 구분자(<code>/</code>, <code>\</code>)의 유입을 원천 차단하고, <code>FileResponse</code>에 <code>filename</code> 인자를 전달해 브라우저가 문서를 인라인 실행하지 않고 첨부파일로 다운로드하도록 강제합니다.</p>
+<details><summary>app/routers/files.py 전체 코드 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/routers/files.py</span><pre><code>from pathlib import Path
 
 from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
@@ -95,10 +95,10 @@ def download_file(
     # filename을 주면 브라우저가 화면에 열지 않고 내려받기로 처리합니다.
     return FileResponse(path, filename=path.name)</code></pre></div>
 </div></details>
-</li><li><h3>같은 공격 다시 하기</h3>
-<div class="table-wrap"><table><thead><tr><th>name 값</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>../.env</code>, <code>/etc/passwd</code>, <code>..\.env</code></td><td>422. 허용하지 않는 글자가 있습니다.</td><td><input data-save="f4" aria-label="내 결과"></td></tr><tr><td><code>..</code></td><td>400, <code>INVALID_FILE_NAME</code>. 글자 검사는 통과했지만 기준 폴더 검사에서 막혔습니다.</td><td><input data-save="f5" aria-label="내 결과"></td></tr><tr><td><code>guide.txt</code></td><td>200, 응답 헤더 <code>content-disposition: attachment</code></td><td><input data-save="f6" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>회귀 테스트 추가</h3>
-<p><code>tests/test_attacks.py</code> 위쪽 가져오기에 <code>from app.routers import files</code>를 추가하고, 아래 테스트를 덧붙입니다. 두 번째 테스트는 <code>monkeypatch</code>로 자료 폴더를 임시 폴더로 바꿔, 실제 <code>files</code> 폴더에 기대지 않습니다.</p>
+</li><li><h3>동일 공격 페이로드로 방어 검증</h3>
+<div class="table-wrap"><table><thead><tr><th>테스트 <code>name</code> 값</th><th>기대 응답 결과</th><th>내 실행 결과</th></tr></thead><tbody><tr><td><code>../.env</code>, <code>/etc/passwd</code>, <code>..\.env</code></td><td><code>422 Unprocessable Entity</code>(정규식 허용 문자 위반으로 입력 단계 차단)</td><td><input data-save="f4" aria-label="내 결과"></td></tr><tr><td><code>..</code></td><td><code>400 Bad Request</code>, <code>INVALID_FILE_NAME</code>(정규식은 통과했으나 기준 디렉터리 검증에서 차단)</td><td><input data-save="f5" aria-label="내 결과"></td></tr><tr><td><code>guide.txt</code></td><td><code>200 OK</code>, 응답 헤더 <code>content-disposition: attachment; filename="guide.txt"</code></td><td><input data-save="f6" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>경로 조작 회귀 테스트 추가</h3>
+<p><code>tests/test_attacks.py</code> 상단 임포트에 <code>from app.routers import files</code>를 추가하고 아래 테스트 함수를 이어서 작성합니다. 두 번째 테스트는 <code>monkeypatch</code>와 <code>tmp_path</code>를 이용해 임시 디렉터리를 주입하므로 실제 <code>files/</code> 폴더 상태에 의존하지 않고 독립적으로 실행됩니다.</p>
 <div class="codeblock"><span class="file">tests/test_attacks.py</span><pre><code>@pytest.mark.parametrize("name", ["../.env", "../app/config.py", "/etc/passwd", "..\\.env"])
 def test_download_blocks_path_traversal(client, name):
     response = client.get("/files/download", params={"name": name})
@@ -113,8 +113,8 @@ def test_download_file(client, tmp_path, monkeypatch):
     assert response.text == "이용 안내"
     assert "attachment" in response.headers["content-disposition"]</code></pre></div>
 </li></ol>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>../.env로 비밀 키가 새는 것을 재현했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>resolve와 is_relative_to로 기준 폴더 밖의 경로를 막았다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>파일 이름에 허용하는 글자를 정했다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>경로 조작 회귀 테스트가 통과한다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p30-done</code> 브랜치에 있습니다.</p></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span><code>../.env</code> 경로 조작으로 비밀 키가 노출되는 현상을 재현했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span><code>resolve()</code>와 <code>is_relative_to()</code>로 기준 디렉터리 외부 접근을 차단했다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>파일명 파라미터에 허용 문자 정규식과 첨부 다운로드 헤더를 적용했다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>경로 조작 회귀 테스트가 모두 통과한다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p30-done</code> 브랜치에서 전체 완성 코드를 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">
