@@ -22,25 +22,25 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S5-P17-02</span></div>
 <h1>보호된 API 적용</h1>
 
-<p class="lead">현재 사용자 의존성을 도서 API에 연결합니다. 어떤 API를 보호할지 정하고, 보호하는 두 가지 방법을 비교합니다.</p>
+<p class="lead">방금 만든 현재 사용자 의존성을 도서 API에 연결합니다. 어떤 엔드포인트를 보호할지 기준을 세우고, 의존성을 적용하는 두 가지 방식을 비교합니다.</p>
 
 <h2>어떤 API를 보호하나요</h2>
-<p>도서 목록과 상세 조회는 누구나 볼 수 있어야 합니다. 도서관 서가는 회원이 아니어도 둘러볼 수 있는 것과 같습니다. 데이터를 바꾸는 등록, 수정, 삭제만 로그인한 사용자에게 허락합니다.</p>
+<p>도서 목록과 상세 정보 조회는 로그인하지 않은 방문자도 누구나 볼 수 있어야 합니다. 도서관 서가는 비회원이라도 자유롭게 둘러볼 수 있는 것과 같습니다. 반면 데이터베이스의 상태를 변경하는 등록, 수정, 삭제 기능만 인증된 사용자에게 허용합니다.</p>
 
 <h2>방법 1: 매개변수로 받기</h2>
-<p>경로 함수에서 현재 사용자 정보가 필요하면 매개변수로 받습니다. 도서를 등록할 때는 누가 등록했는지 기록해야 하므로 이 방법을 씁니다.</p>
+<p>경로 함수 내부에서 현재 로그인한 사용자 객체가 직접 필요할 때는 함수 매개변수로 받습니다. 도서를 등록할 때는 누가 등록했는지 소유자(<code>owner_id</code>)를 기록해야 하므로 이 방식을 사용합니다.</p>
 <div class="codeblock"><span class="file">app/routers/books.py</span><pre><code>@router.post("", response_model=BookRead, status_code=status.HTTP_201_CREATED, summary="도서 등록", ...)
 def create_book(db: SessionDep, user: CurrentUserDep, book_in: BookCreate):
     ...
     book = Book(**book_in.model_dump(), owner_id=user.id)  # 등록한 사람을 기록합니다.</code></pre></div>
 
-<p><code>user: CurrentUserDep</code> 한 줄이면 FastAPI가 경로 함수를 실행하기 전에 <code>get_current_user</code>를 먼저 실행합니다. 검사에서 막히면 경로 함수는 실행되지 않고 401이 나갑니다.</p>
-<figure><svg viewBox="0 0 640 180" role="img" aria-label="의존성은 다른 의존성을 가질 수 있습니다. FastAPI가 오른쪽부터 차례로 실행합니다." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink-soft)"/></marker></defs><rect x="10" y="60" width="150" height="60" rx="8" class="svg-box-accent"/><text x="85.0" y="86.0" text-anchor="middle" class="svg-text">create_book</text><text x="85.0" y="106.0" text-anchor="middle" class="svg-small">경로 함수</text><rect x="230" y="60" width="170" height="60" rx="8" class="svg-box"/><text x="315.0" y="86.0" text-anchor="middle" class="svg-text">get_current_user</text><text x="315.0" y="106.0" text-anchor="middle" class="svg-small">현재 사용자</text><rect x="470" y="10" width="160" height="60" rx="8" class="svg-box"/><text x="550.0" y="36.0" text-anchor="middle" class="svg-text">oauth2_scheme</text><text x="550.0" y="56.0" text-anchor="middle" class="svg-small">헤더에서 토큰 꺼내기</text><rect x="470" y="110" width="160" height="60" rx="8" class="svg-box"/><text x="550.0" y="136.0" text-anchor="middle" class="svg-text">get_db</text><text x="550.0" y="156.0" text-anchor="middle" class="svg-small">세션</text><line x1="165" y1="90" x2="225" y2="90" class="svg-line" marker-end="url(#arr)"/><line x1="405" y1="80" x2="465" y2="45" class="svg-line" marker-end="url(#arr)"/><line x1="405" y1="100" x2="465" y2="135" class="svg-line" marker-end="url(#arr)"/></svg><figcaption>의존성은 다른 의존성을 가질 수 있습니다. FastAPI가 오른쪽부터 차례로 실행합니다.</figcaption></figure>
+<p>매개변수에 <code>user: CurrentUserDep</code> 한 줄을 추가하면 FastAPI가 경로 함수를 호출하기 전에 <code>get_current_user</code>를 먼저 실행합니다. 토큰 검증에 실패하면 경로 함수 본문은 전혀 실행되지 않고 즉시 401 오류를 반환합니다.</p>
+<figure><svg viewBox="0 0 640 180" role="img" aria-label="의존성은 다른 의존성을 가질 수 있습니다. FastAPI가 오른쪽부터 차례로 실행합니다." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink-soft)"/></marker></defs><rect x="10" y="60" width="150" height="60" rx="8" class="svg-box-accent"/><text x="85.0" y="86.0" text-anchor="middle" class="svg-text">create_book</text><text x="85.0" y="106.0" text-anchor="middle" class="svg-small">경로 함수</text><rect x="230" y="60" width="170" height="60" rx="8" class="svg-box"/><text x="315.0" y="86.0" text-anchor="middle" class="svg-text">get_current_user</text><text x="315.0" y="106.0" text-anchor="middle" class="svg-small">현재 사용자</text><rect x="470" y="10" width="160" height="60" rx="8" class="svg-box"/><text x="550.0" y="36.0" text-anchor="middle" class="svg-text">oauth2_scheme</text><text x="550.0" y="56.0" text-anchor="middle" class="svg-small">헤더에서 토큰 꺼내기</text><rect x="470" y="110" width="160" height="60" rx="8" class="svg-box"/><text x="550.0" y="136.0" text-anchor="middle" class="svg-text">get_db</text><text x="550.0" y="156.0" text-anchor="middle" class="svg-small">세션</text><line x1="165" y1="90" x2="225" y2="90" class="svg-line" marker-end="url(#arr)"/><line x1="405" y1="80" x2="465" y2="45" class="svg-line" marker-end="url(#arr)"/><line x1="405" y1="100" x2="465" y2="135" class="svg-line" marker-end="url(#arr)"/></svg><figcaption>의존성은 다른 의존성을 중첩해 가질 수 있습니다. FastAPI가 말단 의존성(오른쪽)부터 차례로 해결합니다.</figcaption></figure>
 
-<p><code>create_book</code>도 <code>SessionDep</code>을 받고 <code>get_current_user</code>도 <code>SessionDep</code>을 받습니다. 그래도 세션은 두 개가 아니라 하나만 열립니다. FastAPI는 한 요청 안에서 같은 의존성을 한 번만 실행하고 그 결과를 나눠 쓰기 때문입니다.</p>
+<p><code>create_book</code>과 <code>get_current_user</code>가 모두 <code>SessionDep</code>을 요구하지만, 데이터베이스 세션이 두 개 열리지는 않습니다. FastAPI는 단일 HTTP 요청 수명주기 안에서 동일한 의존성을 한 번만 실행하고 그 결과를 캐싱해 재사용하기 때문입니다.</p>
 
 <h2>방법 2: 검사만 하기</h2>
-<p>사용자 정보는 필요 없고 "통과했는가"만 중요할 때는 경로 데코레이터의 <code>dependencies</code>에 넣습니다. 저자 등록과 삭제는 관리자만 할 수 있게 하는데, 함수 안에서 관리자 정보를 쓸 일은 없으므로 이 방법이 어울립니다.</p>
+<p>함수 본문에서 사용자 객체는 쓸 일이 없고 단순히 "접근 권한 조건을 통과했는가"만 확인하면 될 때는 경로 데코레이터의 <code>dependencies</code> 인자를 사용합니다. 예를 들어 저자 등록과 삭제는 관리자 전용 기능이지만, 함수 내부에서 관리자 객체 자체를 참조할 필요는 없으므로 이 방식이 깔끔합니다.</p>
 <div class="codeblock"><span class="file">app/dependencies.py</span><pre><code>def require_admin(user: CurrentUserDep) -&gt; User:
     """관리자가 아니면 403으로 막습니다."""
     if user.role != "admin":
@@ -51,17 +51,17 @@ def create_book(db: SessionDep, user: CurrentUserDep, book_in: BookCreate):
              responses={409: {"description": "이미 등록된 저자 이름"}})
 def create_author(db: SessionDep, author_in: AuthorCreate):</code></pre></div>
 
-<p><code>require_admin</code>은 <code>CurrentUserDep</code>을 받으므로, 로그인하지 않았으면 401이, 로그인했지만 관리자가 아니면 403이 나갑니다. 의존성을 겹쳐 쌓아 인증과 인가를 차례로 검사하는 구조입니다.</p>
+<p><code>require_admin</code> 역시 내부적으로 <code>CurrentUserDep</code>에 의존하므로, 비로그인 상태면 401 오류가 발생하고 로그인은 했으나 관리자가 아니면 403 오류가 발생합니다. 의존성을 계층적으로 연결해 인증과 인가를 순차적으로 검증하는 구조입니다.</p>
 
 <h2>내 정보 조회 API</h2>
-<p>토큰이 제대로 동작하는지 가장 쉽게 확인하는 방법은 "지금 로그인한 사람이 누구인지" 돌려주는 API입니다.</p>
+<p>발급받은 토큰이 정상적으로 인증되는지 가장 직관적으로 테스트할 수 있는 엔드포인트는 "현재 로그인한 사용자의 프로필"을 반환하는 API입니다.</p>
 <div class="codeblock"><span class="file">app/routers/auth.py</span><pre><code>@router.get("/me", response_model=UserRead, summary="내 정보 조회",
             responses={401: {"description": "로그인 필요"}})
 def read_me(user: CurrentUserDep):
     return user</code></pre></div>
 
 <h2>Swagger UI에서 달라지는 점</h2>
-<p>보호된 API가 생기면 <code>/docs</code> 오른쪽 위에 <strong>Authorize</strong> 버튼이 나타나고, 보호된 API 옆에는 자물쇠 그림이 붙습니다. <code>GET /books</code>처럼 보호하지 않은 API에는 자물쇠가 없습니다. Authorize 창에서 로그인하면 자물쇠가 잠긴 모양으로 바뀌고, 그때부터 보내는 요청에 토큰이 자동으로 들어갑니다. 창의 <strong>Logout</strong> 버튼은 Swagger UI가 기억한 토큰을 지울 뿐 서버에는 아무것도 보내지 않습니다.</p>
+<p>보호된 API가 하나라도 등록되면 <code>/docs</code> 페이지 우측 상단에 <strong>Authorize</strong> 버튼이 활성화되고, 인증이 필요한 엔드포인트 옆에는 자물쇠 아이콘이 표시됩니다. <code>GET /books</code>처럼 공개된 API에는 자물쇠가 붙지 않습니다. Authorize 창에서 로그인을 완료하면 자물쇠가 잠긴 상태로 바뀌며, 이후 보내는 모든 요청 헤더에 토큰이 자동으로 첨부됩니다. 한편 창의 <strong>Logout</strong> 버튼은 브라우저(Swagger UI)가 보관하던 토큰을 비울 뿐, 백엔드 서버로 별도의 로그아웃 요청을 보내지는 않습니다.</p>
 
 </main>
 <footer class="pager">

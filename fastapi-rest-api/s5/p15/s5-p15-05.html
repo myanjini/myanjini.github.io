@@ -24,19 +24,19 @@
 
 <h2>핵심 요약</h2>
 <ul>
-  <li>인증은 "누구인가", 인가는 "해도 되는가"를 확인합니다. 인증이 먼저입니다.</li>
-  <li>인증 실패는 401, 인증은 되었지만 권한이 없으면 403입니다.</li>
-  <li>비밀번호는 평문이나 암호화가 아니라, Argon2 같은 비밀번호 전용 해시로 저장합니다.</li>
-  <li>솔트 덕분에 같은 비밀번호도 매번 다른 해시가 되고, 검증은 <code>verify_password</code>로 합니다.</li>
-  <li>응답 모델(<code>UserRead</code>)에는 비밀번호 해시를 넣지 않습니다.</li>
+  <li>인증은 "누구인가", 인가는 "이 작업을 해도 되는가"를 확인하는 과정입니다. 항상 인증이 먼저 이루어집니다.</li>
+  <li>인증에 실패하면 401, 인증은 통과했으나 권한이 부족하면 403 상태 코드를 반환합니다.</li>
+  <li>비밀번호는 평문이나 양방향 암호화가 아닌, Argon2 같은 비밀번호 전용 단방향 해시로 저장합니다.</li>
+  <li>무작위 솔트 덕분에 동일한 비밀번호라도 매번 다른 해시값이 생성되며, 검증은 <code>verify_password</code> 함수로 수행합니다.</li>
+  <li>응답 스키마(<code>UserRead</code>)에는 비밀번호 해시 필드를 절대 포함하지 않습니다.</li>
 </ul>
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q">로그인한 일반 사용자가 관리자 전용 API를 호출했습니다. 알맞은 상태 코드는 무엇인가요?</p><label><input type="radio" name="p15q1" value="1"> <span>1. 403</span></label><label><input type="radio" name="p15q1" value="2"> <span>2. 404</span></label><label><input type="radio" name="p15q1" value="3"> <span>3. 400</span></label><label><input type="radio" name="p15q1" value="4"> <span>4. 401</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>누구인지는 확인되었지만 그 일을 할 권한이 없으므로 403입니다. 다시 로그인해도 결과는 같습니다.</p></div>
-<div class="quiz" data-answer="3"><p class="q">비밀번호 저장에 SHA-256 대신 Argon2를 쓰는 가장 큰 이유는 무엇인가요?</p><label><input type="radio" name="p15q2" value="1"> <span>1. 결과가 더 짧아서</span></label><label><input type="radio" name="p15q2" value="2"> <span>2. 되돌릴 수 있어서</span></label><label><input type="radio" name="p15q2" value="3"> <span>3. 일부러 느리게 계산해서 대입 공격에 드는 시간이 크게 늘어나서</span></label><label><input type="radio" name="p15q2" value="4"> <span>4. 데이터베이스가 SHA-256을 지원하지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>일반 해시는 빨라서 흔한 비밀번호를 매우 빠르게 대입해 볼 수 있습니다. 비밀번호 전용 해시는 이를 어렵게 만듭니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">user1과 user2가 우연히 같은 비밀번호를 썼습니다. 데이터베이스의 hashed_password는 어떻게 되나요?</p><label><input type="radio" name="p15q3" value="1"> <span>1. 솔트가 달라서 서로 다르다.</span></label><label><input type="radio" name="p15q3" value="2"> <span>2. 두 번째 가입이 409로 막힌다.</span></label><label><input type="radio" name="p15q3" value="3"> <span>3. 앞부분 절반만 같다.</span></label><label><input type="radio" name="p15q3" value="4"> <span>4. 완전히 같다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>해시할 때마다 새 솔트를 섞기 때문에 같은 비밀번호라도 저장 값이 다릅니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">로그인한 일반 사용자가 관리자 전용 API를 호출했습니다. 알맞은 상태 코드는 무엇인가요?</p><label><input type="radio" name="p15q1" value="1"> <span>1. 403</span></label><label><input type="radio" name="p15q1" value="2"> <span>2. 404</span></label><label><input type="radio" name="p15q1" value="3"> <span>3. 400</span></label><label><input type="radio" name="p15q1" value="4"> <span>4. 401</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>신원 확인(인증)은 통과했지만 해당 기능을 실행할 권한(인가)이 없으므로 403 Forbidden을 반환합니다. 다시 로그인해도 결과는 같습니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">비밀번호 저장에 SHA-256 대신 Argon2를 쓰는 가장 큰 이유는 무엇인가요?</p><label><input type="radio" name="p15q2" value="1"> <span>1. 결과가 더 짧아서</span></label><label><input type="radio" name="p15q2" value="2"> <span>2. 되돌릴 수 있어서</span></label><label><input type="radio" name="p15q2" value="3"> <span>3. 일부러 느리게 계산해서 대입 공격에 드는 시간이 크게 늘어나서</span></label><label><input type="radio" name="p15q2" value="4"> <span>4. 데이터베이스가 SHA-256을 지원하지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>범용 해시 함수는 연산이 매우 빨라 공격자가 흔한 비밀번호를 초당 수억 건씩 대입해 볼 수 있습니다. 비밀번호 전용 해시는 의도적으로 연산 비용을 높여 무차별 대입 공격을 어렵게 만듭니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">user1과 user2가 우연히 같은 비밀번호를 썼습니다. 데이터베이스의 hashed_password는 어떻게 되나요?</p><label><input type="radio" name="p15q3" value="1"> <span>1. 솔트가 달라서 서로 다르다.</span></label><label><input type="radio" name="p15q3" value="2"> <span>2. 두 번째 가입이 409로 막힌다.</span></label><label><input type="radio" name="p15q3" value="3"> <span>3. 앞부분 절반만 같다.</span></label><label><input type="radio" name="p15q3" value="4"> <span>4. 완전히 같다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>해시를 생성할 때마다 새로운 무작위 솔트를 조합하기 때문에 동일한 비밀번호라도 저장되는 해시값은 서로 다릅니다.</p></div>
 
 <h2>다음 파트</h2>
-<p>가입한 사용자가 이메일과 비밀번호로 로그인하면, 이후 요청에서 "나는 user1입니다"를 증명할 수단이 필요합니다. S5-P16에서는 그 수단인 JWT 액세스 토큰을 발급합니다.</p>
+<p>가입한 사용자가 이메일과 비밀번호로 로그인하고 나면, 이후의 API 요청에서도 "나는 user1입니다"라고 신원을 증명할 수단이 필요합니다. S5-P16에서는 그 증명 수단인 JWT 액세스 토큰을 발급하는 방법을 배웁니다.</p>
 
 </main>
 <footer class="pager">

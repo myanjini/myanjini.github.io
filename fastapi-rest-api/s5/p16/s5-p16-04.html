@@ -22,15 +22,15 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S5-P16-04</span></div>
 <h1>로그인 API 구현</h1>
 
-<p class="lead">로그인 API를 만들고, 받은 토큰을 직접 풀어 보며 JWT가 정말 앞에서 배운 구조인지 확인합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>로그인 시 JWT를 발급하고, 토큰의 내용과 서명 검증을 직접 확인할 수 있습니다.</p></div>
+<p class="lead">로그인 API를 직접 구현하고, 발급받은 토큰을 디코딩해 보며 JWT가 앞에서 배운 구조대로 동작하는지 확인합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>로그인 시 JWT 액세스 토큰을 발급하고, 토큰의 페이로드 내용과 서명 검증 동작을 직접 확인할 수 있습니다.</p></div>
 <ol class="steps"><li><h3>설치하고 설정 추가</h3>
-<p>서버를 끄고 <code>pip install pyjwt</code>를 실행합니다. <code>app/config.py</code>에 <code>access_token_expire_minutes</code>를 추가하고, <code>.env.example</code>에도 한 줄을 더해 다른 사람이 이 설정이 있다는 것을 알 수 있게 합니다.</p>
+<p>실행 중인 서버를 중지하고 <code>pip install pyjwt</code>를 실행합니다. 이어서 <code>app/config.py</code>에 <code>access_token_expire_minutes</code> 설정을 추가하고, <code>.env.example</code> 파일에도 해당 항목을 한 줄 기록해 다른 개발자가 환경 변수 존재를 알 수 있도록 합니다.</p>
 <div class="codeblock"><span class="file">.env.example</span><pre><code>ACCESS_TOKEN_EXPIRE_MINUTES=30</code></pre></div>
 
-<p><code>.env</code>에는 적지 않아도 됩니다. 값이 없으면 기본값 30이 쓰입니다.</p>
+<p>로컬 <code>.env</code> 파일에는 별도로 적지 않아도 무방합니다. 환경 변수가 지정되지 않으면 기본값인 30(분)이 자동으로 적용됩니다.</p>
 </li><li><h3>AppError에 headers 추가</h3>
-<p>앞 페이지대로 <code>app/errors.py</code>와 <code>app/main.py</code>의 오류 처리기를 고칩니다.</p>
+<p>앞 페이지의 안내에 따라 <code>app/errors.py</code>의 <code>AppError</code> 클래스와 <code>app/main.py</code>의 전역 예외 처리기를 수정합니다.</p>
 </li><li><h3>security.py에 토큰 함수 추가</h3>
 <details><summary>app/security.py 전체 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/security.py</span><pre><code>from datetime import datetime, timedelta, timezone
 
@@ -66,7 +66,7 @@ def create_access_token(user_id: int) -&gt; str:
     return jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)</code></pre></div>
 </div></details>
 </li><li><h3>Token 스키마와 로그인 API 추가</h3>
-<p><code>app/schemas.py</code>의 <code>UserRead</code> 아래에 <code>Token</code>을 추가하고, <code>app/routers/auth.py</code>를 아래 전체 코드로 바꿉니다.</p>
+<p><code>app/schemas.py</code>의 <code>UserRead</code> 모델 아래에 <code>Token</code> 스키마를 추가하고, <code>app/routers/auth.py</code> 파일 내용을 아래 전체 코드로 교체합니다.</p>
 <details><summary>app/routers/auth.py 전체 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/routers/auth.py</span><pre><code>from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -121,18 +121,18 @@ def login(db: SessionDep, form: Annotated[OAuth2PasswordRequestForm, Depends()])
     return {"access_token": create_access_token(user.id), "token_type": "bearer"}</code></pre></div>
 </div></details>
 </li><li><h3>Swagger UI로 로그인</h3>
-<p>서버를 실행하고 <code>POST /auth/token</code>을 펼칩니다. 요청 본문이 JSON 칸이 아니라 <code>username</code>, <code>password</code> 같은 입력 칸으로 나오는 것이 폼 형식입니다. <code>grant_type</code>, <code>scope</code>, <code>client_id</code>, <code>client_secret</code>은 표준에 있는 선택 항목이라 비워 둡니다.</p>
+<p>서버를 실행하고 Swagger UI에서 <code>POST /auth/token</code> 항목을 펼칩니다. 요청 본문이 JSON 편집기가 아닌 <code>username</code>, <code>password</code> 등의 개별 입력 칸으로 표시되는 것이 바로 폼 형식입니다. <code>grant_type</code>, <code>scope</code>, <code>client_id</code>, <code>client_secret</code>은 OAuth2 표준에 정의된 선택 필드로, 이번 실습에서는 비워 둡니다.</p>
 <div class="table-wrap"><table><thead><tr><th>입력</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>username <code>user1@example.com</code>, password <code>practice-pass-1</code></td><td>200, <code>access_token</code>과 <code>"token_type": "bearer"</code></td><td><input data-save="t1" aria-label="내 결과"></td></tr><tr><td>username <code>user1@example.com</code>, password <code>wrong-pass</code></td><td>401, <code>INVALID_CREDENTIALS</code>, 응답 헤더에 <code>www-authenticate: Bearer</code></td><td><input data-save="t2" aria-label="내 결과"></td></tr><tr><td>username <code>nobody@example.com</code>, password <code>wrong-pass</code></td><td>위와 똑같은 401 응답</td><td><input data-save="t3" aria-label="내 결과"></td></tr></tbody></table></div>
 
-<p>첫 번째 응답의 <code>access_token</code> 값을 복사해 둡니다.</p>
+<p>첫 번째 정상 로그인 응답에서 반환된 <code>access_token</code> 문자열을 복사해 둡니다.</p>
 </li><li><h3>JSON으로 보내면 어떻게 되는지 확인</h3>
-<p>로그인 API가 폼만 받는다는 것을 curl로 확인합니다. 새 터미널을 열어 실행합니다(PowerShell이라면 <code>curl.exe</code>).</p>
+<p>로그인 API가 JSON이 아닌 폼 데이터만 허용한다는 점을 <code>curl</code> 명령으로 직접 확인해 봅니다. 새 터미널을 열고 아래 명령을 실행하세요(Windows PowerShell 환경에서는 <code>curl.exe</code> 사용).</p>
 <div class="codeblock term"><pre><code>curl -i -X POST http://127.0.0.1:8000/auth/token -d "username=user1@example.com&amp;password=practice-pass-1"
-curl -i -X POST http://127.0.0.1:8000/auth/token -H "Content-Type: application/json" -d "{\"username\": \"user1@example.com\", \"password\": \"practice-pass-1\"}"</code></pre></div>
+curl -i -X POST http://127.0.0.1:8000/auth/token -H "Content-Type: application/json" -d "{"username": "user1@example.com", "password": "practice-pass-1"}"</code></pre></div>
 
-<p><code>-d</code>만 쓰면 curl은 폼 형식으로 보내므로 첫 번째는 200입니다. 두 번째는 JSON이라 FastAPI가 폼에서 <code>username</code>을 찾지 못해 422(<code>Field required</code>)를 돌려줍니다. 웹 화면을 만드는 사람에게 "로그인은 폼으로 보내야 한다"고 알려 줘야 하는 이유입니다.</p>
+<p><code>-d</code> 옵션만 사용하면 <code>curl</code>이 기본적으로 폼 형식으로 데이터를 전송하므로 첫 번째 요청은 200 응답을 받습니다. 반면 두 번째 요청은 본문을 JSON 형식으로 보냈기 때문에 FastAPI가 폼 필드에서 <code>username</code>을 찾지 못해 422 오류(<code>Field required</code>)를 반환합니다. 프론트엔드 개발자에게 "로그인 API는 반드시 폼(<code>application/x-www-form-urlencoded</code>) 형식으로 요청해야 한다"고 안내해야 하는 이유입니다.</p>
 </li><li><h3>토큰 풀어 보기</h3>
-<p>서버를 실행한 터미널이 아닌 다른 터미널에서, 가상환경을 켜고 <code>book-api</code> 폴더에서 <code>python</code>을 실행합니다. <code>토큰</code> 자리에 복사한 값을 붙여 넣습니다.</p>
+<p>서버가 실행 중인 터미널 외에 별도의 터미널을 열어 가상환경을 활성화한 뒤, <code>book-api</code> 프로젝트 폴더에서 <code>python</code> 대화형 셸을 실행합니다. 아래 코드의 <code>토큰</code> 자리에 앞서 복사한 액세스 토큰 문자열을 붙여 넣으세요.</p>
 <div class="codeblock term"><pre><code>&gt;&gt;&gt; import jwt
 &gt;&gt;&gt; token = "토큰"
 &gt;&gt;&gt; jwt.get_unverified_header(token)
@@ -143,7 +143,7 @@ curl -i -X POST http://127.0.0.1:8000/auth/token -H "Content-Type: application/j
 &gt;&gt;&gt; from datetime import datetime
 &gt;&gt;&gt; datetime.fromtimestamp(payload["exp"])</code></pre></div>
 
-<p>비밀 키 없이도 내용을 읽을 수 있습니다. 마지막 줄은 만료 시각을 내 컴퓨터의 시간으로 보여 주는데, 로그인한 시각에서 30분 뒤여야 합니다. <code>exp</code> 숫자는 로그인한 시각에 따라 다릅니다.</p>
+<p>비밀 키 없이도 헤더와 페이로드 내용을 그대로 읽어 낼 수 있음을 확인할 수 있습니다. 마지막 줄은 만료 시각(<code>exp</code>)을 현재 컴퓨터의 로컬 시간대로 변환해 보여 주며, 토큰을 발급받은 시각으로부터 정확히 30분 뒤여야 합니다(<code>exp</code> 타임스탬프 숫자는 실습 시점에 따라 다르게 출력됩니다).</p>
 </li><li><h3>서명 검증해 보기</h3>
 <div class="codeblock term"><pre><code>&gt;&gt;&gt; from app.config import settings
 &gt;&gt;&gt; jwt.decode(token, settings.secret_key, algorithms=["HS256"])
@@ -151,15 +151,15 @@ curl -i -X POST http://127.0.0.1:8000/auth/token -H "Content-Type: application/j
 &gt;&gt;&gt; jwt.decode(token, "this-is-not-the-server-secret-key-0123", algorithms=["HS256"])
 jwt.exceptions.InvalidSignatureError: Signature verification failed</code></pre></div>
 
-<p>서버의 비밀 키로는 검증이 통과하고, 다른 키로는 <code>InvalidSignatureError</code>가 납니다. 다음 파트에서는 이 검증을 보호된 API 앞에 세웁니다.</p>
+<p>서버의 실제 비밀 키를 전달하면 서명 검증을 무사히 통과해 페이로드를 반환하지만, 다른 키를 넣으면 <code>InvalidSignatureError</code> 예외가 발생합니다. 다음 파트에서는 이 검증 로직을 보호된 API 엔드포인트 앞단에 적용해 보겠습니다.</p>
 </li></ol>
 
 <h2>확인 체크리스트</h2>
 <ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>올바른 이메일과 비밀번호로 로그인하면 access_token을 받는다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>비밀번호가 틀린 경우와 이메일이 없는 경우의 응답이 똑같다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>토큰의 페이로드에 sub와 exp만 들어 있다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>다른 비밀 키로 검증하면 InvalidSignatureError가 난다.</span></label></li></ul>
 
 <h2>문제 해결</h2>
-<div class="table-wrap"><table><thead><tr><th>증상</th><th>원인과 해결</th></tr></thead><tbody><tr><td><code>InsecureKeyLengthWarning: The HMAC key is 9 bytes long</code></td><td><code>.env</code>의 <code>SECRET_KEY</code>가 <code>change-me</code> 그대로입니다. S3-P9의 명령으로 만든 값으로 바꾸고 서버를 다시 시작합니다.</td></tr><tr><td><code>Form data requires "python-multipart" to be installed</code></td><td><code>fastapi[standard]</code>를 설치하지 않았습니다. <code>pip install python-multipart</code>를 실행합니다.</td></tr><tr><td><code>AttributeError: module 'jwt' has no attribute 'encode'</code></td><td>PyJWT가 아닌 이름이 비슷한 다른 패키지(<code>jwt</code>)를 설치했습니다. <code>pip uninstall jwt</code> 뒤 <code>pip install pyjwt</code>를 실행합니다.</td></tr><tr><td>올바른 비밀번호인데 401</td><td>가입할 때와 다른 이메일 철자이거나, S5-P15 실습 전에 만든 데이터베이스를 쓰고 있습니다. <code>POST /auth/signup</code>으로 다시 가입해 봅니다.</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p16-done</code> 브랜치에 있습니다.</p></div>
+<div class="table-wrap"><table><thead><tr><th>증상</th><th>원인과 해결</th></tr></thead><tbody><tr><td><code>InsecureKeyLengthWarning: The HMAC key is 9 bytes long</code></td><td><code>.env</code> 파일의 <code>SECRET_KEY</code> 값이 기본값인 <code>change-me</code> 상태입니다. S3-P9에서 안내한 명령으로 생성한 32바이트 이상의 무작위 문자열로 교체한 뒤 서버를 재시작합니다.</td></tr><tr><td><code>Form data requires "python-multipart" to be installed</code></td><td><code>fastapi[standard]</code> 대신 기본 <code>fastapi</code>만 설치한 경우입니다. <code>pip install python-multipart</code>를 실행합니다.</td></tr><tr><td><code>AttributeError: module 'jwt' has no attribute 'encode'</code></td><td>PyJWT 대신 이름이 유사한 다른 패키지(<code>jwt</code>)를 잘못 설치했습니다. <code>pip uninstall jwt</code>로 제거한 뒤 <code>pip install pyjwt</code>를 설치합니다.</td></tr><tr><td>올바른 비밀번호인데 401</td><td>가입 시 입력한 이메일 철자와 다르거나, S5-P15 실습 이전에 생성된 데이터베이스를 사용하고 있습니다. <code>POST /auth/signup</code>으로 계정을 다시 등록해 확인합니다.</td></tr></tbody></table></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>전체 완성 코드는 예제 저장소의 <code>p16-done</code> 브랜치에서 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">

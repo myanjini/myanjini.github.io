@@ -24,19 +24,19 @@
 
 <h2>핵심 요약</h2>
 <ul>
-  <li><code>get_current_user</code> 의존성이 토큰을 꺼내고, 검증하고, 사용자를 찾습니다. 실패하면 401입니다.</li>
-  <li>토큰을 검증할 때는 서명 방식(<code>algorithms</code>)을 고정하고, <code>exp</code>와 <code>sub</code>가 있는지 확인합니다.</li>
-  <li>사용자 정보가 필요하면 매개변수(<code>user: CurrentUserDep</code>)로, 검사만 필요하면 <code>dependencies=[Depends(...)]</code>로 연결합니다.</li>
-  <li>인가는 두 가지입니다. 역할 검사(<code>require_admin</code>)와 데이터 주인 검사(<code>check_can_modify</code>)입니다.</li>
-  <li>순서는 인증(401), 대상 찾기(404), 권한 검사(403)입니다.</li>
+  <li><code>get_current_user</code> 의존성이 요청 헤더에서 토큰을 추출·검증하고 사용자를 조회합니다. 이 과정 중 하나라도 실패하면 401을 반환합니다.</li>
+  <li>JWT를 디코딩할 때는 서명 알고리즘(<code>algorithms</code>)을 명시적으로 고정하고, 필수 클레임(<code>exp</code>, <code>sub</code>) 존재 여부를 반드시 검증합니다.</li>
+  <li>경로 함수 안에서 사용자 객체가 필요하면 매개변수(<code>user: CurrentUserDep</code>)로 주입받고, 접근 통제만 필요하면 <code>dependencies=[Depends(...)]</code>로 연결합니다.</li>
+  <li>인가는 두 가지 차원으로 나뉩니다. 역할 기반 검사(<code>require_admin</code>)와 리소스 소유권 검사(<code>check_can_modify</code>)입니다.</li>
+  <li>처리 순서는 항상 인증 확인(401) → 리소스 조회(404) → 권한 검사(403) 순서를 따릅니다.</li>
 </ul>
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="3"><p class="q"><code>Authorization</code> 헤더 없이 <code>DELETE /books/5</code>를 보냈습니다. 결과는 무엇인가요?</p><label><input type="radio" name="p17q1" value="1"> <span>1. 404</span></label><label><input type="radio" name="p17q1" value="2"> <span>2. 204</span></label><label><input type="radio" name="p17q1" value="3"> <span>3. 401</span></label><label><input type="radio" name="p17q1" value="4"> <span>4. 403</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>누구인지 확인할 수 없으므로 권한 검사까지 가지 않고 401입니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">일반 사용자의 역할을 admin으로 바꿨습니다. 이 사용자가 관리자 기능을 쓰려면 어떻게 해야 하나요?</p><label><input type="radio" name="p17q2" value="1"> <span>1. 기존 토큰으로 바로 쓸 수 있다.</span></label><label><input type="radio" name="p17q2" value="2"> <span>2. 서버를 다시 시작해야 한다.</span></label><label><input type="radio" name="p17q2" value="3"> <span>3. 토큰의 페이로드를 직접 고친다.</span></label><label><input type="radio" name="p17q2" value="4"> <span>4. 다시 로그인해 새 토큰을 받아야 한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>역할은 토큰이 아니라 데이터베이스에서 요청마다 읽으므로 바로 반영됩니다.</p></div>
-<div class="quiz" data-answer="3"><p class="q">저자 등록 API에 <code>dependencies=[Depends(require_admin)]</code>를 쓴 이유로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="p17q3" value="1"> <span>1. 관리자 검사를 응답 뒤에 실행하려고</span></label><label><input type="radio" name="p17q3" value="2"> <span>2. 매개변수로 받으면 동작하지 않아서</span></label><label><input type="radio" name="p17q3" value="3"> <span>3. 함수 안에서 관리자 정보를 쓰지 않고 통과 여부만 필요해서</span></label><label><input type="radio" name="p17q3" value="4"> <span>4. 저자 등록에는 세션이 필요 없어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>결과 값이 필요 없는 검사용 의존성은 데코레이터의 dependencies에 넣습니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q"><code>Authorization</code> 헤더 없이 <code>DELETE /books/5</code>를 보냈습니다. 결과는 무엇인가요?</p><label><input type="radio" name="p17q1" value="1"> <span>1. 404</span></label><label><input type="radio" name="p17q1" value="2"> <span>2. 204</span></label><label><input type="radio" name="p17q1" value="3"> <span>3. 401</span></label><label><input type="radio" name="p17q1" value="4"> <span>4. 403</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>요청자가 누구인지 인증할 수 없으므로 리소스 조회나 권한 검사 단계로 넘어가지 않고 즉시 401 Unauthorized를 반환합니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">일반 사용자의 역할을 admin으로 바꿨습니다. 이 사용자가 관리자 기능을 쓰려면 어떻게 해야 하나요?</p><label><input type="radio" name="p17q2" value="1"> <span>1. 기존 토큰으로 바로 쓸 수 있다.</span></label><label><input type="radio" name="p17q2" value="2"> <span>2. 서버를 다시 시작해야 한다.</span></label><label><input type="radio" name="p17q2" value="3"> <span>3. 토큰의 페이로드를 직접 고친다.</span></label><label><input type="radio" name="p17q2" value="4"> <span>4. 다시 로그인해 새 토큰을 받아야 한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>사용자 역할(role)은 토큰 페이로드가 아니라 데이터베이스에서 매 요청마다 실시간으로 조회하므로 기존 액세스 토큰으로도 즉시 관리자 권한이 적용됩니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">저자 등록 API에 <code>dependencies=[Depends(require_admin)]</code>를 쓴 이유로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="p17q3" value="1"> <span>1. 관리자 검사를 응답 뒤에 실행하려고</span></label><label><input type="radio" name="p17q3" value="2"> <span>2. 매개변수로 받으면 동작하지 않아서</span></label><label><input type="radio" name="p17q3" value="3"> <span>3. 함수 안에서 관리자 정보를 쓰지 않고 통과 여부만 필요해서</span></label><label><input type="radio" name="p17q3" value="4"> <span>4. 저자 등록에는 세션이 필요 없어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>경로 함수 본문에서 반환값을 사용할 필요가 없는 검증용 의존성은 데코레이터의 dependencies 목록에 등록하는 것이 깔끔합니다.</p></div>
 
 <h2>다음 파트</h2>
-<p>지금 액세스 토큰은 30분 동안 유효하고, 로그아웃해도 서버가 막을 방법이 없습니다. S5-P18에서는 리프레시 토큰을 더해 액세스 토큰을 짧게 줄이고, 로그아웃하면 다시 토큰을 받을 수 없게 만듭니다.</p>
+<p>현재 구조에서는 액세스 토큰이 30분 동안 유효하며, 사용자가 로그아웃을 하더라도 서버 측에서 이미 발급된 토큰을 무효화할 방법이 없습니다. S5-P18에서는 리프레시 토큰을 도입해 액세스 토큰의 수명을 짧게 줄이고, 로그아웃 시 토큰 재발급을 원천 차단하는 방법을 배웁니다.</p>
 
 </main>
 <footer class="pager">
