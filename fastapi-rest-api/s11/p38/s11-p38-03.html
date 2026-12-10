@@ -22,13 +22,13 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S11-P38-03</span></div>
 <h1>보안약점 진단 2</h1>
 
-<p class="lead">나머지 다섯 유형은 코드의 "모양"보다 "상황"에서 드러나는 것이 많습니다. 동시에 요청이 들어오면, 오류가 나면, 값이 없으면 어떻게 되는지를 떠올리며 읽습니다. 마지막에 자동 점검 도구의 결과를 내 진단과 견주어 봅니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>에러처리, 시간 및 상태, 코드오류, 캡슐화, API 오용 유형을 진단하고, 도구 결과를 진단에 반영할 수 있습니다.</p></div>
+<p class="lead">나머지 다섯 유형은 코드의 표면적인 '형태'보다 실행 '상황'에서 드러나는 경우가 많습니다. 여러 요청이 동시에 들어오거나, 예외가 발생하거나, 조회 값이 없을 때 코드가 어떻게 동작하는지 떠올리며 읽어 보세요. 마지막에는 자동 점검 도구의 결과와 직접 진단한 내용을 비교합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>에러처리, 시간 및 상태, 코드오류, 캡슐화, API 오용 유형을 진단하고, 자동 점검 도구 결과를 진단에 반영할 수 있습니다.</p></div>
 
 <h2>길잡이 질문</h2>
-<div class="table-wrap"><table><thead><tr><th>유형</th><th>질문</th></tr></thead><tbody><tr><td>에러처리</td><td>처리하지 못한 예외가 나면 응답에 무엇이 담기나요? 없는 공지 번호를 조회해 보세요. 예외를 잡고 아무것도 하지 않는 곳이 있나요?</td></tr><tr><td>시간 및 상태</td><td>값을 읽고, 계산하고, 다시 쓰는 곳이 있나요? 그 사이에 다른 요청이 끼어들면 어떻게 되나요? 끝나지 않을 수 있는 반복문이 있나요?</td></tr><tr><td>코드오류</td><td>조회 결과가 없을 때를 확인하지 않는 곳이 있나요? 연 것(데이터베이스 연결, 파일)을 닫나요? 밖에서 온 데이터를 객체로 되살리는 곳이 있나요?</td></tr><tr><td>캡슐화</td><td>응답에 필요 이상의 필드가 담기나요? 요청 사이에 공유되는 전역 변수가 있나요? 개발할 때 쓰던 코드나 API가 남아 있나요?</td></tr><tr><td>API 오용</td><td>S11-P37-01의 위험한 함수 표에 있는 함수를 쓰나요? 설치하는 패키지에 알려진 취약점이 있나요?</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>유형</th><th>질문</th></tr></thead><tbody><tr><td>에러처리</td><td>처리하지 못한 예외가 발생하면 응답에 어떤 정보가 포함되나요? 존재하지 않는 공지 번호를 조회해 보세요. 예외를 잡아 두고 아무 처리도 하지 않는 곳이 있나요?</td></tr><tr><td>시간 및 상태</td><td>값을 읽고, 계산한 뒤, 다시 저장하는 구간이 있나요? 그사이에 다른 요청이 끼어들면 어떤 문제가 생기나요? 종료 조건 없이 무한히 실행될 수 있는 반복문이 있나요?</td></tr><tr><td>코드오류</td><td>조회 결과가 없는 경우를 확인하지 않고 사용하는 곳이 있나요? 열어 둔 자원(데이터베이스 연결, 파일 등)을 제대로 닫나요? 외부에서 들어온 데이터를 객체로 역직렬화하는 곳이 있나요?</td></tr><tr><td>캡슐화</td><td>응답에 불필요한 내부 필드가 포함되나요? 여러 요청 사이에 공유되는 전역 변수가 있나요? 개발 중에 사용하던 디버그 코드나 API가 그대로 남아 있나요?</td></tr><tr><td>API 오용</td><td>S11-P37-01의 위험한 함수 표에 포함된 함수를 사용하고 있나요? 설치된 외부 패키지에 알려진 보안 취약점이 있나요?</td></tr></tbody></table></div>
 <details><summary>동시 요청으로 확인해 보기</summary><div class="answer">
-<p>시간 및 상태와 캡슐화의 일부는 동시에 요청을 보내야 드러납니다. 서버를 띄운 채로 다른 터미널에서 Python 대화형 셸을 열어 실행합니다. 공지 번호와 토큰은 자기 것으로 바꿉니다.</p>
+<p>'시간 및 상태'와 '캡슐화' 유형의 일부 약점은 여러 요청을 동시에 보내야 드러납니다. 서버를 실행한 상태에서 별도의 터미널에 Python 대화형 셸을 열어 아래 코드를 실행해 보세요. 공지 번호와 토큰은 본인의 실습 환경에 맞게 수정합니다.</p>
 <div class="codeblock"><span class="file">Python 셸</span><pre><code>from concurrent.futures import ThreadPoolExecutor
 import httpx
 like = lambda _: httpx.post("http://127.0.0.1:8000/notices/1/like").json()
@@ -37,13 +37,13 @@ httpx.get("http://127.0.0.1:8000/notices/1").json()["likes"]   # 10이 올랐나
 </div></details>
 
 <h2>자동 점검 도구와 견주기</h2>
-<p>진단을 어느 정도 마쳤으면 도구를 돌립니다. 도구를 먼저 돌리면 도구가 찾은 것에만 눈이 가서, 도구가 못 찾는 약점을 놓치기 쉽습니다.</p>
+<p>수동 진단을 어느 정도 마친 뒤에 자동 점검 도구를 실행합니다. 도구를 먼저 돌리면 도구가 탐지한 항목에만 시선이 쏠려, 도구가 놓치는 설계나 맥락상의 약점을 간과하기 쉽습니다.</p>
 <div class="codeblock term"><pre><code>bandit -r app.py
 pip-audit -r requirements.txt</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>확인할 것</th><th>내 결과</th></tr></thead><tbody><tr><td>bandit이 보고한 결과 수</td><td><input data-save="bc" aria-label="내 결과"></td></tr><tr><td>bandit 결과 가운데 내 진단표에 이미 있던 것</td><td><input data-save="bh" aria-label="내 결과"></td></tr><tr><td>bandit 결과 가운데 새로 진단표에 옮긴 것</td><td><input data-save="bn" aria-label="내 결과"></td></tr><tr><td>bandit 결과 가운데 오탐으로 판정한 것과 이유</td><td><input data-save="bf" aria-label="내 결과"></td></tr><tr><td>pip-audit이 보고한 패키지</td><td><input data-save="pa" aria-label="내 결과"></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>확인할 것</th><th>내 결과</th></tr></thead><tbody><tr><td><code>bandit</code>이 보고한 전체 결과 수</td><td><input data-save="bc" aria-label="내 결과"></td></tr><tr><td><code>bandit</code> 결과 중 내 진단표에 이미 포함되어 있던 항목</td><td><input data-save="bh" aria-label="내 결과"></td></tr><tr><td><code>bandit</code> 결과 중 새로 진단표에 추가한 항목</td><td><input data-save="bn" aria-label="내 결과"></td></tr><tr><td><code>bandit</code> 결과 중 오탐(False Positive)으로 판정한 항목과 그 이유</td><td><input data-save="bf" aria-label="내 결과"></td></tr><tr><td><code>pip-audit</code>이 보고한 취약 패키지</td><td><input data-save="pa" aria-label="내 결과"></td></tr></tbody></table></div>
 
-<p>도구 결과를 진단표에 옮길 때는 S11-P37-03에서처럼 근거를 확인한 뒤에 옮깁니다. 도구가 보고한 규칙 번호(예: B602)와 CWE 번호를 진단 근거에 함께 적어 두면 나중에 찾아보기 좋습니다.</p>
-<div class="qa"><p class="question">생각해 보기. 내 진단표에는 있는데 bandit은 보고하지 않은 약점을 세 가지 골라 보세요. bandit이 왜 못 찾았을까요?</p><textarea data-save="d3" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>예를 들어 남의 공지 삭제(부적절한 인가), X-Role 헤더로 관리자 판단, 좋아요 경쟁 조건, 전역 변수 CURRENT_USER, 링크 미리 보기의 SSRF, /debug/config가 있습니다. 이 약점들은 평범한 코드 모양(SQL 실행, 딕셔너리 수정, 요청 보내기)으로 이루어져 있어서, "이 기능은 누가 써야 하는가", "동시에 실행되면 어떻게 되는가" 같은 업무 맥락을 알아야 문제인지 판단할 수 있습니다.</p></div></details></div>
+<p>도구의 점검 결과를 진단표에 옮길 때는 S11-P37-03에서 배운 것처럼 실제 약점인지 근거를 먼저 검증한 뒤 기록합니다. 도구가 보고한 규칙 번호(예: <code>B602</code>)와 CWE 번호를 진단 근거에 함께 적어 두면 추후 원인을 추적할 때 유용합니다.</p>
+<div class="qa"><p class="question">생각해 보기. 내 진단표에는 있지만 <code>bandit</code>은 탐지하지 못한 보안약점을 세 가지 골라 보세요. <code>bandit</code>이 이를 찾지 못한 이유는 무엇일까요?</p><textarea data-save="d3" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>예를 들어 타인의 공지 삭제(부적절한 인가), <code>X-Role</code> 헤더를 이용한 관리자 판별, 좋아요 수 갱신의 경쟁 조건, 전역 변수 <code>CURRENT_USER</code> 사용, 링크 미리 보기의 SSRF, <code>/debug/config</code> 노출 등이 있습니다. 이 약점들은 문법적으로 평범한 코드(SQL 실행, 딕셔너리 수정, HTTP 요청 전송 등)로 구현되어 있어, "이 기능을 누가 호출할 수 있어야 하는가"나 "동시에 실행되면 어떤 상태가 되는가" 같은 업무 맥락과 실행 흐름을 이해해야만 문제 여부를 판단할 수 있습니다.</p></div></details></div>
 
 </main>
 <footer class="pager">

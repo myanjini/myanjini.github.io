@@ -23,16 +23,16 @@
 <h1>S9~S10 복습</h1>
 <div class="goal"><p><strong>이 파트의 학습 목표</strong>경쟁 조건과 자원 처리 오류를 찾아 고칠 수 있습니다.</p></div>
 
-<p class="lead">S11은 S9~S10에서 배운 보안약점을 떠올리는 것으로 시작합니다. 요약표를 다시 읽기보다, 질문에 먼저 답해 보고 기억이 흐린 부분만 해당 페이지로 돌아가 확인합니다.</p>
+<p class="lead">S11은 S9~S10에서 배운 보안약점을 떠올리는 것으로 시작합니다. 요약표를 다시 읽기보다 질문에 먼저 답해 보고, 기억이 흐린 부분만 해당 페이지로 돌아가 확인합니다.</p>
 
 <h2>스스로 떠올리기</h2>
-<div class="qa"><p class="question">질문 1. 보고서 API의 검색어를 SQL 문장에 문자열로 이어 붙이면 어떤 일이 생기나요? 그리고 정렬 열처럼 값 바인딩을 쓸 수 없는 자리는 어떻게 막았나요?</p><textarea data-save="r1" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>검색어에 SQL 조각을 넣어 문장의 구조를 바꿀 수 있습니다(SQL 삽입). 값은 <code>:pattern</code>처럼 자리를 비워 두고 따로 넘기고(값 바인딩), 정렬 열처럼 이름이 들어가는 자리는 허용 목록에 있는 값만 쓰게 했습니다(S9-P30).</p></div></details></div>
-<div class="qa"><p class="question">질문 2. 남의 대여 기록을 번호만 바꿔 조회하려 할 때 도서 API는 어떤 상태 코드로 답하나요? 그 이유는 무엇인가요?</p><textarea data-save="r2" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>404로 답합니다. 403으로 답하면 "그 번호의 기록이 있다"는 사실이 드러나기 때문에, 볼 수 없는 기록은 없는 것처럼 다룹니다(S9-P32).</p></div></details></div>
-<div class="qa"><p class="question">질문 3. 로그인 실패 제한은 비밀번호를 확인하기 전과 후 가운데 언제 검사하나요?</p><textarea data-save="r3" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>확인하기 전에 검사합니다. 확인한 뒤에 검사하면, 잠긴 계정에서도 "비밀번호가 맞았는지"를 응답 차이로 알아낼 수 있습니다(S10-P34).</p></div></details></div>
-<div class="qa"><p class="question">질문 4. 처리하지 못한 예외가 나면 사용자에게 무엇을 보여 주고, 자세한 내용은 어디에 남기나요?</p><textarea data-save="r4" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>정해진 오류 코드와 문구, 요청 ID만 응답하고, 트레이스백 같은 자세한 내용은 서버 로그에만 남깁니다(S10-P35).</p></div></details></div>
+<div class="qa"><p class="question">질문 1. 보고서 API의 검색어를 SQL 문장에 문자열로 이어 붙이면 어떤 일이 생기나요? 그리고 정렬 열처럼 값 바인딩을 쓸 수 없는 자리는 어떻게 막았나요?</p><textarea data-save="r1" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>검색어에 SQL 조각을 넣어 문장의 구조를 바꿀 수 있습니다(SQL 삽입). 값은 <code>:pattern</code>처럼 자리를 비워 두고 따로 넘기고(값 바인딩), 정렬 열처럼 식별자 이름이 들어가는 자리는 허용 목록에 있는 값만 사용하도록 제한했습니다(S9-P30).</p></div></details></div>
+<div class="qa"><p class="question">질문 2. 다른 사람의 대여 기록을 번호만 바꿔 조회하려 할 때 도서 API는 어떤 상태 코드로 응답하나요? 그 이유는 무엇인가요?</p><textarea data-save="r2" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>404로 응답합니다. 403으로 응답하면 "그 번호의 기록이 존재한다"는 사실이 드러나기 때문에, 열람 권한이 없는 기록은 아예 없는 것처럼 다룹니다(S9-P32).</p></div></details></div>
+<div class="qa"><p class="question">질문 3. 로그인 실패 횟수 제한은 비밀번호를 확인하기 전과 후 가운데 언제 검사하나요?</p><textarea data-save="r3" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>비밀번호를 확인하기 전에 먼저 검사합니다. 확인한 뒤에 검사하면, 잠긴 계정에서도 응답 차이를 통해 비밀번호가 맞았는지 알아낼 수 있습니다(S10-P34).</p></div></details></div>
+<div class="qa"><p class="question">질문 4. 처리하지 못한 예외가 발생하면 사용자에게 무엇을 보여 주고, 자세한 내용은 어디에 남기나요?</p><textarea data-save="r4" placeholder="내 답을 먼저 적어 보세요." aria-label="내 답"></textarea><details><summary>예시 답안 보기</summary><div class="answer"><p>미리 정해진 오류 코드와 안내 문구, 요청 ID만 응답하고, 트레이스백 같은 상세한 오류 정보는 서버 로그에만 남깁니다(S10-P35).</p></div></details></div>
 
 <h2>이 섹션에서 배울 것</h2>
-<div class="table-wrap"><table><thead><tr><th>순서</th><th>내용</th><th>KISA 유형</th></tr></thead><tbody><tr><td>1</td><td>동시에 요청이 들어올 때 생기는 문제를 재현하고 고칩니다.</td><td>시간 및 상태, 코드오류</td></tr><tr><td>2</td><td>위험한 함수를 알아보고 bandit, pip-audit으로 자동 점검합니다.</td><td>API 오용</td></tr><tr><td>3</td><td>보안약점이 섞인 예제 API를 직접 진단합니다.</td><td>7개 유형 전체</td></tr><tr><td>4</td><td>진단한 약점을 고치고 재발을 막는 테스트를 씁니다.</td><td>7개 유형 전체</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>순서</th><th>내용</th><th>KISA 유형</th></tr></thead><tbody><tr><td>1</td><td>동시에 요청이 들어올 때 생기는 문제를 재현하고 고칩니다.</td><td>시간 및 상태, 코드오류</td></tr><tr><td>2</td><td>위험한 함수를 알아보고 bandit, pip-audit으로 자동 점검합니다.</td><td>API 오용</td></tr><tr><td>3</td><td>보안약점이 섞인 예제 API를 직접 진단합니다.</td><td>7개 유형 전체</td></tr><tr><td>4</td><td>진단한 약점을 고치고 재발을 막는 테스트를 작성합니다.</td><td>7개 유형 전체</td></tr></tbody></table></div>
 
 </main>
 <footer class="pager">

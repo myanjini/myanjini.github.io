@@ -22,21 +22,21 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S11-P39-02</span></div>
 <h1>보안약점 조치</h1>
 
-<p class="lead">진단표의 순서대로 게시판 API의 약점을 고칩니다. 고칠 때마다 해당 보안 테스트를 돌려, 고친 것이 맞는지 바로 확인합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>우선순위대로 보안약점을 조치하고, 보안 테스트로 조치 결과를 확인할 수 있습니다.</p></div>
-<div class="callout note"><p class="callout-title">평가 안내</p><p>이 실습의 결과물은 실습 결과물 평가(5%) 대상입니다. 진단표(<a href="../../appendix/appendix-f.html">부록 F</a> 형식)의 조치 내용과, 강사가 준 보안 테스트가 통과하는지를 함께 확인합니다.</p></div>
+<p class="lead">앞에서 정한 우선순위에 따라 게시판 API의 보안약점을 수정합니다. 항목을 고칠 때마다 해당하는 보안 테스트를 실행하여 약점이 제대로 해결되었는지 즉시 검증합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>우선순위에 따라 보안약점을 조치하고, 보안 테스트를 실행해 수정 결과를 검증할 수 있습니다.</p></div>
+<div class="callout note"><p class="callout-title">평가 안내</p><p>이번 실습의 산출물은 실습 결과물 평가(5%)에 반영됩니다. 작성한 진단표(<a href="../../appendix/appendix-f.html">부록 F</a> 형식)의 조치 내용과 강사가 제공한 보안 테스트 통과 여부를 함께 평가합니다.</p></div>
 
 <h2>준비: 보안 테스트 돌려 보기</h2>
-<p>이제 <code>tests</code> 폴더를 엽니다. 테스트 이름 앞의 숫자는 진단표의 번호입니다. 고치기 전이므로 전부 실패합니다.</p>
+<p>이제 <code>tests</code> 폴더를 열어 확인합니다. 각 테스트 함수 이름 앞의 숫자는 예시 진단표의 항목 번호와 일치합니다. 아직 코드를 수정하기 전이므로 26개 테스트가 모두 실패합니다.</p>
 <div class="codeblock term"><pre><code>pip install "PyJWT==2.15.1" "pwdlib[argon2]==0.4.2"
 pytest -q
 ...
 26 failed in 1.02s</code></pre></div>
 
-<p><code>-k</code> 옵션으로 이름에 특정 글자가 들어간 테스트만 골라 돌릴 수 있습니다. 예를 들어 <code>pytest -q -k "test_20 or test_03"</code>은 20번과 3번 테스트만 실행합니다. Windows에서 3번 테스트가 다르게 동작하면 <code>README.md</code>의 Docker 명령으로 실행합니다.</p>
-<div class="callout warn"><p class="callout-title">테스트를 고치지 않습니다</p><p>테스트가 실패할 때 테스트를 고쳐 통과시키면 조치를 한 것이 아닙니다. 고치는 것은 <code>app.py</code>뿐입니다. 테스트가 이상해 보이면 질문으로 남겨 두고 S11-P39-04에서 확인합니다.</p></div>
+<p><code>-k</code> 옵션을 사용하면 이름에 특정 키워드가 포함된 테스트만 선택해 실행할 수 있습니다. 예를 들어 <code>pytest -q -k "test_20 or test_03"</code>을 실행하면 20번과 3번 테스트만 동작합니다. Windows 환경에서 3번 테스트가 다르게 동작할 경우 <code>README.md</code>에 안내된 Docker 명령어로 실행하세요.</p>
+<div class="callout warn"><p class="callout-title">테스트 코드는 수정하지 않습니다</p><p>테스트가 실패한다고 해서 테스트 코드를 고쳐 통과시키면 보안약점을 조치한 것이 아닙니다. 수정해야 할 대상은 오직 <code>app.py</code>뿐입니다. 테스트 동작이 의아하게 느껴진다면 질문으로 메모해 두고 S11-P39-04에서 확인하세요.</p></div>
 <ol class="steps"><li><h3>1순위: 토큰, 명령어 삽입, yaml, 디버그 코드</h3>
-<p>토큰은 도서 API처럼 서명한 JWT로 바꿉니다(S5-P16). 비밀 키는 환경 변수에서 읽고, 테스트는 <code>conftest.py</code>가 시험용 키를 넣어 줍니다. 사용자 정보는 전역 변수에 담지 않고 의존성 함수가 돌려줍니다. 이렇게 하면 22번도 함께 고쳐집니다.</p>
+<p>인증 토큰은 도서 API에서 구현한 것처럼 전자서명된 JWT로 교체합니다(S5-P16). 비밀 키는 환경 변수에서 읽어 오도록 변경하며, 테스트 환경에서는 <code>conftest.py</code>가 시험용 키를 자동으로 주입해 줍니다. 사용자 정보는 전역 변수에 저장하지 않고 의존성 함수가 매 요청마다 반환하도록 수정하면 22번 약점도 함께 해결됩니다.</p>
 <div class="codeblock"><span class="file">app.py(토큰 부분)</span><pre><code>def make_token(user) -&gt; str:
     payload = {"sub": str(user["id"]), "exp": datetime.now(timezone.utc) + timedelta(minutes=30)}
     return jwt.encode(payload, SECRET_KEY, algorithm="HS256")  # [20] 서명한 JWT를 씁니다.
@@ -61,10 +61,10 @@ def require_admin(user: dict = Depends(current_user)) -&gt; dict:
         raise HTTPException(403, "관리자만 할 수 있습니다.")
     return user</code></pre></div>
 
-<p>명령은 인자 목록으로(S9-P31), YAML은 <code>safe_load</code>로 바꾸고, <code>print</code>와 <code>/debug/config</code>는 지웁니다.</p>
+<p>운영체제 명령어 실행은 인자 목록 방식으로 변경하고(S9-P31), YAML 파싱은 <code>safe_load</code>를 사용하며, 디버그용 <code>print</code> 문과 <code>/debug/config</code> 엔드포인트는 삭제합니다.</p>
 <div class="codeblock term"><pre><code>pytest -q -k "test_20 or test_03 or test_24 or test_23 or test_22 or test_11"</code></pre></div>
 </li><li><h3>2순위: SQL 삽입, 경로 조작, 인가</h3>
-<p>데이터베이스 연결은 이 단계에서 <code>get_db</code> 의존성으로 바꾸면 19번도 함께 해결됩니다. 공지를 찾는 부분은 None을 확인하는 함수로 모으면 18번과 7번에 같이 씁니다.</p>
+<p>이 단계에서 데이터베이스 연결을 <code>get_db</code> 의존성으로 전환하면 19번(부적절한 자원 해제)도 동시에 해결됩니다. 또한 공지를 조회하고 존재 여부를 확인하는 로직을 별도 함수로 분리하면 18번과 7번 조치에 공통으로 활용할 수 있습니다.</p>
 <div class="codeblock"><span class="file">app.py(연결)</span><pre><code>def get_db() -&gt; Iterator[sqlite3.Connection]:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -87,10 +87,10 @@ def list_notices(q: str = Query("", max_length=100), sort: Literal["id", "likes"
         raise HTTPException(404, "공지를 찾을 수 없습니다.")
     return row</code></pre></div>
 
-<p>다운로드 경로 검사는 S9-P31의 기준 폴더 검사와 같습니다. 삭제는 작성자나 관리자만 하게 하고, 관리자 판단은 <code>X-Role</code> 헤더 대신 <code>require_admin</code> 의존성으로 합니다.</p>
+<p>파일 다운로드 시 경로 검증은 S9-P31에서 학습한 기준 디렉터리 검증 방식을 그대로 적용합니다. 공지 삭제는 작성자 본인 또는 관리자만 수행하도록 제한하고, 관리자 권한 확인은 <code>X-Role</code> 헤더 대신 <code>require_admin</code> 의존성을 사용합니다.</p>
 <div class="codeblock term"><pre><code>pytest -q -k "test_01 or test_02 or test_06 or test_07 or test_13 or test_18"</code></pre></div>
 </li><li><h3>3순위: 계정 보호</h3>
-<p>비밀번호는 Argon2로 저장하고(S5-P15), 규칙은 Pydantic 필드로, 실패 제한은 S10-P34처럼 비밀번호 확인 전에 검사합니다. 예제를 짧게 하려고 실패 기록을 메모리 딕셔너리에 두지만, 실제 서비스는 도서 API처럼 데이터베이스에 둡니다. 서버를 다시 시작하면 기록이 사라지고, 서버가 여러 대면 서로 기록을 모르기 때문입니다.</p>
+<p>비밀번호는 Argon2 알고리즘으로 해싱하여 저장하고(S5-P15), 비밀번호 규칙은 Pydantic 모델 필드로 검증하며, 로그인 실패 횟수 제한은 S10-P34와 마찬가지로 비밀번호 검증 전에 먼저 확인합니다. 본 예제에서는 코드를 간결하게 유지하기 위해 실패 기록을 메모리 딕셔너리에 저장하지만, 실제 운영 서비스에서는 도서 API처럼 데이터베이스에 저장해야 합니다. 메모리 방식은 서버가 재시작되면 기록이 초기화되고, 서버 인스턴스가 여러 대일 때 각 서버 간에 실패 횟수가 공유되지 않기 때문입니다.</p>
 <div class="codeblock"><span class="file">app.py(로그인)</span><pre><code>def check_failures(username: str) -&gt; None:
     now = time.monotonic()
     recent = [t for t in login_failures.get(username, []) if now - t &lt; FAILURE_WINDOW]
@@ -110,7 +110,7 @@ def login(body: LoginIn, db: sqlite3.Connection = Depends(get_db)):
     return {"access_token": make_token(row), "token_type": "bearer"}</code></pre></div>
 <div class="codeblock term"><pre><code>pytest -q -k "test_08 or test_09 or test_10 or test_12 or test_21"</code></pre></div>
 </li><li><h3>4순위와 5순위</h3>
-<p>링크 미리 보기는 허용 목록과 반복 횟수 제한을, 업로드는 확장자와 크기 제한을, 좋아요는 한 문장 UPDATE를, 전역 예외 처리는 정해진 문구를 씁니다. <code>requirements.txt</code>의 requests는 2.34.2로 올리고 다시 설치합니다.</p>
+<p>링크 미리 보기에는 허용 호스트 목록과 재시도 횟수 상한을 적용하고, 파일 업로드에는 허용 확장자와 크기 제한을 둡니다. 좋아요 기능은 단일 <code>UPDATE</code> 문으로 원자적으로 처리하고, 전역 예외 처리기는 정해진 일반 오류 메시지만 반환하도록 수정합니다. 또한 <code>requirements.txt</code>의 <code>requests</code> 버전을 2.34.2로 상향한 뒤 패키지를 다시 설치합니다.</p>
 <div class="codeblock"><span class="file">app.py(링크 미리 보기)</span><pre><code>@app.get("/link-preview")
 def link_preview(url: str = Query(max_length=300), user: dict = Depends(current_user)):  # [13] 로그인한 사용자만
     parsed = urlparse(url)
@@ -133,8 +133,8 @@ bandit -r app.py -ll
 ...
 	No issues identified.</code></pre></div>
 </li></ol>
-<div class="table-wrap"><table><thead><tr><th>확인</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>pytest -q</td><td>26 passed</td><td><input data-save="f1" aria-label="내 결과"></td></tr><tr><td>pip-audit -r requirements.txt</td><td>No known vulnerabilities found</td><td><input data-save="f2" aria-label="내 결과"></td></tr><tr><td>bandit -r app.py -ll</td><td>No issues identified.</td><td><input data-save="f3" aria-label="내 결과"></td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">bandit의 남은 결과</p><p><code>-ll</code> 없이 실행하면 Low 결과가 몇 개 남습니다. <code>subprocess</code> 사용(B404, B603), 전체 경로가 아닌 명령 이름(B607), <code>bearer</code>(B105)입니다. 명령과 인자를 목록으로 넘기고 사용자 입력이 들어가지 않으므로 받아들일 수 있는 위험으로 판정합니다. 진단표의 확인 방법 열에 이 판정도 적어 둡니다.</p></div>
+<div class="table-wrap"><table><thead><tr><th>확인</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td><code>pytest -q</code></td><td>26 passed</td><td><input data-save="f1" aria-label="내 결과"></td></tr><tr><td><code>pip-audit -r requirements.txt</code></td><td>No known vulnerabilities found</td><td><input data-save="f2" aria-label="내 결과"></td></tr><tr><td><code>bandit -r app.py -ll</code></td><td>No issues identified.</td><td><input data-save="f3" aria-label="내 결과"></td></tr></tbody></table></div>
+<div class="callout note"><p class="callout-title">bandit의 남은 Low 등급 결과에 대해</p><p><code>-ll</code> 옵션 없이 <code>bandit</code>을 실행하면 Low 심각도 항목 몇 건이 남습니다. <code>subprocess</code> 모듈 사용(B404, B603), 전체 경로가 아닌 명령어 이름 호출(B607), <code>"bearer"</code> 문자열(B105)이 이에 해당합니다. 명령어와 인자를 리스트 형태로 분리해 전달하고 외부 사용자 입력이 개입하지 않으므로 수용 가능한 위험(오탐)으로 판정합니다. 진단표의 확인 방법 열에도 이 검토 결과를 함께 기록해 두세요.</p></div>
 
 </main>
 <footer class="pager">
