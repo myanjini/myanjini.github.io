@@ -22,9 +22,9 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S8-P27-02</span></div>
 <h1>compose.yaml 작성</h1>
 
-<p class="lead">compose.yaml을 한 부분씩 읽고, API가 PostgreSQL에 접속하는 데 필요한 준비를 봅니다.</p>
+<p class="lead"><code>compose.yaml</code>의 서비스 정의 블록을 항목별로 분석하고, FastAPI 애플리케이션이 PostgreSQL 컨테이너와 안전하게 통신하기 위한 드라이버 및 환경 설정을 살펴봅니다.</p>
 
-<h2>compose.yaml</h2>
+<h2><code>compose.yaml</code> 구성 명세</h2>
 <div class="codeblock"><span class="file">compose.yaml</span><pre><code>services:
   db:
     image: postgres:18
@@ -56,32 +56,32 @@
 volumes:
   db-data:
   uploads:</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>부분</th><th>설명</th></tr></thead><tbody><tr><td><code>image: postgres:18</code></td><td>PostgreSQL 공식 이미지 18판입니다. S13의 RDS에서도 18판을 씁니다.</td></tr><tr><td><code>environment</code>(db)</td><td>공식 이미지는 처음 시작할 때 이 값으로 사용자, 비밀번호, 데이터베이스를 만듭니다.</td></tr><tr><td><code>db-data:/var/lib/postgresql</code></td><td>데이터베이스 파일을 <code>db-data</code> 볼륨에 보관합니다.</td></tr><tr><td><code>healthcheck</code></td><td><code>pg_isready</code>로 연결을 받을 준비가 되었는지 5초마다 확인합니다.</td></tr><tr><td><code>build: .</code></td><td>이 폴더의 Dockerfile로 API 이미지를 만듭니다.</td></tr><tr><td><code>DATABASE_URL</code></td><td><code>postgresql+psycopg://사용자:비밀번호@호스트:포트/데이터베이스</code> 형식입니다. 호스트는 서비스 이름 <code>db</code>입니다.</td></tr><tr><td><code>depends_on ... service_healthy</code></td><td>db의 healthcheck가 통과한 뒤에 api를 시작합니다. 데이터베이스가 아직 준비되지 않았는데 API가 먼저 접속하다 실패하는 일을 막습니다.</td></tr><tr><td><code>uploads:/app/uploads</code></td><td>올린 표지 이미지를 볼륨에 보관합니다.</td></tr></tbody></table></div>
-<div class="callout warn"><p class="callout-title">PostgreSQL 18부터 바뀐 볼륨 위치</p><p>인터넷의 많은 예제는 볼륨을 <code>/var/lib/postgresql/data</code>에 연결합니다. 이것은 17판까지의 방법입니다. 18판부터 공식 이미지는 <code>/var/lib/postgresql</code>에 연결하도록 바뀌었습니다. 18판에서 예전 경로로 연결하면 컨테이너가 시작하지 못하거나, 데이터가 볼륨이 아닌 곳에 저장되어 컨테이너를 지울 때 사라질 수 있습니다.</p></div>
+<div class="table-wrap"><table><thead><tr><th>설정 항목</th><th>역할 및 동작 방식</th></tr></thead><tbody><tr><td><code>image: postgres:18</code></td><td>PostgreSQL 공식 이미지 18 메이저 버전을 사용합니다. 향후 <strong>S13</strong>의 AWS RDS에서도 동일한 18 버전을 선택해 환경을 일치시킵니다.</td></tr><tr><td><code>environment</code> (<code>db</code>)</td><td>PostgreSQL 공식 이미지는 볼륨이 비어 있는 최초 기동 시 이 환경 변수들을 읽어 초기 슈퍼유저, 비밀번호, 기본 데이터베이스를 자동 생성합니다.</td></tr><tr><td><code>db-data:/var/lib/postgresql</code></td><td>데이터베이스 스토리지 디렉터리를 명명된 볼륨(<code>db-data</code>)에 마운트하여 컨테이너 재빌드·삭제 후에도 데이터를 보존합니다.</td></tr><tr><td><code>healthcheck</code></td><td><code>pg_isready</code> 유틸리티를 5초 간격으로 실행해 PostgreSQL 엔진이 실제로 클라이언트 연결을 수락할 준비가 되었는지 검증합니다.</td></tr><tr><td><code>build: .</code></td><td>현재 디렉터리의 <code>Dockerfile</code>을 사용해 <code>api</code> 서비스용 컨테이너 이미지를 직접 빌드합니다.</td></tr><tr><td><code>DATABASE_URL</code></td><td><code>postgresql+psycopg://사용자:비밀번호@호스트:포트/DB명</code> 형식의 연결 문자열입니다. 호스트 자리에는 Compose 서비스 이름인 <code>db</code>를 지정합니다.</td></tr><tr><td><code>depends_on ... service_healthy</code></td><td><code>db</code> 컨테이너가 단순히 시작된 상태가 아니라 <code>healthcheck</code>를 통과한 뒤에 <code>api</code> 컨테이너를 기동하여 초기 연결 실패 오류를 방지합니다.</td></tr><tr><td><code>uploads:/app/uploads</code></td><td>사용자가 업로드한 도서 표지 이미지 디렉터리를 영속 볼륨(<code>uploads</code>)에 마운트합니다.</td></tr></tbody></table></div>
+<div class="callout warn"><p class="callout-title">PostgreSQL 18 버전부터 변경된 볼륨 마운트 경로</p><p>기존 문서나 예제에서는 볼륨을 <code>/var/lib/postgresql/data</code>에 마운트하는 경우가 많으나, 이는 PostgreSQL 17 버전까지의 방식입니다. PostgreSQL 18 공식 이미지부터는 버전별 데이터 디렉터리 구조를 지원하는 <code>/var/lib/postgresql</code> 상위 경로에 볼륨을 연결하도록 변경되었습니다. 18 버전에서 구버전 경로(<code>.../data</code>)를 지정하면 컨테이너 초기화가 실패하거나 데이터가 익명 볼륨에 저장되어 유실될 수 있으므로 주의하세요.</p></div>
 
-<h2>PostgreSQL 드라이버</h2>
-<p>SQLAlchemy가 PostgreSQL과 대화하려면 드라이버가 필요합니다. 주소의 <code>postgresql+psycopg</code>는 <strong>psycopg</strong>(3판) 드라이버를 쓰겠다는 뜻입니다. <code>[binary]</code>를 붙이면 따로 PostgreSQL 프로그램을 설치하지 않아도 되는 판이 설치됩니다.</p>
+<h2>PostgreSQL Python 드라이버 설치</h2>
+<p>SQLAlchemy가 PostgreSQL 데이터베이스와 통신하려면 전용 DBAPI 드라이버가 필요합니다. 접속 URL의 <code>postgresql+psycopg</code> 스킴은 최신 표준 드라이버인 <strong>psycopg 3</strong>를 사용하겠다는 지정입니다. <code>[binary]</code> 옵션을 함께 지정하면 호스트 PC에 별도의 PostgreSQL C 클라이언트 개발 라이브러리를 설치하지 않고도 즉시 사용할 수 있습니다.</p>
 <div class="codeblock term"><pre><code>pip install "psycopg[binary]"</code></pre></div>
 
-<h2>.env에 비밀번호 추가하기</h2>
-<p>데이터베이스 비밀번호도 비밀 값이므로 <code>compose.yaml</code>에 적지 않고 <code>.env</code>에 넣습니다. Compose가 <code>.env</code>를 읽어 <code>${POSTGRES_PASSWORD}</code>와 <code>${SECRET_KEY}</code>를 채웁니다.</p>
+<h2><code>.env</code> 파일에 데이터베이스 비밀번호 추가 및 설정 충돌 해결</h2>
+<p>데이터베이스 비밀번호 역시 민감한 비밀정보이므로 <code>compose.yaml</code>에 하드코딩하지 않고 <code>.env</code> 파일에 정의합니다. Docker Compose는 실행 시 <code>.env</code> 파일을 자동으로 읽어 <code>${POSTGRES_PASSWORD}</code>와 <code>${SECRET_KEY}</code> 변수를 치환합니다.</p>
 <div class="codeblock"><span class="file">.env</span><pre><code>POSTGRES_PASSWORD=추측하기어려운값</code></pre></div>
 
-<p>그런데 이 줄을 추가하면 로컬에서 <code>uvicorn</code>이나 <code>pytest</code>를 실행할 때 오류가 납니다.</p>
+<p>하지만 <code>.env</code>에 <code>POSTGRES_PASSWORD</code>를 추가한 상태에서 로컬 환경의 <code>uvicorn</code>이나 <code>pytest</code>를 실행하면 Pydantic 설정 검증 오류가 발생합니다.</p>
 <div class="codeblock term"><pre><code>pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
 postgres_password
   Extra inputs are not permitted [type=extra_forbidden, input_value='...', input_type=str]</code></pre></div>
 
-<p>pydantic-settings는 <code>.env</code>에 설정 클래스에 없는 이름이 있으면 오타일 수 있다고 보고 거부합니다. 이제 <code>.env</code>를 앱과 Compose가 함께 쓰므로, 모르는 이름은 무시하도록 설정을 바꿉니다.</p>
+<p><code>pydantic-settings</code>는 기본적으로 <code>.env</code> 파일에 <code>Settings</code> 클래스 필드로 정의되지 않은 키가 존재하면 오타로 간주하여 <code>extra_forbidden</code> 오류를 발생시킵니다. 이제 <code>.env</code> 파일을 FastAPI 애플리케이션과 Docker Compose가 함께 참조하므로, <code>Settings</code>에 정의되지 않은 추가 환경 변수는 무시하도록 <code>extra="ignore"</code>를 설정합니다.</p>
 <div class="codeblock"><span class="file">app/config.py</span><pre><code>    model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",  # .env에 Compose가 쓰는 값(POSTGRES_PASSWORD)이 있어도 오류 없이 넘어갑니다.
     )</code></pre></div>
 
-<p>추가로 비밀번호에 특수문자를 사용할 때는 이스케이프 처리가 필요합니다. 특히 <code>$</code> 기호는 Docker Compose가 환경 변수 치환으로 오인할 수 있으므로 <code>$$</code>처럼 두 번 적어야 의도한 문자 그대로 전달됩니다. 또한 비밀번호가 데이터베이스 접속 URL(<code>postgresql://...</code>)에 조합되어 쓰이는 경우 <code>@</code>, <code>:</code>, <code>#</code>, <code>%</code> 등의 특수문자는 URL 인코딩(예: <code>@</code> → <code>%40</code>) 처리하거나 해당 문자를 피해서 설정해야 연결 오류가 나지 않습니다.</p>
+<p>또한 데이터베이스 비밀번호에 특수문자를 포함할 때는 이스케이프 규칙에 유의해야 합니다. 특히 <code>$</code> 문자는 Docker Compose가 환경 변수 치환 표현식으로 해석하므로 <code>$$</code>처럼 두 번 연속 표기해야 문자 그대로 전달됩니다. 아울러 비밀번호가 접속 URL(<code>postgresql+psycopg://...</code>)의 사용자 정보 영역에 그대로 삽입되므로, <code>@</code>, <code>:</code>, <code>#</code>, <code>%</code> 등 URL 예약 문자는 퍼센트 인코딩(예: <code>@</code> → <code>%40</code>)을 적용하거나 해당 특수문자를 제외해 설정해야 파싱 오류를 방지할 수 있습니다.</p>
   
-<div class="callout note"><p class="callout-title">env_file을 쓰지 않은 이유</p><p>Compose에는 <code>env_file: .env</code>로 파일의 모든 값을 컨테이너에 넘기는 방법도 있습니다. 하지만 지금 <code>.env</code>의 <code>DATABASE_URL</code>은 로컬용 SQLite 주소라서, 통째로 넘기면 컨테이너도 SQLite를 쓰게 됩니다. 그래서 <code>environment</code>에 컨테이너용 값을 직접 적고, 비밀 값만 <code>${...}</code>로 가져옵니다.</p></div>
+<div class="callout note"><p class="callout-title"><code>env_file: .env</code> 지시어를 사용하지 않은 이유</p><p>Docker Compose에는 <code>env_file: .env</code>를 지정해 파일 내 모든 변수를 컨테이너 환경으로 일괄 주입하는 기능도 있습니다. 그러나 현재 <code>.env</code>에 들어 있는 <code>DATABASE_URL</code>은 로컬 개발용 SQLite 경로(<code>sqlite:///./books.db</code>)이므로, 파일 전체를 그대로 넘기면 컨테이너 역시 PostgreSQL 대신 SQLite를 바라보게 됩니다. 따라서 <code>environment</code> 블록에 컨테이너 전용 <code>DATABASE_URL</code>을 명시하고, 비밀 값만 <code>${...}</code> 치환 문법으로 참조합니다.</p></div>
 
 </main>
 <footer class="pager">

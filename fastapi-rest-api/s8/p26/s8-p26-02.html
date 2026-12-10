@@ -22,10 +22,10 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S8-P26-02</span></div>
 <h1>Dockerfile 작성</h1>
 
-<p class="lead">도서 API의 Dockerfile과 .dockerignore를 한 줄씩 읽어 봅니다.</p>
+<p class="lead">도서 API를 컨테이너 이미지로 빌드하기 위한 <code>Dockerfile</code>과 빌드 컨텍스트에서 불필요·민감 파일을 제외하는 <code>.dockerignore</code>의 각 지시어를 살펴봅니다.</p>
 
-<h2>Dockerfile</h2>
-<p><code>book-api</code> 폴더 바로 아래에 확장자 없이 <code>Dockerfile</code>이라는 이름으로 만듭니다.</p>
+<h2>Dockerfile 작성과 주요 지시어</h2>
+<p><code>book-api</code> 프로젝트 루트 디렉터리에 확장자 없이 <code>Dockerfile</code>이라는 이름으로 파일을 생성합니다.</p>
 <div class="codeblock"><span class="file">Dockerfile</span><pre><code># 1. 베이스 이미지: Python 3.12가 설치된 가벼운 리눅스
 FROM python:3.12-slim
 
@@ -52,16 +52,16 @@ USER appuser
 # 7. 컨테이너가 시작할 때 실행할 명령
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>명령</th><th>하는 일</th></tr></thead><tbody><tr><td><code>FROM</code></td><td>바탕이 될 이미지입니다. <code>python:3.12-slim</code>은 Python 공식 이미지 중 꼭 필요한 것만 넣은 가벼운 판입니다. 첫 빌드 때 Docker Hub에서 내려받습니다.</td></tr><tr><td><code>ENV</code></td><td>컨테이너 안의 환경 변수입니다. <code>PYTHONUNBUFFERED=1</code>이 없으면 출력이 한동안 모였다가 나와서, 로그가 늦게 보입니다.</td></tr><tr><td><code>WORKDIR</code></td><td>이후 명령을 실행할 폴더입니다. 없으면 만듭니다.</td></tr><tr><td><code>COPY</code></td><td>내 PC의 파일을 이미지 안으로 복사합니다. <code>requirements.txt</code>만 먼저 복사하는 것은 레이어 캐시를 살리기 위해서입니다.</td></tr><tr><td><code>RUN</code></td><td>이미지를 만드는 동안 명령을 실행합니다. <code>--no-cache-dir</code>는 pip가 내려받은 파일을 남기지 않아 이미지를 작게 합니다.</td></tr><tr><td><code>USER</code></td><td>이후 명령과 컨테이너 실행을 이 사용자로 합니다.</td></tr><tr><td><code>EXPOSE</code></td><td>이 컨테이너가 8000번 포트를 쓴다고 알려 주는 표시입니다. 실제로 열려면 실행할 때 <code>-p</code>가 필요합니다.</td></tr><tr><td><code>CMD</code></td><td>컨테이너가 시작할 때 실행할 명령입니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>지시어</th><th>수행 역할 및 설정 의도</th></tr></thead><tbody><tr><td><code>FROM</code></td><td>이미지 빌드의 기반이 되는 베이스 이미지를 지정합니다. <code>python:3.12-slim</code>은 Debian 기반 Python 공식 이미지 중 불필요한 도구를 제거한 경량 버전으로, 최초 빌드 시 Docker Hub에서 내려받습니다.</td></tr><tr><td><code>ENV</code></td><td>컨테이너 내부 환경 변수를 설정합니다. <code>PYTHONDONTWRITEBYTECODE=1</code>은 불필요한 바이트코드(<code>.pyc</code>) 생성을 막고, <code>PYTHONUNBUFFERED=1</code>은 표준 출력 버퍼링을 비활성화해 로그가 지연 없이 즉시 출력되도록 합니다.</td></tr><tr><td><code>WORKDIR</code></td><td>이후 <code>COPY</code>, <code>RUN</code>, <code>CMD</code> 명령이 실행될 기준 작업 디렉터리(<code>/app</code>)를 지정하며, 경로가 없으면 자동 생성합니다.</td></tr><tr><td><code>COPY</code></td><td>호스트 PC의 파일·디렉터리를 이미지 내부 경로로 복사합니다. <code>requirements.txt</code>만 먼저 복사해 설치함으로써 레이어 캐시 효율을 극대화합니다.</td></tr><tr><td><code>RUN</code></td><td>이미지 빌드 시점에 컨테이너 내부에서 셸 명령을 실행합니다. <code>--no-cache-dir</code> 옵션으로 pip 다운로드 캐시를 남기지 않아 최종 이미지 크기를 줄입니다.</td></tr><tr><td><code>USER</code></td><td>이후 빌드 단계와 컨테이너 런타임 프로세스가 실행될 기본 운영체제 계정을 지정합니다.</td></tr><tr><td><code>EXPOSE</code></td><td>이 컨테이너가 런타임에 <code>8000</code>번 포트를 수신 대기한다는 메타데이터를 문서화합니다. 실제 외부 포트 개방은 <code>docker run -p</code> 옵션으로 수행합니다.</td></tr><tr><td><code>CMD</code></td><td>컨테이너가 기동될 때 기본으로 실행할 메인 프로세스 명령을 지정합니다.</td></tr></tbody></table></div>
 
-<h2>왜 0.0.0.0인가요</h2>
-<p>지금까지 <code>uvicorn</code>은 기본값 <code>127.0.0.1</code>에서 실행했습니다. 이 주소는 "같은 컴퓨터 안에서만"이라는 뜻입니다. 컨테이너는 따로 떨어진 컴퓨터처럼 동작하므로 <code>127.0.0.1</code>로 실행하면 컨테이너 밖(내 PC의 브라우저)에서 접속할 수 없습니다. <code>0.0.0.0</code>은 "어디서 오는 연결이든 받는다"는 뜻입니다.</p>
+<h2>호스트 바인딩 주소를 <code>0.0.0.0</code>으로 지정하는 이유</h2>
+<p>로컬 개발 시에는 <code>uvicorn</code>의 기본 바인딩 주소인 <code>127.0.0.1</code>(루프백 인터페이스)을 사용했습니다. 이 주소는 동일한 네트워크 네임스페이스 내부(자기 자신)에서 오는 연결만 수락합니다. 컨테이너는 호스트와 격리된 독립 네트워크 인터페이스를 가지므로 <code>127.0.0.1</code>로 실행하면 컨테이너 외부(호스트 PC 브라우저나 로드 밸런서)에서 접속할 수 없습니다. 따라서 모든 네트워크 인터페이스로부터 들어오는 요청을 수신하도록 <code>--host 0.0.0.0</code>을 명시해야 합니다.</p>
 
-<h2>관리자가 아닌 사용자로 실행</h2>
-<p>컨테이너 안의 기본 사용자는 관리자(root)입니다. API에 보안 구멍이 있어 공격자가 명령을 실행하게 되었을 때, root라면 컨테이너 안의 모든 것을 바꿀 수 있습니다. 그래서 일반 사용자 <code>appuser</code>를 만들어 실행하고, 이 사용자는 업로드(<code>uploads</code>), 기록(<code>logs</code>), SQLite 파일(<code>data</code>) 폴더에만 쓸 수 있게 합니다. 코드 파일은 고칠 수 없습니다. 이렇게 꼭 필요한 권한만 주는 원칙을 <strong>최소 권한</strong>이라고 하며, S9 이후의 보안과 AWS 단원에서 계속 나옵니다.</p>
+<h2>비루트(Non-Root) 사용자로 실행하기</h2>
+<p>Docker 컨테이너의 기본 실행 계정은 관리자(<code>root</code>)입니다. 만약 애플리케이션에 원격 명령 실행 취약점이 발생했을 때 프로세스가 <code>root</code> 권한으로 실행 중이라면 공격자가 컨테이너 내부 시스템 전체를 장악할 수 있습니다. 이를 방지하기 위해 전용 일반 계정(<code>appuser</code>)을 생성하고, 런타임에 파일 쓰기가 꼭 필요한 업로드(<code>uploads</code>), 로그(<code>logs</code>), SQLite 데이터(<code>data</code>) 디렉터리에만 소유권을 부여합니다. 애플리케이션 소스 코드는 읽기 전용으로 보호되므로 변조를 막을 수 있습니다. 이처럼 작업 수행에 필요한 최소한의 권한만 허용하는 보안 설계를 <strong>최소 권한 원칙(Principle of Least Privilege)</strong>이라 하며, <strong>S9</strong> 이후의 보안 및 AWS IAM 단원에서도 핵심 기준으로 적용됩니다.</p>
 
-<h2>.dockerignore</h2>
-<p><code>COPY . .</code>은 폴더 전체를 복사합니다. 이미지에 들어가면 안 되는 파일은 <code>.dockerignore</code>에 적어 뺍니다. 작성 방법은 <code>.gitignore</code>와 같습니다.</p>
+<h2><code>.dockerignore</code>로 빌드 컨텍스트 정제</h2>
+<p><code>COPY . .</code> 명령은 빌드 컨텍스트 폴더 전체를 이미지로 복사합니다. 이미지에 포함되면 안 되는 민감 정보나 불필요한 개발 산출물은 <code>.gitignore</code>와 동일한 문법으로 <code>.dockerignore</code> 파일에 명시해 제외합니다.</p>
 <div class="codeblock"><span class="file">.dockerignore</span><pre><code># 이미지에 넣지 않을 파일
 .venv/
 .git/
@@ -81,7 +81,7 @@ tests/
 .pytest_cache/
 .coverage
 htmlcov/</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>뺀 것</th><th>이유</th></tr></thead><tbody><tr><td><code>.env</code></td><td>비밀 키가 이미지에 들어가면 이미지를 받은 누구나 꺼내 볼 수 있습니다. 비밀 값은 실행할 때 환경 변수로 넣습니다.</td></tr><tr><td><code>.venv/</code></td><td>내 PC(Windows나 macOS)용으로 설치한 패키지라 리눅스 컨테이너에서 쓸 수 없습니다. 이미지 안에서 새로 설치합니다.</td></tr><tr><td><code>*.db</code>, <code>uploads/</code></td><td>내 PC의 개발 데이터입니다. 이미지는 코드만 담고, 데이터는 따로 관리합니다.</td></tr><tr><td><code>tests/</code> 등</td><td>실행에 필요 없는 파일을 빼면 이미지가 작아지고 빌드가 빨라집니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>제외 항목</th><th>제외해야 하는 이유</th></tr></thead><tbody><tr><td><code>.env</code></td><td><code>SECRET_KEY</code> 등 비밀정보가 이미지 레이어에 구워지면 이미지를 내려받은 누구나 추출할 수 있습니다. 비밀 값은 컨테이너 실행 시 환경 변수로 주입합니다.</td></tr><tr><td><code>.venv/</code></td><td>호스트 PC(Windows 또는 macOS) 아키텍처용으로 설치된 가상환경이므로 리눅스 컨테이너 내부에서 호환되지 않습니다. 이미지 빌드 과정에서 새로 설치해야 합니다.</td></tr><tr><td><code>*.db</code>, <code>uploads/</code></td><td>로컬 개발 테스트용 데이터입니다. 컨테이너 이미지는 실행 가능한 코드만 담고, 영속 데이터는 외부 볼륨이나 관리형 DB로 분리합니다.</td></tr><tr><td><code>tests/</code>, 캐시 파일</td><td>프로덕션 런타임에 불필요한 파일을 제외하면 빌드 컨텍스트 전송 속도가 빨라지고 최종 이미지 크기가 작아집니다.</td></tr></tbody></table></div>
 
 </main>
 <footer class="pager">

@@ -24,19 +24,19 @@
 
 <h2>핵심 요약</h2>
 <ul>
-  <li>이미지는 실행에 필요한 모든 것을 담은 읽기 전용 꾸러미이고, 컨테이너는 이미지를 실행한 것입니다.</li>
-  <li>Dockerfile은 한 줄마다 레이어를 만들고, 바뀌지 않은 레이어는 캐시로 재사용합니다. 잘 바뀌지 않는 패키지 설치를 코드 복사보다 먼저 둡니다.</li>
-  <li><code>.dockerignore</code>로 <code>.env</code>, <code>.venv</code>, 개발 데이터를 이미지에서 뺍니다. 비밀 값은 실행할 때 <code>-e</code>로 넘깁니다.</li>
-  <li>컨테이너 안의 서버는 <code>0.0.0.0</code>으로 실행하고, <code>-p 내PC:컨테이너</code>로 포트를 연결합니다.</li>
-  <li>관리자가 아닌 사용자로 실행하고, 쓸 폴더에만 쓰기 권한을 줍니다.</li>
+  <li><strong>이미지(Image)</strong>는 실행에 필요한 런타임과 코드를 모두 담은 불변 읽기 전용 템플릿이고, <strong>컨테이너(Container)</strong>는 이미지를 기반으로 실행된 격리 프로세스 인스턴스입니다.</li>
+  <li><code>Dockerfile</code>은 지시어 단위로 레이어를 누적하며, 변경되지 않은 레이어는 캐시로 재사용합니다. 변경 빈도가 낮은 의존성 설치를 소스 코드 복사보다 상단에 배치해 빌드 속도를 높입니다.</li>
+  <li><code>.dockerignore</code>로 <code>.env</code>, <code>.venv</code>, 로컬 개발 데이터를 이미지에서 제외하고, 비밀 값은 런타임에 <code>-e</code> 옵션으로 주입합니다.</li>
+  <li>컨테이너 내부 서버는 외부 연결을 수락할 수 있도록 <code>0.0.0.0</code>에 바인딩하고, <code>-p 호스트:컨테이너</code> 옵션으로 포트를 연결합니다.</li>
+  <li>최소 권한 원칙에 따라 비루트 사용자(<code>appuser</code>)로 프로세스를 실행하고 필요한 디렉터리에만 쓰기 권한을 부여합니다.</li>
 </ul>
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="4"><p class="q">코드 한 줄만 고치고 다시 빌드했는데 pip install이 처음부터 다시 실행되었습니다. 가장 알맞은 원인은 무엇인가요?</p><label><input type="radio" name="p26q1" value="1"> <span>1. .dockerignore가 없어서</span></label><label><input type="radio" name="p26q1" value="2"> <span>2. EXPOSE를 빼먹어서</span></label><label><input type="radio" name="p26q1" value="3"> <span>3. Docker Desktop이 오래되어서</span></label><label><input type="radio" name="p26q1" value="4"> <span>4. COPY . . 를 pip install보다 먼저 적어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>코드가 바뀌면 그 COPY 레이어부터 다시 만듭니다. 패키지 설치가 그 뒤에 있으면 함께 다시 실행됩니다.</p></div>
-<div class="quiz" data-answer="2"><p class="q"><code>.env</code>를 이미지에 넣으면 안 되는 이유는 무엇인가요?</p><label><input type="radio" name="p26q2" value="1"> <span>1. 이미지가 커져서</span></label><label><input type="radio" name="p26q2" value="2"> <span>2. 이미지를 받은 누구나 비밀 키를 꺼내 볼 수 있어서</span></label><label><input type="radio" name="p26q2" value="3"> <span>3. Docker가 .env를 읽지 못해서</span></label><label><input type="radio" name="p26q2" value="4"> <span>4. 컨테이너가 시작하지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>이미지는 레지스트리로 공유됩니다. 비밀 값은 실행할 때 환경 변수로 넘깁니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">컨테이너에서 <code>uvicorn app.main:app</code>을 <code>--host</code> 없이 실행하면 어떻게 되나요?</p><label><input type="radio" name="p26q3" value="1"> <span>1. 빌드가 실패한다.</span></label><label><input type="radio" name="p26q3" value="2"> <span>2. 8080번 포트로 바뀐다.</span></label><label><input type="radio" name="p26q3" value="3"> <span>3. 정상적으로 접속된다.</span></label><label><input type="radio" name="p26q3" value="4"> <span>4. 127.0.0.1에서만 받으므로 내 PC 브라우저에서 접속할 수 없다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>127.0.0.1은 컨테이너 안에서만 닿는 주소입니다. 밖에서 받으려면 0.0.0.0으로 실행합니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">애플리케이션 코드 한 줄만 수정하고 다시 빌드했는데 <code>pip install</code> 단계가 캐시를 쓰지 않고 처음부터 재실행되었습니다. 가장 알맞은 원인은 무엇인가요?</p><label><input type="radio" name="p26q1" value="1"> <span>1. <code>.dockerignore</code> 파일이 없어서</span></label><label><input type="radio" name="p26q1" value="2"> <span>2. <code>EXPOSE</code> 지시어를 누락해서</span></label><label><input type="radio" name="p26q1" value="3"> <span>3. Docker Desktop 버전이 오래되어서</span></label><label><input type="radio" name="p26q1" value="4"> <span>4. <code>COPY . .</code> 명령을 <code>pip install</code>보다 먼저 배치해서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>특정 레이어가 변경되면 그 지점부터 하위에 이어지는 모든 레이어의 캐시가 함께 무효화됩니다. 코드 복사 뒤에 패키지 설치가 있으면 매번 다시 설치하게 됩니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q"><code>.env</code> 파일을 컨테이너 이미지 내부에 포함하면 안 되는 가장 핵심적인 이유는 무엇인가요?</p><label><input type="radio" name="p26q2" value="1"> <span>1. 이미지 용량이 크게 늘어나서</span></label><label><input type="radio" name="p26q2" value="2"> <span>2. 이미지를 내려받은 누구나 내부 레이어에서 비밀 키를 추출할 수 있어서</span></label><label><input type="radio" name="p26q2" value="3"> <span>3. Docker 엔진이 <code>.env</code> 문법을 읽지 못해서</span></label><label><input type="radio" name="p26q2" value="4"> <span>4. 컨테이너 기동 시 충돌 오류가 발생해서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>컨테이너 이미지는 레지스트리를 통해 배포·공유되므로 이미지 내부에 비밀정보를 넣으면 유출 위험이 큽니다. 비밀 값은 실행 시점 환경 변수로 주입해야 합니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">컨테이너 내부에서 <code>uvicorn app.main:app</code>을 <code>--host</code> 옵션 없이 실행하면 어떻게 되나요?</p><label><input type="radio" name="p26q3" value="1"> <span>1. 이미지 빌드가 실패한다.</span></label><label><input type="radio" name="p26q3" value="2"> <span>2. 기본 포트가 <code>8080</code>번으로 자동 변경된다.</span></label><label><input type="radio" name="p26q3" value="3"> <span>3. 호스트 PC 브라우저에서 정상적으로 접속된다.</span></label><label><input type="radio" name="p26q3" value="4"> <span>4. 컨테이너 내부의 <code>127.0.0.1</code> 루프백에만 바인딩되므로 호스트 PC 브라우저에서 접속할 수 없다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>127.0.0.1</code>은 컨테이너 자신의 네트워크 네임스페이스 내부에서만 접근할 수 있는 주소입니다. 외부 포트 포워딩을 받으려면 <code>0.0.0.0</code>으로 바인딩해야 합니다.</p></div>
 
 <h2>다음 파트</h2>
-<p>컨테이너를 지우니 데이터도 사라졌습니다. S8-P27에서는 데이터베이스를 PostgreSQL 컨테이너로 따로 실행하고, Docker Compose로 API와 함께 띄우며, 데이터를 볼륨에 보관합니다.</p>
+<p>단독 컨테이너를 삭제하니 내부에 저장된 데이터베이스 파일도 함께 사라졌습니다. <strong>S8-P27</strong>에서는 데이터베이스를 독립된 PostgreSQL 컨테이너로 분리하고, Docker Compose로 API와 함께 오케스트레이션하며, 데이터를 볼륨(Volume)에 영구 보관합니다.</p>
 
 </main>
 <footer class="pager">

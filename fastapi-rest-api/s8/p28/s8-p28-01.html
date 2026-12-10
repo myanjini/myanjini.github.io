@@ -23,15 +23,15 @@
 <h1>로그가 필요한 이유</h1>
 <div class="goal"><p><strong>이 파트의 학습 목표</strong>구조화된 로그와 요청 ID로 API의 동작과 오류를 추적할 수 있습니다.</p></div>
 
-<p class="lead">서버는 사람이 지켜보지 않는 동안 일합니다. 문제가 생긴 뒤에 무슨 일이 있었는지 알 수 있는 유일한 단서가 로그입니다.</p>
+<p class="lead">운영 환경의 백엔드 서버는 개발자가 터미널 화면을 상시 주시하지 않는 백그라운드 상태에서 요청을 처리합니다. 장애나 예외가 발생한 뒤 정확한 원인과 맥락을 재구성할 수 있는 유일한 단서가 바로 <strong>로그(Log)</strong>입니다.</p>
 
-<h2>print 대신 logging</h2>
-<p>S3의 미들웨어는 <code>print</code>로 요청을 기록했습니다. <code>print</code>는 중요도를 구분할 수 없고, 운영할 때 일부만 끄거나 형식을 바꿀 수 없습니다. Python 표준 모듈 <code>logging</code>은 메시지마다 수준을 붙이고, 어디에 어떤 형식으로 쓸지를 한곳에서 정할 수 있습니다.</p>
-<div class="table-wrap"><table><thead><tr><th>수준</th><th>언제 쓰나요</th><th>도서 API의 예</th></tr></thead><tbody><tr><td>DEBUG</td><td>개발 중 자세한 흐름. 운영에서는 보통 끕니다.</td><td>실행한 SQL</td></tr><tr><td>INFO</td><td>정상적으로 일어난 주요 사건</td><td>요청 처리, 도서 대여</td></tr><tr><td>WARNING</td><td>문제는 아니지만 살펴볼 일</td><td>로그인 실패</td></tr><tr><td>ERROR</td><td>요청 하나가 실패한 오류</td><td>처리하지 못한 예외, 데이터베이스 연결 실패</td></tr><tr><td>CRITICAL</td><td>서비스 전체가 멈출 만한 오류</td><td>설정을 읽지 못해 시작 불가</td></tr></tbody></table></div>
+<h2><code>print</code> 대신 표준 <code>logging</code> 모듈을 쓰는 이유</h2>
+<p><strong>S3</strong>에서 작성한 미들웨어는 <code>print()</code> 함수로 요청 처리 시간을 출력했습니다. 하지만 <code>print()</code>는 메시지 심각도를 구분할 수 없고, 운영 환경에서 특정 상세 로그만 비활성화하거나 출력 대상·형식을 일괄 제어하기 어렵습니다. Python 표준 라이브러리 <code>logging</code> 모듈을 사용하면 로그마다 <strong>로그 레벨(Log Level)</strong>을 부여하고, 포맷과 출력 대상을 중앙에서 일관되게 관리할 수 있습니다.</p>
+<div class="table-wrap"><table><thead><tr><th>로그 레벨</th><th>사용 시점 및 의미</th><th>도서 API 적용 사례</th></tr></thead><tbody><tr><td><code>DEBUG</code></td><td>개발 및 디버깅 단계의 상세 실행 흐름(운영 환경에서는 일반적으로 비활성화)</td><td>실행된 SQL 쿼리 및 바인딩 파라미터</td></tr><tr><td><code>INFO</code></td><td>정상적인 비즈니스 로직 및 주요 시스템 이벤트 기록</td><td>HTTP 요청 처리 완료, 도서 대여·반납 성공</td></tr><tr><td><code>WARNING</code></td><td>즉각적인 장애는 아니지만 보안·운영 관점에서 주시해야 할 이상 징후</td><td>잘못된 비밀번호로 인한 로그인 실패</td></tr><tr><td><code>ERROR</code></td><td>개별 요청 처리가 실패한 예외 및 오류 상황</td><td>처리되지 않은 애플리케이션 예외, DB 연결 실패</td></tr><tr><td><code>CRITICAL</code></td><td>서비스 전체가 중단될 수준의 치명적 장애</td><td>필수 환경 설정 누락으로 서버 기동 불가</td></tr></tbody></table></div>
 
-<p>설정한 수준보다 낮은 로그는 버립니다. <code>LOG_LEVEL=WARNING</code>으로 실행하면 INFO 로그는 남지 않습니다.</p>
+<p>로거에 설정된 기준 레벨보다 낮은 등급의 로그는 기록되지 않고 폐기됩니다. 예를 들어 <code>LOG_LEVEL=WARNING</code>으로 설정해 기동하면 <code>DEBUG</code>와 <code>INFO</code> 로그는 출력되지 않습니다.</p>
 
-<h2>구조화 로그(JSON)</h2>
+<h2>구조화 로그(Structured Logging, JSON)</h2>
 <div class="codeblock"><pre><code># 글자 로그: 사람이 읽기는 쉽지만, 프로그램이 값을 꺼내기 어렵습니다.
 POST /loans 201 20.7ms
 
@@ -39,15 +39,15 @@ POST /loans 201 20.7ms
 {"time": "2026-11-21T05:17:36.186+00:00", "level": "INFO", "logger": "app.request", "message": "요청 처리",
  "request_id": "ad824d09a715491f", "method": "POST", "path": "/loans", "status": 201, "duration_ms": 20.7}</code></pre></div>
 
-<p>로그가 하루에 수만 줄 쌓이면 사람이 눈으로 읽을 수 없고, 검색 도구로 찾습니다. S15에서 쓸 CloudWatch Logs Insights도 JSON 로그의 항목 이름으로 검색하고 집계합니다. 그래서 한 줄에 JSON 하나를 쓰는 형식을 씁니다.</p>
+<p>하루에 수만 건 이상의 로그가 쌓이는 운영 환경에서는 사람이 육안으로 한 줄씩 읽을 수 없으며, 로그 수집기 및 검색 엔진을 통해 필터링합니다. 향후 <strong>S15</strong>에서 연동할 <strong>AWS CloudWatch Logs Insights</strong> 역시 JSON 로그의 필드 키 이름을 기준으로 쿼리하고 통계를 집계합니다. 따라서 한 줄에 하나의 유효한 JSON 객체가 출력되는 <strong>JSON Lines</strong> 형식을 표준으로 채택합니다.</p>
 
-<h2>로그는 표준 출력으로</h2>
-<p>S6에서 업로드 기록을 <code>logs/upload.log</code> 파일에 썼습니다. 컨테이너에서는 파일에 쓰면 컨테이너를 지울 때 함께 사라지고, 여러 컨테이너의 파일을 모아 보기도 어렵습니다. 그래서 컨테이너 앱은 로그를 표준 출력(화면)으로 쓰고, 모으고 보관하는 일은 Docker와 클라우드에 맡깁니다. <code>docker compose logs</code>가 보여 주는 것이 바로 표준 출력입니다.</p>
+<h2>컨테이너 로그 출력 원칙: 표준 출력(<code>stdout</code>)</h2>
+<p><strong>S6</strong>에서는 도서 표지 업로드 이력을 컨테이너 내부의 <code>logs/upload.log</code> 파일에 기록했습니다. 그러나 컨테이너 환경에서 로컬 파일에 로그를 쓰면 컨테이너가 교체·삭제될 때 로그도 함께 유실되며, 여러 복제 컨테이너의 로그 파일을 취합하기도 어렵습니다. 따라서 컨테이너 기반 애플리케이션은 로그를 <strong>표준 출력(<code>stdout</code>)</strong>으로 내보내고, 수집·보관·검색은 Docker 로그 드라이버와 클라우드 로깅 서비스에 위임합니다(Twelve-Factor App 원칙). <code>docker compose logs</code> 명령이 조회하는 스트림이 바로 이 표준 출력입니다.</p>
 
-<h2>로그에 남기면 안 되는 정보</h2>
-<div class="table-wrap"><table><thead><tr><th>정보</th><th>이유</th></tr></thead><tbody><tr><td>비밀번호(틀린 비밀번호 포함)</td><td>틀린 비밀번호는 대개 진짜 비밀번호의 오타라 거의 같습니다.</td></tr><tr><td>액세스 토큰, 리프레시 토큰, <code>Authorization</code> 헤더</td><td>로그를 보는 사람이 그 사용자로 행세할 수 있습니다.</td></tr><tr><td>비밀 키, 데이터베이스 비밀번호</td><td>서버 전체가 위험해집니다.</td></tr><tr><td>주민등록번호, 전화번호 같은 개인정보</td><td>로그는 많은 사람이 보고 오래 보관됩니다. 꼭 필요하면 일부를 가립니다.</td></tr></tbody></table></div>
+<h2>로그에 절대 기록하면 안 되는 민감정보</h2>
+<div class="table-wrap"><table><thead><tr><th>제외 대상 정보</th><th>기록 금지 사유</th></tr></thead><tbody><tr><td>비밀번호(로그인 실패 시 입력한 오타 비밀번호 포함)</td><td>사용자가 입력한 오타 비밀번호는 실제 비밀번호와 한두 글자만 다른 경우가 많아 유출 시 계정 탈취 위험이 큽니다.</td></tr><tr><td>액세스 토큰, 리프레시 토큰, <code>Authorization</code> 헤더</td><td>로그 열람 권한이 있는 내부자나 침해자가 해당 토큰을 재사용해 사용자로 위장할 수 있습니다.</td></tr><tr><td><code>SECRET_KEY</code>, 데이터베이스 접속 비밀번호</td><td>서명 위조 및 전체 데이터베이스 접근 권한 탈취로 이어집니다.</td></tr><tr><td>주민등록번호, 전화번호 등 개인식별정보(PII)</td><td>로그는 다수의 운영 인력이 조회하고 장기간 보관되므로 개인정보 보호법 위반 및 유출 위험이 있습니다. 불가피한 경우 마스킹 처리합니다.</td></tr></tbody></table></div>
 
-<p>이 과정에서는 사용자를 이메일 대신 번호(<code>user_id</code>)로 기록하고, 로그인 실패도 입력한 값 없이 "실패했다"는 사실만 남깁니다. 로그 속 민감정보를 자동으로 가리는 방법은 S10의 보안 단원(S10-P35)에서 다룹니다.</p>
+<p>본 과정에서는 사용자를 이메일 대신 내부 식별 번호(<code>user_id</code>)로 기록하며, 로그인 실패 시에도 입력된 계정·비밀번호 값을 남기지 않고 실패 이벤트 사실만 기록합니다. 로그 메시지 내 민감정보를 자동으로 탐지·마스킹하는 필터 구현은 <strong>S10</strong> 보안 단원(<strong>S10-P35</strong>)에서 상세히 다룹니다.</p>
 
 </main>
 <footer class="pager">

@@ -22,9 +22,9 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>5분</span><span>S8-P28-04</span></div>
 <h1>헬스 체크 확장</h1>
 
-<p class="lead">지금의 <code>/health</code>는 서버가 켜져 있기만 하면 "ok"라고 답합니다. 데이터베이스가 멈춰도 "ok"라면 헬스 체크가 제 역할을 못 합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>데이터베이스 연결까지 확인하는 /health를 만들고, 장애 때 503을 돌려줄 수 있습니다.</p></div>
-<ol class="steps"><li><h3>/health 바꾸기</h3>
+<p class="lead">기존의 <code>/health</code> 엔드포인트는 웹 서버 프로세스만 살아 있으면 무조건 <code>200 OK</code>를 반환합니다(Shallow Health Check). 핵심 의존성인 데이터베이스 연결이 끊어졌는데도 정상 응답을 돌려주면 로드 밸런서나 오케스트레이터가 장애 인스턴스로 트래픽을 계속 유입시키는 문제가 발생합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>데이터베이스 연결 상태까지 함께 검증하는 심층 <code>/health</code> 엔드포인트를 구현하고, 장애 시 HTTP <code>503</code> 상태를 반환할 수 있습니다.</p></div>
+<ol class="steps"><li><h3><code>/health</code> 엔드포인트에 데이터베이스 연결 검증 추가</h3>
 <div class="codeblock"><span class="file">app/main.py</span><pre><code>@app.get("/health", tags=["기본"])
 def health_check(db: SessionDep):
     try:
@@ -34,9 +34,9 @@ def health_check(db: SessionDep):
         return JSONResponse(status_code=503, content={"status": "error", "database": "unreachable"})
     return {"status": "ok", "database": "ok"}</code></pre></div>
 
-<p>가져오기 세 줄(<code>from sqlalchemy import text</code>, <code>from sqlalchemy.exc import SQLAlchemyError</code>, <code>from app.dependencies import SessionDep</code>)을 추가합니다. <code>SELECT 1</code>은 데이터를 읽지 않고 연결만 확인하는 가장 가벼운 질의입니다. 503(Service Unavailable)은 "지금은 일시적으로 처리할 수 없다"는 뜻으로, 로드 밸런서는 이 응답을 보고 해당 서버로 요청을 보내지 않습니다.</p>
-</li><li><h3>테스트 고치기</h3>
-<p>응답 모양이 바뀌었으므로 테스트도 고치고, 요청 ID 테스트를 하나 더합니다.</p>
+<p><code>app/main.py</code> 상단에 필요한 세 줄(<code>from sqlalchemy import text</code>, <code>from sqlalchemy.exc import SQLAlchemyError</code>, <code>from app.dependencies import SessionDep</code>)을 추가합니다. <code>SELECT 1</code>은 테이블 디스크 I/O 없이 DB 세션과 네트워크 연결 유효성만 확인하는 가장 가벼운 핑(Ping) 쿼리입니다. 연결 실패 시 반환하는 <strong>HTTP 503(Service Unavailable)</strong> 상태 코드는 "서버가 일시적으로 요청을 처리할 수 없는 상태"임을 표준 규약으로 알리며, Docker 헬스 체크와 AWS 로드 밸런서는 이 코드를 감지해 해당 인스턴스를 서비스 풀에서 제외합니다.</p>
+</li><li><h3>헬스 체크 및 <code>X-Request-ID</code> 자동화 테스트 갱신</h3>
+<p><code>/health</code> 응답 본문 스키마가 변경되었으므로 기존 테스트 단언문을 수정하고, 응답 헤더에 16자리 <code>X-Request-ID</code>가 포함되는지 검증하는 테스트를 추가합니다.</p>
 <div class="codeblock"><span class="file">tests/test_books.py</span><pre><code>def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -47,15 +47,15 @@ def test_response_has_request_id(client):
     response = client.get("/health")
     assert len(response.headers["X-Request-ID"]) == 16</code></pre></div>
 <div class="codeblock term"><pre><code>pytest</code></pre></div>
-</li><li><h3>컨테이너에서 확인</h3>
+</li><li><h3>컨테이너 환경에서 정상 및 장애 상태 응답 검증</h3>
 <div class="codeblock term"><pre><code>docker compose up -d --build
 docker compose stop db</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>상태</th><th><code>/health</code> 응답</th><th>내 결과</th></tr></thead><tbody><tr><td>db 실행 중</td><td>200, <code>{"status":"ok","database":"ok"}</code></td><td><input data-save="h1" aria-label="내 결과"></td></tr><tr><td>db 멈춤</td><td>503, <code>{"status":"error","database":"unreachable"}</code></td><td><input data-save="h2" aria-label="내 결과"></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>인프라 상태</th><th>기대 <code>/health</code> 응답</th><th>내 실행 결과</th></tr></thead><tbody><tr><td><code>db</code> 컨테이너 정상 실행 중</td><td><code>200</code>, <code>{"status":"ok","database":"ok"}</code></td><td><input data-save="h1" aria-label="내 결과"></td></tr><tr><td><code>db</code> 컨테이너 중지됨</td><td><code>503</code>, <code>{"status":"error","database":"unreachable"}</code></td><td><input data-save="h2" aria-label="내 결과"></td></tr></tbody></table></div>
 
-<p>S8-P27-04의 헬스 체크를 넣었다면, db를 멈추고 1분 30초쯤 지나 <code>docker compose ps</code>를 보면 api가 <code>(unhealthy)</code>로 바뀝니다. <code>docker compose start db</code>로 되돌리면 다시 <code>(healthy)</code>가 됩니다.</p>
+<p><strong>S8-P27-04</strong>에서 정의한 <code>healthcheck</code> 설정(30초 간격, 3회 재시도)이 적용되어 있다면, <code>db</code> 컨테이너를 중지한 뒤 약 1분 30초 후 <code>docker compose ps</code>를 조회했을 때 <code>api</code> 컨테이너 상태가 <code>(unhealthy)</code>로 전환됩니다. 다시 <code>docker compose start db</code>를 실행하면 헬스 체크가 통과하면서 <code>(healthy)</code> 상태로 자동 복구됩니다.</p>
 </li></ol>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>데이터베이스가 정상이면 200, 멈추면 503을 돌려준다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>test_health를 고치고 pytest가 모두 통과한다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p28-done</code> 브랜치에 있습니다.</p></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>데이터베이스 연결이 정상이면 <code>200</code>, 중단되면 <code>503</code> 상태 코드를 반환한다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span><code>test_health</code> 및 <code>test_response_has_request_id</code>를 반영하고 <code>pytest</code>가 모두 통과한다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p28-done</code> 브랜치에서 전체 완성 코드를 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">

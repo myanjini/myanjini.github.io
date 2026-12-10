@@ -22,26 +22,25 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S8-P27-03</span></div>
 <h1>PostgreSQL로 전환</h1>
 
-<p class="lead">API와 PostgreSQL을 Compose로 함께 실행하고, 마이그레이션을 PostgreSQL에 적용합니다. 컨테이너를 지웠다 다시 만들어도 데이터가 남는지 확인합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>Docker Compose로 API와 PostgreSQL을 실행하고, 컨테이너에서 마이그레이션을 적용할 수 있습니다.</p></div>
-<ol class="steps"><li><h3>드라이버 설치와 설정 변경</h3>
+<p class="lead">Docker Compose로 FastAPI 서버와 PostgreSQL 컨테이너를 함께 기동하고, Alembic 스키마 마이그레이션을 적용합니다. 컨테이너를 종료·삭제한 뒤 재기동해도 볼륨을 통해 데이터가 영구 보존되는지 검증합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>Docker Compose로 API와 PostgreSQL을 실행하고, 컨테이너 환경에서 데이터베이스 마이그레이션을 적용할 수 있습니다.</p></div>
+<ol class="steps"><li><h3>PostgreSQL 드라이버 설치 및 설정 파일 갱신</h3>
 <div class="codeblock term"><pre><code>pip install "psycopg[binary]"
 pip freeze &gt; requirements.txt</code></pre></div>
 
-<p><code>app/config.py</code>에 <code>extra="ignore"</code>를 추가하고, <code>.env</code>에 <code>POSTGRES_PASSWORD</code>를 추가합니다(앞 페이지). <code>pytest</code>를 실행해 여전히 모두 통과하는지 확인합니다.</p>
-</li><li><h3>compose.yaml 만들기</h3>
-<p>앞 페이지의 <code>compose.yaml</code>을 <code>book-api</code> 폴더에 만듭니다. 앞 파트의 <code>book-api</code> 컨테이너가 남아 있다면 지웁니다(<code>docker rm -f book-api</code>).</p>
-</li><li><h3>실행</h3>
+<p>앞 페이지에서 설명한 대로 <code>app/config.py</code>에 <code>extra="ignore"</code>를 추가하고, <code>.env</code> 파일에 <code>POSTGRES_PASSWORD</code>를 설정합니다. 변경 후 <code>pytest</code>를 실행해 기존 테스트 스위트가 모두 통과하는지 확인합니다.</p>
+</li><li><h3><code>compose.yaml</code> 작성</h3>
+<p>앞 페이지의 <code>compose.yaml</code> 파일을 <code>book-api</code> 프로젝트 루트 디렉터리에 작성합니다. 앞 파트 실습에서 단독 실행했던 <code>book-api</code> 컨테이너가 남아 있다면 포트 충돌을 막기 위해 먼저 삭제합니다(<code>docker rm -f book-api</code>).</p>
+</li><li><h3>다중 컨테이너 빌드 및 기동</h3>
 <div class="codeblock term"><pre><code>set BUILDX_BAKE_ENTITLEMENTS_FS=0
 docker compose up -d --build
 docker compose ps</code></pre></div>
 
-<p><code>BUILDX_BAKE_ENTITLEMENTS_FS=0</code>는 최신 Docker Buildx에서 상위 폴더 등 외부 파일 접근이 차단되어 빌드가 실패하는 오류를 방지하기 위해 추가합니다. 
-  <code>--build</code>는 이미지를 새로 만든 뒤 실행하라는 뜻입니다. <code>docker compose ps</code>에서 두 컨테이너가 모두 <code>Up</code>이고 db에 <code>(healthy)</code>가 붙어 있으면 됩니다. Compose는 컨테이너 이름을 <code>폴더이름-서비스이름-번호</code>로 붙입니다.</p>
+<p><code>BUILDX_BAKE_ENTITLEMENTS_FS=0</code> 환경 변수는 최신 Docker Buildx 환경에서 상위 폴더 등 외부 파일 시스템 접근 권한 검사로 인해 빌드가 실패하는 오류를 방지하기 위해 지정합니다. <code>--build</code> 옵션은 <code>api</code> 이미지를 최신 코드로 새로 빌드한 뒤 컨테이너를 기동하도록 지시합니다. <code>docker compose ps</code> 출력에서 두 컨테이너 모두 상태가 <code>Up</code>이고 <code>db</code> 서비스에 <code>(healthy)</code>가 표시되면 정상입니다. Compose는 기본적으로 <code>프로젝트폴더명-서비스명-번호</code> 규칙으로 컨테이너 이름을 생성합니다.</p>
 <div class="codeblock term"><pre><code>NAME             IMAGE          COMMAND                  SERVICE   STATUS                   PORTS
 book-api-api-1   book-api-api   "uvicorn app.main:ap…"   api       Up Less than a second    0.0.0.0:8000-&gt;8000/tcp
 book-api-db-1    postgres:18    "docker-entrypoint.s…"   db        Up 5 seconds (healthy)   5432/tcp</code></pre></div>
-</li><li><h3>PostgreSQL에 마이그레이션 적용</h3>
+</li><li><h3>PostgreSQL 데이터베이스에 Alembic 마이그레이션 적용</h3>
 <div class="codeblock term"><pre><code>docker compose run --rm api alembic upgrade head
 ...
 INFO  [alembic.runtime.migration] Running upgrade  -&gt; 0c8fecfaba35, create authors and books
@@ -50,27 +49,27 @@ INFO  [alembic.runtime.migration] Running upgrade 6609552f735e -&gt; 75c10e653c8
 ...
 INFO  [alembic.runtime.migration] Running upgrade b52ac449e359 -&gt; 2bece52fa7b7, create loans</code></pre></div>
 
-<p><code>docker compose run --rm api</code>는 api 서비스와 같은 설정으로 일회용 컨테이너를 만들어 명령 하나만 실행하고 지웁니다. SQLite에서 만든 리비전 7개가 PostgreSQL에도 차례로 적용됩니다. 리비전 번호는 내 파일과 다릅니다. 테이블을 직접 확인합니다.</p>
+<p><code>docker compose run --rm api</code>는 <code>api</code> 서비스와 동일한 네트워크 및 환경 변수 설정을 가진 일회용 컨테이너를 생성해 마이그레이션 명령만 실행한 뒤 자동으로 제거합니다. 기존 SQLite 환경에서 작성한 7개의 마이그레이션 리비전이 PostgreSQL에도 순서대로 적용됩니다(리비전 해시 ID는 개인 실습 환경에 따라 다를 수 있습니다). 이어서 <code>psql</code> 클라이언트로 실제 생성된 테이블 목록을 조회합니다.</p>
 <div class="codeblock term"><pre><code>docker compose exec db psql -U bookapi -d bookapi -c '\dt'</code></pre></div>
 
-<p><code>authors</code>, <code>books</code>, <code>users</code>, <code>refresh_tokens</code>, <code>stock_logs</code>, <code>loans</code>, <code>alembic_version</code>이 보이면 성공입니다. PowerShell에서 따옴표 때문에 오류가 나면 <code>docker compose exec db psql -U bookapi -d bookapi</code>로 들어가 <code>\dt</code>를 입력하고 <code>\q</code>로 나옵니다.</p>
-</li><li><h3>동작 확인</h3>
-<p>새 PostgreSQL은 비어 있습니다. 로컬 SQLite의 데이터는 옮겨 오지 않습니다. Swagger UI(<code>http://127.0.0.1:8000/docs</code>)에서 다음 순서로 확인합니다.</p>
-<div class="table-wrap"><table><thead><tr><th>순서</th><th>할 일</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>1</td><td>user1, user2 가입</td><td>201</td><td><input data-save="p1" aria-label="내 결과"></td></tr><tr><td>2</td><td><code>docker compose exec api python -m app.make_admin user2@example.com</code></td><td>관리자로 바꿨습니다.</td><td><input data-save="p2" aria-label="내 결과"></td></tr><tr><td>3</td><td>user2로 로그인해 저자 등록</td><td>201</td><td><input data-save="p3" aria-label="내 결과"></td></tr><tr><td>4</td><td>user1로 로그인해 재고 2권인 도서 등록</td><td>201</td><td><input data-save="p4" aria-label="내 결과"></td></tr><tr><td>5</td><td>user1이 그 도서 대여, 반납</td><td>201, 200</td><td><input data-save="p5" aria-label="내 결과"></td></tr><tr><td>6</td><td>user1이 표지 이미지 업로드 후 주소 열기</td><td>이미지가 보임</td><td><input data-save="p6" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>데이터가 남는지 확인</h3>
+<p>출력 목록에 <code>authors</code>, <code>books</code>, <code>users</code>, <code>refresh_tokens</code>, <code>stock_logs</code>, <code>loans</code>, <code>alembic_version</code> 총 7개 테이블이 나타나면 성공입니다. Windows PowerShell 환경에서 작은따옴표 인자 전달 오류가 발생하면 <code>docker compose exec db psql -U bookapi -d bookapi</code>로 대화형 셸에 접속한 뒤 <code>\dt</code>를 입력해 확인하고 <code>\q</code>로 종료하세요.</p>
+</li><li><h3>전체 API 기능 통합 동작 검증</h3>
+<p>새로 기동한 PostgreSQL 데이터베이스는 초기 빈 상태이므로 로컬 SQLite의 데이터는 승계되지 않습니다. Swagger UI(<code>http://127.0.0.1:8000/docs</code>)에 접속해 아래 시나리오 순서대로 기능을 검증합니다.</p>
+<div class="table-wrap"><table><thead><tr><th>단계</th><th>수행 작업</th><th>기대 응답 결과</th><th>내 실행 결과</th></tr></thead><tbody><tr><td>1</td><td><code>user1</code>, <code>user2</code> 회원가입(<code>POST /auth/signup</code>)</td><td><code>201 Created</code></td><td><input data-save="p1" aria-label="내 결과"></td></tr><tr><td>2</td><td><code>docker compose exec api python -m app.make_admin user2@example.com</code></td><td>관리자 권한 부여 완료 메시지 출력</td><td><input data-save="p2" aria-label="내 결과"></td></tr><tr><td>3</td><td><code>user2</code>로 로그인 후 저자 등록</td><td><code>201 Created</code></td><td><input data-save="p3" aria-label="내 결과"></td></tr><tr><td>4</td><td><code>user1</code>으로 로그인 후 재고 2권인 도서 등록</td><td><code>201 Created</code></td><td><input data-save="p4" aria-label="내 결과"></td></tr><tr><td>5</td><td><code>user1</code> 계정으로 해당 도서 대여 및 반납 수행</td><td>대여 <code>201</code>, 반납 <code>200</code></td><td><input data-save="p5" aria-label="내 결과"></td></tr><tr><td>6</td><td><code>user1</code> 계정으로 도서 표지 이미지 업로드 후 반환 URL 조회</td><td>업로드한 표지 이미지가 정상 표시됨</td><td><input data-save="p6" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>컨테이너 재기동 후 영속 데이터 보존 확인</h3>
 <div class="codeblock term"><pre><code>docker compose down
 docker compose up -d</code></pre></div>
 
-<p><code>down</code>은 컨테이너와 네트워크를 지우지만 볼륨은 남깁니다. 다시 올린 뒤 <code>GET /books</code>에 등록한 도서가 있고, 표지 주소도 그대로 열리면 성공입니다. <code>docker volume ls</code>로 <code>book-api_db-data</code>와 <code>book-api_uploads</code>를 확인합니다.</p>
-<div class="callout warn"><p class="callout-title">docker compose down -v</p><p><code>-v</code>를 붙이면 볼륨까지 지워 데이터베이스와 업로드 파일이 모두 사라집니다. 처음부터 다시 시작하고 싶을 때만 씁니다.</p></div>
+<p><code>docker compose down</code>은 실행 중인 컨테이너와 내부 네트워크를 중지·삭제하지만 명명된 볼륨(Named Volume)은 삭제하지 않고 유지합니다. <code>up -d</code>로 서비스를 다시 띄운 뒤 <code>GET /books</code>를 호출했을 때 앞서 등록한 도서 데이터와 업로드한 표지 이미지가 그대로 조회되면 볼륨 구성이 완료된 것입니다. <code>docker volume ls</code> 명령으로 <code>book-api_db-data</code>와 <code>book-api_uploads</code> 볼륨이 생성되어 있는지 확인해 보세요.</p>
+<div class="callout warn"><p class="callout-title"><code>docker compose down -v</code> 옵션 주의</p><p><code>-v</code>(<code>--volumes</code>) 플래그를 함께 붙이면 컨테이너뿐만 아니라 연결된 데이터 볼륨까지 모두 삭제되어 데이터베이스 레코드와 업로드된 파일이 영구 소실됩니다. 개발 환경을 완전히 초기화해야 할 때만 신중하게 사용하세요.</p></div>
 </li></ol>
 
 <h2>확인 체크리스트</h2>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>docker compose up으로 api와 db가 함께 실행되고 db가 healthy다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>컨테이너에서 마이그레이션을 실행해 PostgreSQL에 테이블 7개가 생겼다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>회원가입부터 대여, 업로드까지 PostgreSQL에서도 동작한다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>down 뒤 up해도 데이터와 표지 파일이 남아 있다.</span></label></li></ul>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span><code>docker compose up</code>으로 <code>api</code>와 <code>db</code> 서비스가 함께 실행되고 <code>db</code> 상태가 <code>healthy</code>다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span><code>docker compose run</code>으로 마이그레이션을 적용해 PostgreSQL에 7개 테이블이 생성되었다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>회원가입부터 도서 등록, 대여·반납, 표지 이미지 업로드까지 PostgreSQL 환경에서 정상 동작한다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span><code>docker compose down</code> 후 재기동해도 데이터베이스 데이터와 표지 파일이 그대로 보존된다.</span></label></li></ul>
 
 <h2>문제 해결</h2>
-<div class="table-wrap"><table><thead><tr><th>증상</th><th>원인과 해결</th></tr></thead><tbody><tr><td><code>password authentication failed for user "bookapi"</code></td><td>처음 실행한 뒤 <code>.env</code>의 <code>POSTGRES_PASSWORD</code>를 바꿨습니다. 비밀번호는 볼륨을 처음 만들 때만 정해집니다. 실습 중이라면 <code>docker compose down -v</code>로 볼륨을 지우고 다시 올립니다.</td></tr><tr><td><code>relation "books" does not exist</code></td><td>마이그레이션을 적용하지 않았습니다.</td></tr><tr><td>db가 계속 <code>Restarting</code>이거나 볼륨 관련 오류</td><td>볼륨 경로를 <code>/var/lib/postgresql/data</code>로 적었는지 확인합니다. 18판은 <code>/var/lib/postgresql</code>입니다.</td></tr><tr><td><code>The "POSTGRES_PASSWORD" variable is not set</code></td><td><code>.env</code>에 값을 넣지 않았거나, <code>book-api</code> 폴더가 아닌 곳에서 명령을 실행했습니다.</td></tr><tr><td><code>No module named 'psycopg'</code></td><td><code>requirements.txt</code>를 갱신하지 않고 빌드했습니다. 갱신 후 <code>docker compose up -d --build</code></td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p27-done</code> 브랜치에 있습니다.</p></div>
+<div class="table-wrap"><table><thead><tr><th>발생 증상</th><th>원인 및 해결 방법</th></tr></thead><tbody><tr><td><code>password authentication failed for user "bookapi"</code></td><td>최초 기동 후 <code>.env</code>의 <code>POSTGRES_PASSWORD</code> 값을 수정한 경우입니다. PostgreSQL 공식 이미지는 볼륨이 비어 있는 첫 초기화 시점에만 비밀번호를 설정합니다. 실습 환경이라면 <code>docker compose down -v</code>로 볼륨을 초기화한 뒤 다시 실행합니다.</td></tr><tr><td><code>relation "books" does not exist</code></td><td>PostgreSQL 데이터베이스에 Alembic 마이그레이션을 아직 적용하지 않았습니다. 4단계의 <code>alembic upgrade head</code>를 실행합니다.</td></tr><tr><td><code>db</code> 컨테이너가 <code>Restarting</code>을 반복하거나 볼륨 초기화 오류 발생</td><td><code>compose.yaml</code>의 볼륨 경로를 <code>/var/lib/postgresql/data</code>로 잘못 지정했는지 확인합니다. PostgreSQL 18 버전은 <code>/var/lib/postgresql</code>에 연결해야 합니다.</td></tr><tr><td><code>The "POSTGRES_PASSWORD" variable is not set</code></td><td><code>.env</code> 파일에 <code>POSTGRES_PASSWORD</code> 키를 추가하지 않았거나, <code>compose.yaml</code>이 있는 <code>book-api</code> 루트 폴더 밖에서 명령을 실행했습니다.</td></tr><tr><td><code>No module named 'psycopg'</code></td><td><code>psycopg[binary]</code> 설치 후 <code>pip freeze &gt; requirements.txt</code>를 갱신하지 않고 이미지를 빌드했습니다. 목록을 갱신한 뒤 <code>docker compose up -d --build</code>로 재빌드합니다.</td></tr></tbody></table></div>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p27-done</code> 브랜치에서 전체 완성 코드를 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">

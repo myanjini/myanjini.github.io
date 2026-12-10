@@ -22,13 +22,13 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S8-P28-03</span></div>
 <h1>API에 로깅 적용</h1>
 
-<p class="lead">API 전체에 로그 설정을 적용하고, 서비스에서 중요한 사건을 기록합니다. 데이터베이스를 일부러 멈춰 오류 로그를 요청 ID로 찾아봅니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>JSON 로그와 요청 ID를 적용하고, docker compose logs로 요청과 오류를 추적할 수 있습니다.</p></div>
-<ol class="steps"><li><h3>로그 설정 파일과 설정값</h3>
-<p>앞 페이지의 <code>app/logging_config.py</code>를 만들고, <code>app/config.py</code>에 수준 설정을 추가합니다.</p>
+<p class="lead">도서 API 애플리케이션 전반에 구조화 로깅을 적용하고 주요 비즈니스 이벤트를 기록합니다. 이어서 데이터베이스 컨테이너를 의도적으로 중단해 <code>X-Request-ID</code>와 <code>ERROR</code> 로그로 장애 원인을 추적하는 실습을 진행합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>JSON 로그와 요청 ID 미들웨어를 적용하고, <code>docker compose logs</code>로 개별 요청 흐름과 오류 원인을 추적할 수 있습니다.</p></div>
+<ol class="steps"><li><h3>로깅 설정 모듈 작성 및 로그 레벨 설정 추가</h3>
+<p>앞 페이지의 <code>app/logging_config.py</code> 파일을 생성하고, <code>app/config.py</code>의 <code>Settings</code> 클래스에 <code>log_level</code> 필드를 추가합니다.</p>
 <div class="codeblock"><span class="file">app/config.py</span><pre><code>    log_level: str = "INFO"  # DEBUG, INFO, WARNING, ERROR 중 하나</code></pre></div>
-</li><li><h3>main.py 고치기</h3>
-<p>가져오기를 추가하고, 라우터를 연결하기 전에 <code>setup_logging</code>을 부르고, 미들웨어를 바꿉니다.</p>
+</li><li><h3><code>app/main.py</code>에 로거 초기화 및 요청 ID 미들웨어 적용</h3>
+<p>필요한 모듈을 임포트한 뒤, 라우터를 등록하기 전에 <code>setup_logging()</code>을 호출해 루트 로거를 초기화하고 요청 로깅 미들웨어를 적용합니다.</p>
 <div class="codeblock"><span class="file">app/main.py</span><pre><code>import logging
 import time
 import uuid
@@ -36,7 +36,7 @@ import uuid
 from app.logging_config import request_id_var, setup_logging
 ...
 setup_logging(settings.log_level)</code></pre></div>
-<details><summary>app/main.py 전체 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/main.py</span><pre><code>import logging
+<details><summary><code>app/main.py</code> 전체 코드 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/main.py</span><pre><code>import logging
 import time
 import uuid
 
@@ -127,56 +127,56 @@ COVER_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/covers", StaticFiles(directory=COVER_DIR), name="covers")</code></pre></div>
 </div></details>
 
-<p>전체 코드에는 다음 페이지에서 만들 <code>/health</code>도 들어 있습니다. 지금은 미들웨어까지만 바꿔도 됩니다.</p>
-</li><li><h3>서비스에서 사건 기록하기</h3>
-<p>각 파일 위쪽에 <code>logger = logging.getLogger(__name__)</code>를 두면 로거 이름이 모듈 경로(<code>app.services.loans</code>)가 되어 어디서 남긴 로그인지 알 수 있습니다.</p>
+<p>위 전체 코드에는 다음 페이지(<strong>S8-P28-04</strong>)에서 구현할 확장된 <code>/health</code> 엔드포인트도 미리 포함되어 있습니다. 현재 단계에서는 미들웨어 부분까지만 우선 반영해도 무방합니다.</p>
+</li><li><h3>서비스 및 인증 계층에 비즈니스 이벤트 로그 추가</h3>
+<p>각 모듈 상단에 <code>logger = logging.getLogger(__name__)</code>을 선언하면 로거 이름이 모듈 경로(예: <code>app.services.loans</code>)로 자동 설정되어 어느 계층에서 발생한 로그인지 즉시 식별할 수 있습니다.</p>
 <div class="codeblock"><span class="file">app/services/loans.py</span><pre><code>    logger.info("도서 대여", extra={"user_id": user.id, "book_id": book.id, "loan_id": loan.id})</code></pre></div>
 <div class="codeblock"><span class="file">app/routers/auth.py</span><pre><code>    if user is None:
         logger.warning("로그인 실패")  # 입력한 이메일과 비밀번호는 로그에 남기지 않습니다.</code></pre></div>
 
-<p>반납에도 "도서 반납" 로그를 같은 방법으로 넣습니다. <code>commit</code>이 끝난 뒤에 남겨야 실제로 일어난 일만 기록됩니다.</p>
-</li><li><h3>업로드 기록을 로그로 바꾸기</h3>
-<p><code>app/services/covers.py</code>에서 <code>LOG_FILE</code>과 <code>datetime</code> 가져오기를 지우고, <code>import logging</code>과 <code>logger</code>를 추가한 뒤 기록 함수를 바꿉니다.</p>
+<p>도서 반납 처리 함수에도 동일한 방식으로 <code>"도서 반납"</code> 로그를 추가합니다. 이때 반드시 데이터베이스 트랜잭션 <code>commit()</code>이 완료된 직후에 로그를 남겨야 실제로 확정된 비즈니스 이벤트만 기록됩니다.</p>
+</li><li><h3>파일 기반 업로드 기록을 표준 출력 로거로 전환</h3>
+<p><code>app/services/covers.py</code>에서 기존의 로컬 파일 기록용 <code>LOG_FILE</code> 상수와 불필요한 <code>datetime</code> 임포트를 제거하고, <code>import logging</code>과 <code>logger</code>를 선언한 뒤 <code>write_upload_log()</code> 함수를 구조화 로깅으로 변경합니다.</p>
 <div class="codeblock"><span class="file">app/services/covers.py</span><pre><code>def write_upload_log(book_id: int, user_id: int, original_name: str, size: int) -&gt; None:
     """업로드 기록을 로그로 남깁니다."""
     logger.info("표지 업로드", extra={"book_id": book_id, "user_id": user_id,
                                       "original_name": original_name, "size": size})</code></pre></div>
 
-<p>S7-P24 도전 과제로 <code>tests/test_covers.py</code>를 만들었다면 <code>LOG_FILE</code>을 바꾸던 <code>monkeypatch</code> 줄을 지웁니다.</p>
-</li><li><h3>로컬에서 확인</h3>
+<p><strong>S7-P24</strong> 도전 과제로 <code>tests/test_covers.py</code>를 작성했다면, <code>LOG_FILE</code> 경로를 치환하던 <code>monkeypatch</code> 코드는 더 이상 필요하지 않으므로 삭제합니다.</p>
+</li><li><h3>로컬 개발 환경에서 JSON 로그 및 테스트 검증</h3>
 <div class="codeblock term"><pre><code>uvicorn app.main:app --reload</code></pre></div>
 
-<p>서버 시작 메시지부터 JSON 한 줄씩 나옵니다. Swagger UI에서 요청을 보내면 <code>"message": "요청 처리"</code> 로그가 찍히고, 응답 헤더에 <code>x-request-id</code>가 있습니다. <code>pytest</code>도 실행해 모두 통과하는지 확인합니다.</p>
-</li><li><h3>컨테이너에서 요청 추적하기</h3>
+<p>서버 기동 메시지부터 단일 행 JSON 포맷으로 출력되는 것을 확인합니다. Swagger UI에서 API 요청을 전송하면 <code>"message": "요청 처리"</code> 로그가 기록되며, 응답 헤더에 <code>x-request-id</code>가 포함됩니다. <code>pytest</code>도 실행해 전체 테스트가 정상 통과하는지 검증합니다.</p>
+</li><li><h3>컨테이너 환경에서 <code>X-Request-ID</code> 기반 요청 추적</h3>
 <div class="codeblock term"><pre><code>docker compose up -d --build</code></pre></div>
 
-<p>Swagger UI에서 user1으로 일부러 틀린 비밀번호로 한 번 로그인하고, 올바르게 로그인한 뒤 도서를 하나 대여합니다. 대여 응답 헤더의 <code>x-request-id</code>를 복사해 그 요청의 로그만 찾습니다.</p>
+<p>Swagger UI에서 <code>user1</code> 계정으로 의도적으로 틀린 비밀번호로 로그인을 한 번 시도한 뒤, 올바른 비밀번호로 로그인하여 도서 1권을 대여합니다. 대여 응답 헤더의 <code>x-request-id</code> 값을 복사해 해당 요청과 연관된 모든 로그를 필터링합니다.</p>
 <div class="codeblock term"><pre><code>docker compose logs api --no-log-prefix | Select-String 요청ID      # Windows PowerShell
 docker compose logs api --no-log-prefix | grep 요청ID               # macOS</code></pre></div>
 <div class="codeblock term"><pre><code>{"time": "...", "level": "INFO", "logger": "app.services.loans", "message": "도서 대여", "request_id": "ad824d09a715491f", "user_id": 1, "book_id": 1, "loan_id": 2}
 {"time": "...", "level": "INFO", "logger": "app.request", "message": "요청 처리", "request_id": "ad824d09a715491f", "method": "POST", "path": "/loans", "status": 201, "duration_ms": 20.7}</code></pre></div>
 
-<p>서비스의 "도서 대여" 로그와 미들웨어의 "요청 처리" 로그가 같은 ID로 묶였습니다. 로그인 실패는 <code>"level": "WARNING"</code>으로 남고, 입력한 비밀번호는 어디에도 없어야 합니다.</p>
-</li><li><h3>데이터베이스를 멈추고 오류 찾기</h3>
+<p>서비스 계층의 <code>"도서 대여"</code> 로그와 미들웨어 계층의 <code>"요청 처리"</code> 로그가 동일한 <code>request_id</code>로 연결된 것을 확인할 수 있습니다. 또한 앞서 실패한 로그인 시도는 <code>"level": "WARNING"</code>으로 기록되며, 입력했던 비밀번호 문자열은 로그 어디에도 남지 않아야 합니다.</p>
+</li><li><h3>데이터베이스 중단 시뮬레이션 및 <code>ERROR</code> 로그 추적</h3>
 <div class="codeblock term"><pre><code>docker compose stop db</code></pre></div>
 
-<p>브라우저에서 <code>/books</code>를 열면 <code>Internal Server Error</code>가 나옵니다. 최근 로그에서 ERROR를 찾습니다.</p>
+<p>브라우저에서 <code>/books</code> 엔드포인트를 호출하면 <code>Internal Server Error</code>(500)가 발생합니다. 최근 1분 이내의 컨테이너 로그에서 <code>ERROR</code> 레벨 로그를 검색합니다.</p>
 <div class="codeblock term"><pre><code>docker compose logs api --no-log-prefix --since 1m | Select-String ERROR     # Windows PowerShell
 docker compose logs api --no-log-prefix --since 1m | grep ERROR              # macOS</code></pre></div>
 <div class="codeblock term"><pre><code>{"time": "...", "level": "ERROR", "logger": "app.request", "message": "처리하지 못한 오류", "request_id": "...",
  "method": "GET", "path": "/books", "duration_ms": ..., "status": 500,
  "error": "Traceback (most recent call last): ... sqlalchemy.exc.OperationalError: (psycopg.OperationalError) ..."}</code></pre></div>
 
-<p>어떤 요청(<code>GET /books</code>)에서 무슨 오류(데이터베이스 연결 실패)가 났는지 로그 한 줄로 알 수 있습니다. 확인했으면 데이터베이스를 다시 시작합니다.</p>
+<p>어떤 요청(<code>GET /books</code>)에서 어떤 예외(PostgreSQL 연결 실패)가 발생했는지 단일 JSON 로그 라인만으로 즉시 진단할 수 있습니다. 확인을 마친 뒤 중지했던 데이터베이스 컨테이너를 다시 시작합니다.</p>
 <div class="codeblock term"><pre><code>docker compose start db</code></pre></div>
 </li></ol>
 
 <h2>확인 체크리스트</h2>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>로컬과 컨테이너 모두에서 로그가 JSON 한 줄씩 나온다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>응답 헤더에 X-Request-ID가 있고, 그 ID로 한 요청의 로그를 모아 볼 수 있다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>로그인 실패 로그에 이메일과 비밀번호가 없다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>데이터베이스를 멈췄을 때 ERROR 로그에서 경로와 오류 내용을 찾았다.</span></label></li></ul>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>로컬 실행과 컨테이너 실행 모두에서 로그가 단일 행 JSON 형식으로 출력된다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>응답 헤더에 <code>X-Request-ID</code>가 반환되며, 해당 ID로 단일 요청의 전체 로그를 필터링할 수 있다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>로그인 실패 <code>WARNING</code> 로그에 이메일과 비밀번호 등 민감정보가 포함되지 않는다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span><code>db</code> 컨테이너를 중지했을 때 <code>ERROR</code> 로그에서 요청 경로와 상세 스택 트레이스를 확인했다.</span></label></li></ul>
 
 <h2>문제 해결</h2>
-<div class="table-wrap"><table><thead><tr><th>증상</th><th>원인과 해결</th></tr></thead><tbody><tr><td><code>KeyError: "Attempt to overwrite 'filename' in LogRecord"</code></td><td><code>extra</code>에 <code>filename</code>, <code>name</code>, <code>message</code>처럼 로그 기록이 원래 쓰는 이름을 넣었습니다. <code>original_name</code>처럼 다른 이름을 씁니다.</td></tr><tr><td>로그가 JSON이 아니라 글자로 나옴</td><td><code>setup_logging</code>을 부르지 않았거나, 라우터를 가져오기 전에 다른 곳에서 로그 설정을 했습니다.</td></tr><tr><td>모든 로그의 request_id가 <code>-</code></td><td>미들웨어를 등록하지 않았습니다. 서버 시작 메시지처럼 요청 밖의 로그는 <code>-</code>가 맞습니다.</td></tr><tr><td>로그가 늦게 보임</td><td>Dockerfile의 <code>PYTHONUNBUFFERED=1</code>이 빠졌습니다.</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p28-done</code> 브랜치에 있습니다.</p></div>
+<div class="table-wrap"><table><thead><tr><th>발생 증상</th><th>원인 및 해결 방법</th></tr></thead><tbody><tr><td><code>KeyError: "Attempt to overwrite 'filename' in LogRecord"</code></td><td><code>extra</code> 딕셔너리에 <code>filename</code>, <code>name</code>, <code>message</code> 등 Python <code>LogRecord</code>의 예약 속성과 겹치는 키 이름을 전달했습니다. <code>original_name</code>처럼 충돌하지 않는 키 이름을 사용합니다.</td></tr><tr><td>로그가 JSON이 아닌 일반 텍스트 형식으로 출력됨</td><td><code>setup_logging()</code>을 호출하지 않았거나, 라우터 임포트 이전에 다른 서드파티 모듈이 기본 로깅 핸들러를 먼저 초기화했습니다.</td></tr><tr><td>모든 로그의 <code>request_id</code> 값이 <code>-</code>로 표시됨</td><td>요청 ID 미들웨어를 등록하지 않았거나 미들웨어 외부에서 발생한 로그입니다. 서버 기동·종료처럼 HTTP 요청 컨텍스트 밖에서 남기는 로그는 <code>-</code>로 표시되는 것이 정상입니다.</td></tr><tr><td>컨테이너 로그가 즉시 출력되지 않고 지연됨</td><td><code>Dockerfile</code>에 <code>ENV PYTHONUNBUFFERED=1</code> 설정이 누락되어 Python 표준 출력 버퍼링이 동작하고 있습니다.</td></tr></tbody></table></div>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p28-done</code> 브랜치에서 전체 완성 코드를 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">
