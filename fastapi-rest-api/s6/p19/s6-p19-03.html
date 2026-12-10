@@ -22,8 +22,8 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S6-P19-03</span></div>
 <h1>서비스 계층 적용</h1>
 
-<p class="lead">도서 API를 세 계층으로 나누고 재고 기능을 추가합니다. 마지막에는 일부러 오류를 내서 트랜잭션이 정말 "전부 아니면 전무"로 동작하는지 눈으로 확인합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>라우터, 서비스, 저장소를 분리하고, 도서 등록과 재고 기록을 하나의 트랜잭션으로 처리할 수 있습니다.</p></div>
+<p class="lead">도서 API를 세 계층으로 나누고 재고 기능을 더합니다. 마지막에는 일부러 오류를 내서 트랜잭션이 정말 "전부 아니면 전무"로 작동하는지 눈으로 확인합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>라우터, 서비스, 저장소를 나누고, 도서 등록과 재고 기록을 하나의 트랜잭션으로 처리할 수 있습니다.</p></div>
 <ol class="steps"><li><h3>모델에 재고와 재고 기록 추가</h3>
 <p>서버를 끄고 <code>app/models.py</code>를 고칩니다. 가져오기에 <code>func</code>를 더하고, <code>Book</code>의 <code>owner_id</code> 아래에 두 줄을, 파일 맨 아래에 <code>StockLog</code>를 추가합니다.</p>
 <div class="codeblock"><span class="file">app/models.py</span><pre><code>from sqlalchemy import ForeignKey, String, func</code></pre></div>

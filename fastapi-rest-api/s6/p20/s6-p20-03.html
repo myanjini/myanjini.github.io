@@ -23,7 +23,7 @@
 <h1>업로드 API 구현</h1>
 
 <p class="lead">표지 이미지 업로드 API를 만들고, 허용하지 않는 형식과 너무 큰 파일이 정말 막히는지 확인합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>확장자와 크기를 검사하고 새 이름으로 저장하는 업로드 API를 만들고, StaticFiles로 파일을 내보낼 수 있습니다.</p></div>
+<div class="goal"><p><strong>실습 목표</strong>확장자와 크기를 검사해 새 이름으로 저장하는 업로드 API를 만들고, StaticFiles로 파일을 내보낼 수 있습니다.</p></div>
 <ol class="steps"><li><h3>설정, 모델, 스키마</h3>
 <p>서버를 끄고 세 파일에 한 줄씩 추가합니다.</p>
 <div class="codeblock"><span class="file">app/config.py</span><pre><code>    upload_dir: str = "uploads"  # 올린 파일을 저장할 폴더</code></pre></div>
@@ -78,7 +78,7 @@ def remove_cover(cover_url: str | None) -&gt; None:
 
 <p><code>LOG_FILE</code>은 다음 페이지에서 기록 파일의 위치로 씁니다.</p>
 </li><li><h3>서비스에 업로드 추가</h3>
-<p><code>app/services/books.py</code> 맨 위에 <code>from fastapi import UploadFile</code>와 <code>from app.services import covers</code>를 추가하고, 맨 아래에 앞 페이지의 <code>upload_cover</code>를 추가합니다. <code>delete_book</code>의 <code>db.commit()</code> 아래에는 표지 파일을 지우는 줄을 넣습니다.</p>
+<p><code>app/services/books.py</code> 맨 위에 <code>from fastapi import UploadFile</code>과 <code>from app.services import covers</code>를 추가하고, 맨 아래에 앞 페이지의 <code>upload_cover</code>를 추가합니다. <code>delete_book</code>의 <code>db.commit()</code> 아래에는 표지 파일을 지우는 줄을 넣습니다.</p>
 <div class="codeblock"><span class="file">app/services/books.py</span><pre><code>    book_repo.delete(db, book)  # 재고 기록도 함께 지워집니다(cascade).
     db.commit()
     covers.remove_cover(book.cover_url)</code></pre></div>
