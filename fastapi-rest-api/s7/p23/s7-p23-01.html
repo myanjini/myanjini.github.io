@@ -23,16 +23,16 @@
 <h1>fixture와 테스트 격리</h1>
 <div class="goal"><p><strong>이 파트의 학습 목표</strong>fixture와 의존성 재정의로 테스트를 서로 격리할 수 있습니다.</p></div>
 
-<p class="lead">좋은 테스트는 언제, 어디서, 몇 번을 실행해도 같은 결과를 냅니다. 이를 위해 테스트를 서로 떼어 놓는 방법과, 그 도구인 fixture를 배웁니다.</p>
+<p class="lead">신뢰할 수 있는 자동화 테스트는 언제, 어떤 환경에서, 몇 번을 반복 실행하더라도 항상 결정적(Deterministic)으로 동일한 결과를 반환해야 합니다. 이를 달성하기 위한 <strong>테스트 격리(Test Isolation)</strong> 원칙과 <code>pytest</code>의 핵심 기능인 <strong>fixture</strong>를 학습합니다.</p>
 
-<h2>테스트 격리</h2>
-<p>앞 파트의 테스트는 개발용 데이터베이스를 함께 썼기 때문에 서로 영향을 주었습니다.</p>
-<div class="table-wrap"><table><thead><tr><th>문제</th><th>앞 파트에서 본 모습</th></tr></thead><tbody><tr><td>앞선 실행이 남긴 데이터</td><td>두 번째 실행에서 같은 ISBN 때문에 409</td></tr><tr><td>미리 있어야 하는 데이터</td><td>user1과 1번 저자가 없는 컴퓨터에서는 실패</td></tr><tr><td>개발 데이터 오염</td><td>실행할 때마다 "테스트 도서"가 쌓임</td></tr><tr><td>느슨한 검증</td><td>도서가 몇 권 있을지 몰라 <code>total &gt;= 0</code>으로만 검사</td></tr></tbody></table></div>
+<h2>공유 상태 문제와 테스트 격리(Test Isolation)</h2>
+<p>앞 파트(<strong>S7-P22</strong>)의 테스트는 로컬 개발용 SQLite 데이터베이스를 그대로 공유했기 때문에 테스트 간 간섭과 환경 의존성 문제가 발생했습니다.</p>
+<div class="table-wrap"><table><thead><tr><th>발생 문제</th><th>S7-P22에서 나타난 구체적 현상</th></tr></thead><tbody><tr><td>이전 실행의 상태 잔존</td><td>첫 실행에서 등록된 동일 ISBN 레코드 때문에 두 번째 실행에서 <code>409 Conflict</code> 오류 발생</td></tr><tr><td>사전 데이터 의존성</td><td><code>user1</code> 계정과 <code>1</code>번 저자가 미리 생성되어 있지 않은 신규 PC나 CI 서버에서는 즉시 실패</td></tr><tr><td>개발 환경 데이터 오염</td><td>테스트를 실행할 때마다 개발용 <code>books.db</code>에 <code>"테스트 도서"</code> 레코드가 계속 누적</td></tr><tr><td>불확정적 느슨한 단언</td><td>기존 도서 건수를 예측할 수 없어 <code>total == 0</code> 대신 <code>total &gt;= 0</code>처럼 느슨하게 검증</td></tr></tbody></table></div>
 
-<p>해결 방법은 <strong>테스트마다 빈 데이터베이스를 새로 만들고, 테스트가 끝나면 버리는 것</strong>입니다. 이렇게 테스트끼리 영향을 주지 않게 하는 것을 <strong>테스트 격리</strong>라고 합니다. 격리된 테스트는 실행 순서를 바꿔도, 하나만 골라 실행해도 결과가 같습니다.</p>
+<p>근본적인 해결책은 <strong>각 테스트 함수가 실행되기 직전에 깨끗한 빈 데이터베이스 스키마를 새로 생성하고, 테스트가 종료되면 즉시 파기하는 것</strong>입니다. 이처럼 각 테스트가 외부 환경이나 다른 테스트의 실행 결과에 전혀 영향을 주지 않고 독립적으로 수행되도록 보장하는 설계를 <strong>테스트 격리(Test Isolation)</strong>라고 합니다. 격리된 테스트 스위트는 실행 순서를 무작위로 섞거나 특정 테스트 하나만 단독으로 실행해도 항상 동일한 결과를 보장합니다.</p>
 
-<h2>fixture</h2>
-<p><strong>fixture</strong>는 테스트에 필요한 준비물을 만들어 주는 함수입니다. 테스트 함수의 매개변수에 fixture 이름을 적으면 pytest가 테스트 전에 그 함수를 실행해 결과를 넣어 줍니다. S3의 의존성 주입과 같은 생각입니다.</p>
+<h2><code>pytest</code> fixture의 개념과 생명주기(<code>yield</code>)</h2>
+<p><strong>fixture</strong>는 테스트 실행에 필요한 사전 조건(데이터베이스 세션, 테스트 클라이언트, 인증 헤더 등)을 준비하고 종료 후 정리하는 재사용 가능한 함수입니다. 테스트 함수의 매개변수에 fixture 이름을 선언하면 <code>pytest</code>가 실행 시점에 해당 fixture를 먼저 호출해 반환 값을 자동으로 주입합니다. 이는 <strong>S3</strong>에서 학습한 FastAPI의 의존성 주입(<code>Depends</code>)과 동일한 설계 개념입니다.</p>
 <div class="codeblock"><pre><code>import pytest
 
 
@@ -46,15 +46,15 @@ def numbers():
 def test_sum(numbers):  # 매개변수 이름 = fixture 이름
     assert sum(numbers) == 6</code></pre></div>
 
-<p><code>yield</code> 앞은 준비, 뒤는 정리입니다. <code>get_db</code>가 세션을 열고 닫던 것과 같은 모양입니다. fixture는 다른 fixture를 매개변수로 받을 수도 있어, 준비물을 쌓아 올릴 수 있습니다.</p>
+<p><code>yield</code> 키워드를 기준으로 앞부분은 테스트 실행 전 초기화(Setup) 단계이고, 뒷부분은 테스트 종료 후 자원 해제(Teardown) 단계입니다. <strong>S3</strong>의 <code>get_db()</code>가 데이터베이스 세션을 열고 <code>finally</code>에서 닫던 구조와 완전히 같습니다. 또한 하나의 fixture가 다른 fixture를 매개변수로 주입받아 계층적으로 조합할 수도 있습니다.</p>
 
-<h2>fixture의 범위</h2>
-<div class="table-wrap"><table><thead><tr><th>scope</th><th>몇 번 만드나요</th><th>어디에 쓰나요</th></tr></thead><tbody><tr><td><code>function</code>(기본값)</td><td>테스트 함수마다 새로</td><td>데이터베이스처럼 테스트가 바꾸는 준비물. 이 과정은 모두 이 범위를 씁니다.</td></tr><tr><td><code>module</code></td><td>테스트 파일마다 한 번</td><td>만드는 데 오래 걸리고 테스트가 바꾸지 않는 준비물</td></tr><tr><td><code>session</code></td><td>pytest 실행 전체에서 한 번</td><td>외부 서버 연결처럼 가장 무거운 준비물</td></tr></tbody></table></div>
+<h2>fixture 유효 범위(<code>scope</code>) 선택 기준</h2>
+<div class="table-wrap"><table><thead><tr><th><code>scope</code> 설정</th><th>생성 및 정리 주기</th><th>주요 활용 대상</th></tr></thead><tbody><tr><td><code>function</code> (기본값)</td><td>개별 테스트 함수가 실행될 때마다 매번 새로 생성·정리</td><td>데이터베이스 테이블·세션처럼 테스트 실행 중 상태가 변경되는 자원. 본 과정의 모든 fixture는 이 기본 범위를 사용합니다.</td></tr><tr><td><code>module</code></td><td>하나의 테스트 파일(<code>.py</code>) 내에서 최초 1회만 생성·공유</td><td>초기화 비용이 크고 테스트 실행 중 상태가 변하지 않는 읽기 전용 데이터</td></tr><tr><td><code>session</code></td><td>전체 <code>pytest</code> 실행 프로세스 동안 단 1회만 생성·공유</td><td>외부 컨테이너 연결이나 무거운 초기화 작업이 필요한 전역 인프라 자원</td></tr></tbody></table></div>
 
-<p>범위를 넓히면 빨라지지만 테스트끼리 준비물을 함께 쓰게 되어 격리가 약해집니다. 처음에는 기본값(function)을 쓰고, 정말 느릴 때만 넓힙니다.</p>
+<p><code>scope</code> 범위를 넓히면 테스트 전체 실행 시간은 단축되지만 여러 테스트가 동일한 자원을 공유하게 되어 격리 수준이 약화됩니다. 따라서 기본값인 <code>function</code> 범위를 우선 적용해 완벽한 격리를 유지하고, 초기화 병목이 심각한 경우에만 제한적으로 범위를 확장합니다.</p>
 
-<h2>conftest.py</h2>
-<p>여러 테스트 파일이 함께 쓰는 fixture는 <code>tests/conftest.py</code>에 둡니다. pytest가 이 파일을 자동으로 읽으므로 테스트 파일에서 따로 가져오지 않아도 됩니다.</p>
+<h2>공용 fixture 모듈: <code>tests/conftest.py</code></h2>
+<p>여러 테스트 파일에서 공통으로 사용하는 fixture들은 <code>tests/conftest.py</code> 파일에 정의합니다. <code>pytest</code>는 테스트 실행 시 <code>conftest.py</code>를 자동으로 인식해 로드하므로, 개별 테스트 파일에서 별도의 <code>import</code> 구문 없이도 매개변수 이름만으로 공용 fixture를 즉시 주입받을 수 있습니다.</p>
 
 </main>
 <footer class="pager">

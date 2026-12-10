@@ -22,17 +22,17 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S7-P24-02</span></div>
 <h1>인증 테스트 작성</h1>
 
-<p class="lead">인증과 권한 테스트를 작성합니다. 같은 모양의 테스트를 값만 바꿔 여러 번 실행하는 parametrize도 함께 씁니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>사용자별 헤더를 준비하는 fixture로 401, 403, 토큰 재발급 테스트를 작성할 수 있습니다.</p></div>
-<ol class="steps"><li><h3>conftest.py 고치기</h3>
-<p>가져오기 두 줄을 고치고, 맨 아래의 <code>auth_headers</code>를 앞 페이지의 <code>make_user</code>와 새 <code>auth_headers</code>로 바꿉니다.</p>
+<p class="lead"><code>make_user</code> 팩토리 fixture를 활용해 인증(<code>401</code>), 권한 제어(<code>403</code>), 리프레시 토큰 회전 및 로그아웃 무효화를 검증하는 테스트 스위트를 작성합니다. 입력 값만 달라지는 반복 테스트를 간결하게 통합하는 <code>@pytest.mark.parametrize</code> 데코레이터도 함께 적용합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>팩토리 fixture와 <code>parametrize</code>를 활용해 <code>401</code>, <code>403</code>, 관리자 권한, 토큰 재발급 및 로그아웃 검증 테스트를 작성할 수 있습니다.</p></div>
+<ol class="steps"><li><h3><code>tests/conftest.py</code>에 <code>make_user</code> fixture 추가</h3>
+<p><code>tests/conftest.py</code> 상단의 임포트 두 줄을 갱신하고, 파일 하단의 기존 <code>auth_headers</code> 정의를 앞 페이지(<strong>S7-P24-01</strong>)에서 설계한 <code>make_user</code>와 새 <code>auth_headers</code>로 교체합니다.</p>
 <div class="codeblock"><span class="file">tests/conftest.py</span><pre><code>from sqlalchemy import create_engine, select
 
 from app.models import Author, User</code></pre></div>
 
-<p>바꾼 뒤 <code>pytest</code>를 실행해 도서 테스트 10개가 그대로 통과하는지 먼저 확인합니다.</p>
-</li><li><h3>값만 다른 테스트를 하나로: parametrize</h3>
-<p>"토큰 없음"과 "위조한 토큰"은 보내는 헤더와 기대하는 오류 코드만 다르고 나머지는 같습니다. 이럴 때 <code>@pytest.mark.parametrize</code>로 값 목록을 주면 pytest가 값마다 테스트를 한 번씩 실행합니다.</p>
+<p>수정 후 <code>pytest</code>를 실행해 기존 10개 테스트가 영향 없이 모두 통과하는지 먼저 검증합니다.</p>
+</li><li><h3>데이터 주도 테스트: <code>@pytest.mark.parametrize</code></h3>
+<p>"인증 헤더 없음"과 "위조된 JWT 토큰 전송"은 요청 헤더와 기대하는 에러 코드만 다를 뿐 테스트 절차와 단언 구조가 완전히 동일합니다. 이처럼 로직은 같고 입력·기대값 쌍만 다른 케이스는 <code>@pytest.mark.parametrize</code> 데코레이터로 매개변수 목록을 전달하면 <code>pytest</code>가 각 조합마다 독립된 테스트 케이스로 자동 확장해 실행합니다.</p>
 <div class="codeblock"><pre><code>@pytest.mark.parametrize("headers, code", [
     ({}, "NOT_AUTHENTICATED"),                                     # 헤더 없음
     ({"Authorization": "Bearer abc.def.ghi"}, "INVALID_TOKEN"),    # 위조한 토큰
@@ -40,11 +40,11 @@ from app.models import Author, User</code></pre></div>
 def test_create_book_without_valid_token_returns_401(client, author_id, headers, code):
     ...</code></pre></div>
 
-<p>실행 결과에는 <code>test_create_book_without_valid_token_returns_401[headers0-NOT_AUTHENTICATED]</code>처럼 값마다 따로 표시됩니다.</p>
-</li><li><h3>인증 테스트 작성</h3>
-<p><code>tests/test_auth.py</code>를 만듭니다. 아래 표의 테스트를 먼저 직접 써 보고, 막히면 펼쳐 봅니다.</p>
-<div class="table-wrap"><table><thead><tr><th>테스트 이름</th><th>시험할 내용</th></tr></thead><tbody><tr><td><code>test_signup_does_not_return_password</code></td><td>가입 응답에 password와 hashed_password가 없다.</td></tr><tr><td><code>test_signup_with_duplicate_email_returns_409</code></td><td>대소문자만 다른 이메일로 다시 가입하면 409</td></tr><tr><td><code>test_login_with_wrong_password_returns_401</code></td><td>틀린 비밀번호로 로그인하면 401, INVALID_CREDENTIALS</td></tr><tr><td><code>test_me_with_token</code></td><td>토큰으로 /auth/me를 부르면 내 이메일</td></tr><tr><td><code>test_create_book_without_valid_token_returns_401</code></td><td>위의 parametrize 테스트</td></tr><tr><td><code>test_update_others_book_returns_403</code></td><td>다른 사람이 수정하면 403</td></tr><tr><td><code>test_admin_can_update_others_book</code></td><td>관리자는 수정할 수 있음</td></tr><tr><td><code>test_refresh_token_can_be_used_only_once</code></td><td>첫 재발급은 200이고 새 리프레시 토큰을 받으며, 같은 토큰으로 두 번째는 401</td></tr><tr><td><code>test_logout_blocks_refresh</code></td><td>로그아웃 204 뒤에 재발급하면 401</td></tr></tbody></table></div>
-<details><summary>tests/test_auth.py 전체 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">tests/test_auth.py</span><pre><code>import pytest
+<p>터미널 실행 리포트에는 <code>test_create_book_without_valid_token_returns_401[headers0-NOT_AUTHENTICATED]</code>처럼 각 매개변수 케이스별 결과가 개별 항목으로 출력됩니다.</p>
+</li><li><h3><code>tests/test_auth.py</code> 작성</h3>
+<p><code>tests/test_auth.py</code> 파일을 생성합니다. 아래 명세 표의 테스트 이름과 검증 조건만 보고 먼저 직접 작성해 본 뒤, 정답 코드와 비교해 보세요.</p>
+<div class="table-wrap"><table><thead><tr><th>테스트 함수 이름</th><th>검증할 시나리오 및 기대 결과</th></tr></thead><tbody><tr><td><code>test_signup_does_not_return_password</code></td><td>회원가입 성공(<code>201</code>) 시 응답 본문에 평문 <code>password</code>와 <code>hashed_password</code> 필드가 노출되지 않는다.</td></tr><tr><td><code>test_signup_with_duplicate_email_returns_409</code></td><td>대소문자만 다른 동일 이메일로 중복 가입을 시도하면 <code>409 Conflict</code>를 반환한다.</td></tr><tr><td><code>test_login_with_wrong_password_returns_401</code></td><td>틀린 비밀번호로 로그인하면 <code>401</code>과 에러 코드 <code>INVALID_CREDENTIALS</code>를 반환한다.</td></tr><tr><td><code>test_me_with_token</code></td><td>유효한 액세스 토큰으로 <code>GET /auth/me</code>를 호출하면 <code>200</code>과 가입 이메일을 반환한다.</td></tr><tr><td><code>test_create_book_without_valid_token_returns_401</code></td><td><code>parametrize</code>를 사용해 헤더 누락(<code>NOT_AUTHENTICATED</code>)과 위조 토큰(<code>INVALID_TOKEN</code>) 모두 <code>401</code>로 차단한다.</td></tr><tr><td><code>test_update_others_book_returns_403</code></td><td>일반 사용자가 타인 소유의 도서를 수정하려 하면 <code>403 Forbidden</code>으로 차단한다.</td></tr><tr><td><code>test_admin_can_update_others_book</code></td><td><code>admin</code> 역할 사용자는 타인 소유의 도서도 <code>200</code>으로 정상 수정할 수 있다.</td></tr><tr><td><code>test_refresh_token_can_be_used_only_once</code></td><td>첫 번째 토큰 재발급은 <code>200</code>과 함께 회전된 새 리프레시 토큰을 반환하고, 이미 사용된 기존 리프레시 토큰으로 재요청하면 <code>401</code>로 차단한다.</td></tr><tr><td><code>test_logout_blocks_refresh</code></td><td>로그아웃(<code>204</code>) 처리 이후 해당 리프레시 토큰으로 재발급을 요청하면 <code>401</code>로 차단한다.</td></tr></tbody></table></div>
+<details><summary><code>tests/test_auth.py</code> 전체 코드 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">tests/test_auth.py</span><pre><code>import pytest
 
 from tests.helpers import create_book
 
@@ -121,24 +121,24 @@ def test_logout_blocks_refresh(client, make_user):
     response = client.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
     assert response.status_code == 401</code></pre></div>
 </div></details>
-</li><li><h3>실행</h3>
+</li><li><h3>전체 테스트 실행</h3>
 <div class="codeblock term"><pre><code>pytest -v</code></pre></div>
 
-<p>도서 10개와 인증 10개(parametrize가 2개로 나뉨)를 합쳐 <code>20 passed</code>가 나와야 합니다. 테스트 하나에 사용자를 여러 명 만들어도 다음 테스트에는 남지 않습니다.</p>
-</li><li><h3>테스트가 정말 잡아내는지 확인</h3>
-<p>테스트가 항상 통과하기만 한다면 정말 검사하고 있는지 알 수 없습니다. <code>app/services/books.py</code>의 <code>check_can_modify</code>에서 <code>raise</code> 줄 앞에 <code>return</code>을 넣어 권한 검사를 일부러 망가뜨리고 실행해 봅니다.</p>
+<p>기존 테스트 10개와 새로 추가한 인증 테스트 10개(<code>parametrize</code> 2개 케이스 포함)를 합쳐 총 <code>20 passed</code>가 출력되어야 합니다. 하나의 테스트 함수 내부에서 <code>make_user</code>로 여러 계정을 생성하더라도 테스트 종료 시 <code>db_session</code>이 초기화되므로 다음 테스트에 전혀 영향을 주지 않습니다.</p>
+</li><li><h3>변이 테스트(Mutation Testing)로 테스트 신뢰성 검증</h3>
+<p>항상 <code>PASSED</code>만 출력하는 테스트는 실제로 결함을 검출하고 있는지 확신하기 어렵습니다. <code>app/services/books.py</code>의 <code>check_can_modify()</code> 함수에서 <code>raise AppError(...)</code> 직전에 임시로 <code>return</code> 문을 삽입해 인가 검사를 의도적으로 무력화한 뒤 <code>pytest</code>를 실행해 봅니다.</p>
 <div class="codeblock"><pre><code>def check_can_modify(book: Book, user: User) -&gt; None:
     if user.role == "admin" or book.owner_id == user.id:
         return
     return  # 일부러 망가뜨림
     raise AppError(403, "FORBIDDEN", "이 도서를 수정하거나 삭제할 권한이 없습니다.")</code></pre></div>
 
-<p><code>test_update_others_book_returns_403</code>이 <code>assert 200 == 403</code>으로 실패하면 테스트가 제 역할을 하는 것입니다. 넣었던 줄을 지웁니다.</p>
+<p><code>test_update_others_book_returns_403</code>이 <code>assert 200 == 403</code>으로 즉시 실패한다면 작성한 보안 테스트가 결함을 정확히 잡아내고 있다는 증거입니다. 검증을 마친 뒤 임시로 추가한 <code>return</code> 줄을 반드시 삭제합니다.</p>
 </li></ol>
 
 <h2>확인 체크리스트</h2>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>make_user로 한 테스트 안에서 사용자를 여럿 만들 수 있다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>401, 403, 관리자, 토큰 재발급, 로그아웃 테스트가 모두 통과한다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>권한 검사를 망가뜨리면 테스트가 실패하는 것을 확인하고 되돌렸다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p24-done</code> 브랜치에 있습니다.</p></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span><code>make_user</code> 팩토리 fixture를 이용해 단일 테스트 내에서 역할이 다른 여러 사용자를 생성할 수 있다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span><code>401</code>, <code>403</code>, 관리자 권한, 리프레시 토큰 1회용 회전, 로그아웃 차단 테스트 20개가 모두 통과한다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>인가 검증 로직을 의도적으로 비활성화했을 때 테스트가 실패하는 것을 확인하고 원상 복구했다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p24-done</code> 브랜치에서 전체 완성 코드를 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">

@@ -22,13 +22,13 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S7-P24-03</span></div>
 <h1>커버리지 측정</h1>
 
-<p class="lead">테스트를 20개 썼는데, 코드의 어디까지 시험했을까요? 테스트가 실행한 줄과 실행하지 않은 줄을 세어 주는 커버리지를 측정합니다.</p>
+<p class="lead">20개의 테스트 케이스가 통과했지만, 애플리케이션 전체 코드 중 실제로 검증된 영역과 아직 한 번도 실행되지 않은 사각지대는 어디일까요? 테스트 실행 구문 비율을 정량화해 주는 <strong>코드 커버리지(Code Coverage)</strong> 측정 도구를 활용합니다.</p>
 
-<h2>커버리지 측정</h2>
+<h2><code>pytest-cov</code> 설치 및 터미널 리포트 출력</h2>
 <div class="codeblock term"><pre><code>pip install pytest-cov
 pytest --cov=app --cov-report=term-missing</code></pre></div>
 
-<p><code>--cov=app</code>은 <code>app</code> 폴더의 코드를 측정하라는 뜻이고, <code>--cov-report=term-missing</code>은 실행되지 않은 줄 번호까지 터미널에 보여 달라는 뜻입니다. 결과는 다음과 비슷합니다(빈 파일은 줄였습니다).</p>
+<p><code>--cov=app</code> 옵션은 측정 대상을 <code>app</code> 패키지로 지정하고, <code>--cov-report=term-missing</code> 옵션은 테스트 도중 한 번도 실행되지 않은 코드의 정확한 줄 번호(<code>Missing</code>)를 터미널 표에 함께 출력합니다.</p>
 <div class="codeblock term"><pre><code>Name                           Stmts   Miss  Cover   Missing
 ------------------------------------------------------------
 app/config.py                     11      0   100%
@@ -48,20 +48,20 @@ app/services/covers.py            33     17    48%   20-28, 33-35, 41, 46-49
 app/services/loans.py             35     25    29%   15-28, 32-44, 48
 ------------------------------------------------------------
 TOTAL                            596    125    79%</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>열</th><th>뜻</th></tr></thead><tbody><tr><td>Stmts</td><td>실행할 수 있는 문장 수</td></tr><tr><td>Miss</td><td>테스트 중에 한 번도 실행되지 않은 문장 수</td></tr><tr><td>Cover</td><td>실행된 비율</td></tr><tr><td>Missing</td><td>실행되지 않은 줄 번호. 내 코드와 줄 번호가 조금 다를 수 있습니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>리포트 컬럼</th><th>의미 및 해석</th></tr></thead><tbody><tr><td><code>Stmts</code></td><td>모듈 내 실행 가능한 전체 Python 구문(Statement) 수</td></tr><tr><td><code>Miss</code></td><td>테스트 스위트 실행 동안 단 한 번도 실행되지 않은 미실행 구문 수</td></tr><tr><td><code>Cover</code></td><td>구문 커버리지 백분율 (<code>(Stmts - Miss) / Stmts</code>)</td></tr><tr><td><code>Missing</code></td><td>미실행 구문이 위치한 소스 코드 줄 번호 범위(개인 코드 구조에 따라 줄 번호는 다소 다를 수 있음)</td></tr></tbody></table></div>
 
-<h2>보고서 읽기</h2>
-<div class="table-wrap"><table><thead><tr><th>파일</th><th>낮은 이유</th><th>어떻게 볼까요</th></tr></thead><tbody><tr><td><code>services/loans.py</code> 29%</td><td>대여 테스트를 아직 쓰지 않았습니다.</td><td>가장 먼저 채울 곳입니다. 트랜잭션과 권한 검사가 모두 들어 있는 중요한 코드입니다.</td></tr><tr><td><code>services/covers.py</code> 48%</td><td>업로드 테스트가 없습니다.</td><td>파일을 다루므로 테스트용 임시 폴더가 필요합니다.</td></tr><tr><td><code>routers/authors.py</code> 48%</td><td>저자 API를 거치지 않고 저자를 데이터베이스에 바로 넣었습니다.</td><td>필요하면 저자 API 테스트를 더합니다.</td></tr><tr><td><code>database.py</code> 53%</td><td>테스트에서는 <code>get_db</code>를 바꿔 끼웠으므로 원래 <code>get_db</code>는 실행되지 않습니다.</td><td>의도한 결과입니다.</td></tr><tr><td><code>make_admin.py</code> 0%</td><td>명령줄 도구라 API 테스트가 부르지 않습니다.</td><td>의도한 결과입니다.</td></tr></tbody></table></div>
+<h2>모듈별 커버리지 진단 및 우선순위 판단</h2>
+<div class="table-wrap"><table><thead><tr><th>대상 모듈 및 수치</th><th>낮게 측정된 원인</th><th>후속 조치 판단</th></tr></thead><tbody><tr><td><code>services/loans.py</code> (29%)</td><td>도서 대여·반납 엔드포인트에 대한 통합 테스트가 아직 작성되지 않았습니다.</td><td><strong>최우선 보완 대상</strong>입니다. 재고 차감 트랜잭션과 예외 분기(품절, 중복 대여 등)가 집중된 핵심 비즈니스 로직입니다.</td></tr><tr><td><code>services/covers.py</code> (48%)</td><td>표지 이미지 업로드 API 테스트가 누락되었습니다.</td><td>파일 시스템 I/O를 수반하므로 테스트 격리를 위해 임시 디렉터리(<code>tmp_path</code>)를 활용해 보완합니다.</td></tr><tr><td><code>routers/authors.py</code> (48%)</td><td><code>author_id</code> fixture가 API 호출 대신 ORM으로 직접 DB에 레코드를 삽입했습니다.</td><td>저자 CRUD 엔드포인트 검증이 필요할 때 추가 테스트를 작성합니다.</td></tr><tr><td><code>database.py</code> (53%)</td><td>테스트 환경에서는 <code>dependency_overrides</code>로 <code>get_db</code>를 인메모리 세션 함수로 교체했기 때문입니다.</td><td>정상적인 의도된 결과이므로 별도 조치가 불필요합니다.</td></tr><tr><td><code>make_admin.py</code> (0%)</td><td>웹 API가 아닌 운영자용 CLI 스크립트이므로 HTTP 테스트에서 호출되지 않습니다.</td><td>의도된 결과이므로 API 테스트 범위에서 제외해도 무방합니다.</td></tr></tbody></table></div>
 
-<h2>HTML 보고서</h2>
+<h2>시각적 HTML 커버리지 리포트 생성</h2>
 <div class="codeblock term"><pre><code>pytest --cov=app --cov-report=html</code></pre></div>
 
-<p><code>htmlcov/index.html</code>을 브라우저로 열면 파일별로 코드를 보여 주며, 실행되지 않은 줄을 붉게 칠해 줍니다. 어떤 <code>if</code> 분기가 시험되지 않았는지 한눈에 보입니다. <code>htmlcov</code> 폴더와 <code>.coverage</code> 파일은 실행할 때마다 생기는 결과물이므로 <code>.gitignore</code>에 추가합니다.</p>
+<p>명령 실행 후 생성되는 <code>htmlcov/index.html</code> 파일을 웹 브라우저로 열면 각 소스 파일의 코드 라인별로 실행 여부가 색상으로 하이라이트됩니다. 특히 붉은색으로 표시된 미실행 라인을 통해 어떤 <code>if</code> 예외 분기가 누락되었는지 직관적으로 파악할 수 있습니다. <code>.coverage</code> 데이터 파일과 <code>htmlcov/</code> 디렉터리는 테스트 실행 시마다 자동 생성되는 빌드 산출물이므로 <code>.gitignore</code>에 등록해 버전 관리에서 제외합니다.</p>
 <div class="codeblock"><span class="file">.gitignore</span><pre><code># 테스트 실행 결과
 .pytest_cache/
 .coverage
 htmlcov/</code></pre></div>
-<div class="callout warn"><p class="callout-title">커버리지 100%가 목표는 아닙니다</p><p>커버리지는 "실행되었는가"만 셉니다. 어떤 줄이 실행되었더라도 그 결과를 <code>assert</code>로 확인하지 않았다면 시험한 것이 아닙니다. 반대로 <code>make_admin.py</code>처럼 테스트할 가치가 낮은 코드도 있습니다. 숫자를 올리는 것보다 <strong>중요한 규칙과 오류 분기가 빠지지 않았는지</strong> 찾는 도구로 씁니다. 실무에서는 80% 안팎을 기준으로 삼는 팀이 많습니다.</p></div>
+<div class="callout warn"><p class="callout-title">커버리지 100% 집착보다 핵심 분기 검증이 중요합니다</p><p>코드 커버리지는 해당 줄이 "실행되었는지(Line Execution)"만 집계할 뿐, 그 결과가 <code>assert</code> 문으로 올바르게 검증되었는지까지는 보장하지 않습니다. 반대로 <code>make_admin.py</code> 같은 일회성 CLI 스크립트까지 억지로 100%를 맞추는 것은 비효율적입니다. 커버리지는 맹목적인 숫자 목표가 아니라 <strong>핵심 비즈니스 규칙과 예외 처리 분기 중 테스트가 누락된 사각지대를 탐지하는 진단 도구</strong>로 활용해야 하며, 실무 백엔드 프로젝트에서는 보통 80% 전후를 건전한 기준으로 삼습니다.</p></div>
 
 </main>
 <footer class="pager">

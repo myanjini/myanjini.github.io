@@ -22,18 +22,18 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S7-P22-02</span></div>
 <h1>테스트가 필요한 이유</h1>
 
-<p class="lead">테스트 코드를 쓰는 데도 시간이 듭니다. 그 시간을 들일 만한 이유와, 테스트의 종류, 그리고 모든 테스트가 따르는 기본 모양을 배웁니다.</p>
+<p class="lead">테스트 코드를 작성하는 데도 초기 공수가 들어갑니다. 그럼에도 자동화 테스트를 구축해야 하는 핵심 가치와 테스트 계층의 구분, 그리고 모든 테스트 코드가 따르는 표준 구조(AAA 패턴)를 학습합니다.</p>
 
-<h2>테스트가 필요한 이유</h2>
-<div class="table-wrap"><table><thead><tr><th>이유</th><th>설명</th></tr></thead><tbody><tr><td>고친 곳이 아닌 곳이 망가집니다</td><td>어제 <code>get_db</code>에 <code>rollback</code>을 넣었을 때, 이 변경이 회원가입에는 영향이 없을까요? 사람이 매번 모든 기능을 다시 확인할 수는 없습니다. 이미 되던 기능이 새 변경 때문에 깨지는 것을 <strong>회귀(regression)</strong>라고 하며, 자동 테스트가 이것을 잡아 줍니다.</td></tr><tr><td>고칠 용기가 생깁니다</td><td>테스트가 있으면 구조를 바꾸는 작업(어제의 계층 분리 같은)을 하고 나서 명령 한 번으로 "동작은 그대로인가"를 확인할 수 있습니다.</td></tr><tr><td>살아 있는 설명서가 됩니다</td><td><code>test_return_others_loan_returns_403</code>라는 테스트 이름만 봐도 "남의 대여를 반납하면 403"이라는 규칙을 알 수 있습니다.</td></tr></tbody></table></div>
+<h2>자동화 테스트가 제공하는 세 가지 핵심 가치</h2>
+<div class="table-wrap"><table><thead><tr><th>핵심 가치</th><th>상세 설명</th></tr></thead><tbody><tr><td>회귀 버그(Regression) 조기 차단</td><td><code>get_db</code> 의존성에 예외 발생 시 <code>rollback()</code> 처리를 추가했을 때, 이 수정이 회원가입이나 인증 흐름에 의도치 않은 부작용을 일으키지 않는지 사람이 매번 전수 검사할 수는 없습니다. 기존에 정상 동작하던 기능이 새로운 코드 변경으로 인해 깨지는 현상을 <strong>회귀(Regression)</strong>라 하며, 자동화 테스트가 이를 즉각 감지합니다.</td></tr><tr><td>안전한 리팩터링 기반 확보</td><td>견고한 테스트 스위트가 구축되어 있으면 계층 구조 분리나 성능 최적화처럼 내부 구현을 대폭 수정한 뒤에도 명령 한 번으로 "외부 동작 명세가 그대로 유지되는가"를 확신할 수 있습니다.</td></tr><tr><td>실행 가능한 살아 있는 명세서</td><td><code>test_return_others_loan_returns_403</code>과 같은 명확한 테스트 함수 이름은 그 자체로 "타인의 대여 건을 반납 시도하면 <code>403 Forbidden</code>을 반환한다"는 최신 비즈니스 규칙 문서 역할을 합니다.</td></tr></tbody></table></div>
 
-<h2>단위 테스트와 통합 테스트</h2>
-<div class="table-wrap"><table><thead><tr><th>종류</th><th>무엇을 시험하나요</th><th>이 과정의 예</th><th>특징</th></tr></thead><tbody><tr><td>단위 테스트</td><td>함수나 클래스 하나를 따로 떼어 시험합니다.</td><td><code>hash_password</code>가 원문과 다른 값을 만드는가</td><td>빠르고, 실패하면 원인이 어디인지 바로 압니다.</td></tr><tr><td>통합 테스트</td><td>여러 부분이 함께 동작하는 것을 시험합니다.</td><td><code>POST /books</code>로 등록하면 데이터베이스에 저장되고 201이 오는가</td><td>실제 사용에 가깝지만 조금 느리고, 실패하면 원인을 찾아야 합니다.</td></tr></tbody></table></div>
+<h2>단위 테스트(Unit Test)와 통합 테스트(Integration Test)</h2>
+<div class="table-wrap"><table><thead><tr><th>테스트 구분</th><th>검증 범위 및 대상</th><th>도서 API 프로젝트 적용 예</th><th>장단점 및 특징</th></tr></thead><tbody><tr><td>단위 테스트<br>(Unit Test)</td><td>외부 의존성과 분리된 개별 함수나 클래스 메서드의 순수 로직</td><td><code>hash_password()</code>가 평문과 다른 Argon2 해시 문자열을 반환하는지 검증</td><td>실행 속도가 매우 빠르며, 실패 시 결함 위치를 즉시 특정할 수 있습니다.</td></tr><tr><td>통합 테스트<br>(Integration Test)</td><td>HTTP 라우팅, 인증, 비즈니스 서비스, 데이터베이스까지 여러 계층의 연동 흐름</td><td><code>POST /books</code> 요청 시 DB 레코드가 생성되고 <code>201 Created</code>가 반환되는지 검증</td><td>실제 운영 요청 흐름과 가장 유사하지만 실행 속도가 상대적으로 느리고 실패 시 원인 계층을 추적해야 합니다.</td></tr></tbody></table></div>
 
-<p>API 서버에서는 요청부터 데이터베이스까지 한 번에 지나가는 통합 테스트가 가장 쓸모 있는 경우가 많습니다. 이 과정의 테스트도 대부분 FastAPI의 <code>TestClient</code>로 API를 호출하는 통합 테스트입니다. 계산이 복잡한 함수처럼 따로 확인할 가치가 있는 곳에는 단위 테스트를 더합니다.</p>
+<p>웹 API 백엔드에서는 HTTP 요청 진입부터 데이터베이스 트랜잭션 커밋까지 전체 파이프라인을 관통해 검증하는 통합 테스트의 효용이 매우 큽니다. 본 과정에서도 주로 FastAPI의 <code>TestClient</code>를 활용한 엔드포인트 통합 테스트를 작성하며, 암호화 유틸리티처럼 독립적인 계산·변환 로직이 중요한 모듈에는 단위 테스트를 병행합니다.</p>
 
-<h2>준비, 실행, 검증</h2>
-<p>모든 테스트는 세 부분으로 이루어집니다. 영어 첫 글자를 따서 AAA(Arrange, Act, Assert) 패턴이라고도 합니다.</p>
+<h2>테스트 코드의 표준 구조: AAA 패턴(준비 - 실행 - 검증)</h2>
+<p>모든 테스트 케이스는 가독성과 일관성을 위해 세 단계로 구성하며, 영문 첫 글자를 따서 <strong>AAA(Arrange, Act, Assert) 패턴</strong>이라고 부릅니다.</p>
 <div class="codeblock"><pre><code>def test_hash_is_not_plain_password():
     # 준비: 시험에 필요한 값과 상태를 만듭니다.
     password = "practice-pass-1"
@@ -43,7 +43,7 @@
     assert hashed != password
     assert hashed.startswith("$argon2id$")</code></pre></div>
 
-<p><code>assert 조건</code>은 Python 문법으로, 조건이 거짓이면 그 자리에서 테스트를 실패시킵니다. 테스트 하나는 한 가지 동작만 시험하는 것이 좋습니다. 실패했을 때 이름만 보고도 무엇이 깨졌는지 알 수 있기 때문입니다.</p>
+<p><code>assert 조건식</code>은 조건이 거짓(<code>False</code>)으로 평가되면 즉시 <code>AssertionError</code>를 발생시켜 해당 테스트를 실패로 판정하는 Python 내장 문법입니다. 하나의 테스트 함수는 가급적 단일 시나리오와 한 가지 핵심 동작만 검증하도록 작성해야 테스트 실패 시 함수 이름만 보고도 깨진 기능을 직관적으로 파악할 수 있습니다.</p>
 
 </main>
 <footer class="pager">
