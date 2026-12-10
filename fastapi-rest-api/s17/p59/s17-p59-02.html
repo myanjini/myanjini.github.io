@@ -22,18 +22,18 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S17-P59-02</span></div>
 <h1>권한 검사 적용</h1>
 
-<p class="lead">명세의 권한 표를 코드로 옮깁니다. 표의 칸마다 어떤 코드가 대응하는지 정해 두면, 빠뜨린 곳 없이 옮길 수 있습니다.</p>
+<p class="lead">설계 단계에서 확정한 권한 표(Permission Matrix)를 실제 인가(Authorization) 코드로 구현합니다. 권한 구분별로 적용할 의존성과 검증 함수를 표준화해 두면 누락 없이 일관되게 보안을 적용할 수 있습니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>권한 표에 따라 보호 API와 소유자 검사를 적용하고, 다른 사용자로 요청해 막히는지 확인할 수 있습니다.</p></div>
 
-<h2>권한 표의 칸과 코드</h2>
-<div class="table-wrap"><table><thead><tr><th>권한 표의 값</th><th>코드</th><th>막히면</th></tr></thead><tbody><tr><td>없음(누구나)</td><td>의존성을 붙이지 않음</td><td>-</td></tr><tr><td>로그인 사용자</td><td>경로 함수 인자에 <code>user: CurrentUserDep</code></td><td>401</td></tr><tr><td>소유자 본인(또는 관리자)</td><td>서비스에서 자원을 찾은 뒤 <code>check_can_modify(자원, user)</code></td><td>403 또는 404</td></tr><tr><td>관리자만</td><td>경로 함수 인자에 <code>user: Annotated[User, Depends(require_admin)]</code></td><td>403</td></tr></tbody></table></div>
-<ol class="steps"><li><h3>소유자 검사 함수</h3><p><code>app/services/studies.py</code>에 추가합니다. 도서 API의 <code>check_can_modify</code>(S5-P17-03)와 같은 모양입니다.</p><div class="codeblock"><span class="file">app/services/studies.py에 추가</span><pre><code>def check_can_modify(study: Study, user: User) -&gt; None:
+<h2>권한 구분별 구현 패턴 매핑</h2>
+<div class="table-wrap"><table><thead><tr><th>권한 구분</th><th>구현 코드 패턴</th><th>차단 시 응답 상태</th></tr></thead><tbody><tr><td>전체 공개(누구나)</td><td>인증 의존성을 선언하지 않음</td><td>-</td></tr><tr><td>로그인 사용자</td><td>라우터 경로 함수 매개변수에 <code>user: CurrentUserDep</code> 추가</td><td><code>401 Unauthorized</code></td></tr><tr><td>소유자 본인(또는 관리자)</td><td>서비스 계층에서 자원 조회 후 <code>check_can_modify(자원, user)</code> 호출</td><td><code>403 Forbidden</code> 또는 <code>404 Not Found</code></td></tr><tr><td>관리자 전용</td><td>라우터 경로 함수 매개변수에 <code>user: Annotated[User, Depends(require_admin)]</code> 추가</td><td><code>403 Forbidden</code></td></tr></tbody></table></div>
+<ol class="steps"><li><h3>소유자 및 관리자 권한 검사 함수 작성</h3><p><code>app/services/studies.py</code>에 권한 검증 헬퍼 함수를 추가합니다. 앞서 도서 API에서 구현한 <code>check_can_modify</code>(<strong>S5-P17-03</strong>)와 동일한 패턴입니다.</p><div class="codeblock"><span class="file">app/services/studies.py에 추가</span><pre><code>def check_can_modify(study: Study, user: User) -&gt; None:
     """개설자나 관리자만 모임을 수정, 삭제하고 명단을 볼 수 있습니다."""
     if user.role == "admin" or study.owner_id == user.id:
         return
     raise AppError(403, "FORBIDDEN", "모임을 개설한 사람만 할 수 있습니다.")</code></pre></div>
-</li><li><h3>필요한 곳에서 부르기</h3>
-<p>P58에서 주석으로 표시해 둔 자리를 검사 호출로 바꿉니다. 자원을 <strong>먼저 찾고</strong>(없으면 404), 그다음 권한을 검사합니다(남의 것이면 403).</p>
+</li><li><h3>서비스 계층의 수정·삭제 로직에 검사 적용</h3>
+<p><strong>P58</strong> 단계에서 주석으로 표시해 둔 위치에 권한 검사 호출을 삽입합니다. 이때 반드시 대상 자원을 <strong>먼저 조회해 존재 여부를 확인</strong>(없으면 <code>404</code>)한 직후, 실제 데이터를 변경하기 전에 소유자 권한을 검사(타인 소유면 <code>403</code>)하는 순서를 지켜야 합니다.</p>
 <div class="codeblock"><span class="file">app/services/studies.py</span><pre><code>def update_study(db: Session, user: User, study_id: int, study_in: StudyUpdate) -&gt; Study:
     study = find_study(db, study_id)
     check_can_modify(study, user)
@@ -45,8 +45,8 @@ def delete_study(db: Session, user: User, study_id: int) -&gt; None:
     check_can_modify(study, user)
     ...</code></pre></div>
 
-<p>검사를 라우터가 아니라 서비스에 두는 이유는, 같은 서비스 함수를 다른 경로(예: 관리자 화면)에서 불러도 검사가 빠지지 않게 하려는 것입니다.</p>
-</li><li><h3>다른 사용자로 확인</h3><div class="codeblock term"><pre><code># user1이 모임을 만들고, user2로 수정과 삭제를 시도합니다.
+<p>권한 검사를 라우터가 아닌 서비스 계층에 배치하는 이유는, 동일한 비즈니스 로직을 다른 엔드포인트나 내부 배치·관리자 경로에서 호출하더라도 인가 검증이 우회되거나 누락되지 않도록 보장하기 위함입니다.</p>
+</li><li><h3>타인 계정 및 관리자 계정으로 동작 검증</h3><div class="codeblock term"><pre><code># user1이 모임을 만들고, user2로 수정과 삭제를 시도합니다.
 curl -s -X PATCH $B/studies/1 -H "Authorization: Bearer $TOKEN2" -H "Content-Type: application/json" -d '{"title":"x"}'
 {"code":"FORBIDDEN","message":"모임을 개설한 사람만 할 수 있습니다."}
 curl -s -o /dev/null -w "%{http_code}\n" -X DELETE $B/studies/1 -H "Authorization: Bearer $TOKEN2"
@@ -55,12 +55,12 @@ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE $B/studies/999 -H "Authorizat
 404
 curl -s -o /dev/null -w "%{http_code}\n" -X DELETE $B/studies/1 -H "Authorization: Bearer $ADMIN"
 204</code></pre></div>
-</li><li><h3>권한 표 대조</h3>
-<p>명세의 권한 표를 한 줄씩 보며, 칸의 값과 실제 응답이 같은지 표시합니다. 다른 칸이 있으면 명세와 코드 가운데 하나를 고칩니다.</p>
+</li><li><h3>API 명세서의 권한 표와 실제 동작 대조</h3>
+<p>작성해 둔 API 명세서의 권한 표를 한 행씩 대조하며, 명세에 정의된 기대 결과와 실제 서버 응답 상태 코드가 일치하는지 점검합니다. 불일치하는 항목이 발견되면 명세와 구현 코드 중 올바른 기준으로 즉시 수정합니다.</p>
 <div class="table-wrap"><table><thead><tr><th>기능</th><th>로그인 안 함</th><th>로그인 사용자</th><th>소유자 본인</th><th>관리자</th></tr></thead><tbody><tr><td><input data-save="pm_f1" aria-label="내 결과"></td><td><input data-save="pm_a1" aria-label="내 결과"></td><td><input data-save="pm_b1" aria-label="내 결과"></td><td><input data-save="pm_c1" aria-label="내 결과"></td><td><input data-save="pm_d1" aria-label="내 결과"></td></tr><tr><td><input data-save="pm_f2" aria-label="내 결과"></td><td><input data-save="pm_a2" aria-label="내 결과"></td><td><input data-save="pm_b2" aria-label="내 결과"></td><td><input data-save="pm_c2" aria-label="내 결과"></td><td><input data-save="pm_d2" aria-label="내 결과"></td></tr><tr><td><input data-save="pm_f3" aria-label="내 결과"></td><td><input data-save="pm_a3" aria-label="내 결과"></td><td><input data-save="pm_b3" aria-label="내 결과"></td><td><input data-save="pm_c3" aria-label="내 결과"></td><td><input data-save="pm_d3" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>커밋</h3><div class="codeblock term"><pre><code>git add . &amp;&amp; git commit -m "모임 수정, 삭제에 개설자 검사"</code></pre></div>
+</li><li><h3>작업 내용 Git 커밋</h3><div class="codeblock term"><pre><code>git add . &amp;&amp; git commit -m "모임 수정, 삭제에 개설자 검사"</code></pre></div>
 </li></ol>
-<div class="callout note"><p class="callout-title">목록 API에도 권한이 있을 수 있습니다</p><p>"내 할 일 목록"처럼 본인 것만 보여야 하는 목록은, 검사 함수 대신 질의 조건(<code>where(Todo.owner_id == user.id)</code>)으로 막습니다. 목록을 먼저 다 가져온 뒤 파이썬에서 거르면 페이지 개수와 전체 개수가 틀어지고, 거르는 코드를 빠뜨리기 쉽습니다.</p></div>
+<div class="callout note"><p class="callout-title">목록 조회 API의 데이터 범위 제한(Row-Level Filtering)</p><p>"내 할 일 목록"처럼 본인 소유 데이터만 반환해야 하는 목록 API는 개별 객체 검사 함수 대신 SQL 쿼리의 <code>WHERE</code> 조건(예: <code>where(Todo.owner_id == user.id)</code>)으로 애초에 조회 대상을 제한해야 합니다. 전체 데이터를 모두 가져온 뒤 Python 애플리케이션 코드에서 필터링하면 페이지네이션 크기(<code>size</code>)와 전체 건수(<code>total</code>) 계산이 틀어질 뿐만 아니라, 필터링 누락으로 타인의 데이터가 노출될 위험이 커집니다.</p></div>
 
 </main>
 <footer class="pager">

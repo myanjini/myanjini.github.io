@@ -22,20 +22,20 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S16-P56-03</span></div>
 <h1>미니 프로젝트 안내</h1>
 
-<p class="lead">S17~S18에서는 직접 고른 주제로 작은 API를 설계하고, 구현하고, 보안 점검을 거쳐 AWS에 배포한 뒤 발표합니다. 지금까지 배운 것을 처음부터 끝까지 혼자 다시 해 보는 시간입니다.</p>
+<p class="lead">이어지는 <strong>S17~S18</strong>에서는 직접 선정한 도메인 주제를 바탕으로 REST API 서비스를 설계하고, 핵심 기능과 보안 제어 장치를 구현한 뒤, 보안 진단과 AWS 운영 배포를 거쳐 최종 발표까지 수행합니다. 지금까지 학습한 백엔드 개발과 보안·인프라 운영 전 과정을 처음부터 끝까지 스스로 완주하는 실전 종합 실습입니다.</p>
 
-<h2>필수 요구사항(최소 요건)</h2>
-<div class="table-wrap"><table><thead><tr><th>번호</th><th>요구사항</th><th>다시 볼 곳</th></tr></thead><tbody><tr><td>1</td><td>주 자원 1~2개의 CRUD API와 입력 검증</td><td>S3, S4</td></tr><tr><td>2</td><td>회원가입, 로그인, 로그인해야 쓰는 API, 남의 자원 보호(소유자 검사)</td><td>S5, S9-P32</td></tr><tr><td>3</td><td>테스트 3개 이상(정상 흐름, 인증 실패, 권한 위반 포함 권장)</td><td>S7, S11</td></tr><tr><td>4</td><td>bandit과 pip-audit 실행 결과 첨부, <a href="../../appendix/appendix-f.html">부록 F</a> 진단표로 자기 진단</td><td>S11-P37, S11-P38</td></tr><tr><td>5</td><td>AWS 배포 후 접속 확인(S15의 배포 구성 재사용)</td><td>S13~S15</td></tr><tr><td>6</td><td>README: 실행 방법, API 목록, 보안 조치 요약</td><td>S18-P61</td></tr></tbody></table></div>
+<h2>필수 구현 요구사항(최소 요건)</h2>
+<div class="table-wrap"><table><thead><tr><th>번호</th><th>필수 요구사항</th><th>참고할 이전 섹션</th></tr></thead><tbody><tr><td>1</td><td>핵심 도메인 자원 1~2개에 대한 CRUD API 및 Pydantic 입력 데이터 검증</td><td>S3, S4</td></tr><tr><td>2</td><td>회원가입, JWT 기반 로그인 인증, 인증 필수 API, 타인 자원 접근을 차단하는 소유자 권한 검사</td><td>S5, S9-P32</td></tr><tr><td>3</td><td><code>pytest</code> 기반 자동화 테스트 3개 이상 작성(정상 흐름, 인증 실패 <code>401</code>, 권한 위반 <code>403</code> 시나리오 포함 권장)</td><td>S7, S11</td></tr><tr><td>4</td><td><code>bandit</code> 정적 보안 분석 및 <code>pip-audit</code> 의존성 취약점 점검 결과 첨부, <a href="../../appendix/appendix-f.html">부록 F</a> 보안 체크리스트 자기 진단 수행</td><td>S11-P37, S11-P38</td></tr><tr><td>5</td><td>AWS 운영 환경 배포 및 외부 엔드포인트 접속 검증(<strong>S15</strong>에서 구축한 CI/CD 및 인프라 구성 재사용)</td><td>S13~S15</td></tr><tr><td>6</td><td><code>README.md</code> 문서 작성: 로컬 실행 방법, 전체 API 엔드포인트 목록, 주요 보안 조치 요약 포함</td><td>S18-P61</td></tr></tbody></table></div>
 
-<h2>평가 기준</h2>
-<div class="table-wrap"><table><thead><tr><th>항목</th><th>비중</th><th>기준</th></tr></thead><tbody><tr><td>명세와 보안 요구사항</td><td>10%</td><td>API 명세(<a href="../../appendix/appendix-b.html">부록 B</a>)에 권한과 입력 검증 규칙이 있는가</td></tr><tr><td>CRUD와 입력 검증</td><td>10%</td><td>명세대로 동작하고 잘못된 입력을 422로 막는가</td></tr><tr><td>인증과 권한</td><td>10%</td><td>로그인과 소유자 검사가 동작하는가</td></tr><tr><td>테스트와 보안 점검</td><td>10%</td><td>테스트가 통과하고, 점검 결과를 판정하고 조치했는가</td></tr><tr><td>AWS 배포와 README</td><td>10%</td><td>배포 주소로 접속되고, README로 다른 사람이 실행할 수 있는가</td></tr><tr><td>발표</td><td>20%</td><td>설계 의도와 보안 조치 설명, 배포된 API 시연, 예상 질문 답변</td></tr></tbody></table></div>
+<h2>종합 평가 기준</h2>
+<div class="table-wrap"><table><thead><tr><th>평가 항목</th><th>배점 비중</th><th>세부 평가 기준</th></tr></thead><tbody><tr><td>API 명세와 보안 요구사항</td><td>10%</td><td>API 명세서(<a href="../../appendix/appendix-b.html">부록 B</a>)에 엔드포인트별 접근 권한과 입력 검증 규칙이 명확히 정의되어 있는가</td></tr><tr><td>CRUD 동작과 입력 검증</td><td>10%</td><td>명세에 따라 CRUD 기능이 정확히 동작하고 유효하지 않은 입력값을 <code>422 Unprocessable Entity</code>로 차단하는가</td></tr><tr><td>인증과 인가(소유자 검사)</td><td>10%</td><td>사용자 로그인 인증과 리소스 소유자 기반 접근 통제가 빈틈없이 작동하는가</td></tr><tr><td>테스트와 보안 점검</td><td>10%</td><td>작성된 자동화 테스트가 모두 통과하고, 보안 도구 진단 결과를 적절히 판정·조치했는가</td></tr><tr><td>AWS 배포와 README</td><td>10%</td><td>실제 AWS 배포 주소로 정상 접속되며, <code>README.md</code> 안내만으로 제3자가 프로젝트를 재현·실행할 수 있는가</td></tr><tr><td>최종 발표 및 시연</td><td>20%</td><td>아키텍처 설계 의도 및 보안 조치 설명, 배포된 API 라이브 시연, 예상 질의응답 대응 역량</td></tr></tbody></table></div>
 
-<h2>미니 프로젝트 진행 순서</h2>
-<div class="table-wrap"><table><thead><tr><th>순서</th><th>파트</th><th>할 일</th></tr></thead><tbody><tr><td>1</td><td>S17-P57</td><td>주제 확정, 자원과 API 명세, 보안 요구사항</td></tr><tr><td>2</td><td>S17-P58</td><td>모델, 스키마, 마이그레이션, CRUD</td></tr><tr><td>3</td><td>S17-P59</td><td>인증과 권한</td></tr><tr><td>4</td><td>S17-P60</td><td>핵심 기능과 테스트</td></tr><tr><td>5</td><td>S18-P61</td><td>보안 점검, AWS 배포, README</td></tr><tr><td>6</td><td>S18-P62</td><td>발표</td></tr><tr><td>7</td><td>S18-P63</td><td>회고와 AWS 자원 정리</td></tr></tbody></table></div>
+<h2>미니 프로젝트 단계별 진행 로드맵</h2>
+<div class="table-wrap"><table><thead><tr><th>단계</th><th>해당 파트</th><th>주요 수행 작업</th></tr></thead><tbody><tr><td>1</td><td>S17-P57</td><td>프로젝트 주제 확정, 도메인 자원과 API 명세 작성, 보안 요구사항 정의</td></tr><tr><td>2</td><td>S17-P58</td><td>SQLAlchemy 모델, Pydantic 스키마, Alembic 마이그레이션, 기본 CRUD API 구현</td></tr><tr><td>3</td><td>S17-P59</td><td>사용자 인증 및 리소스 소유자 기반 권한 제어 구현</td></tr><tr><td>4</td><td>S17-P60</td><td>도메인 핵심 비즈니스 기능 고도화 및 <code>pytest</code> 자동화 테스트 작성</td></tr><tr><td>5</td><td>S18-P61</td><td>보안 취약점 점검, AWS 운영 인프라 배포, <code>README.md</code> 문서 마무리</td></tr><tr><td>6</td><td>S18-P62</td><td>최종 프로젝트 발표 및 라이브 시연</td></tr><tr><td>7</td><td>S18-P63</td><td>프로젝트 회고 및 실습용 AWS 클라우드 자원 일괄 정리</td></tr></tbody></table></div>
 
-<h2>범위는 작게</h2>
-<p>미니 프로젝트는 시간이 짧으므로 기능은 주 자원 1~2개로 제한합니다. 기능을 많이 만드는 것보다, 작은 기능을 "인증, 권한, 검증, 테스트, 점검, 배포"까지 끝까지 마무리하는 것이 평가에서 훨씬 중요합니다. 시작은 도서 API의 구조(설정, 인증, 오류 처리, 로그, Dockerfile, 워크플로)를 재사용한 시작 템플릿으로 합니다(S17-P58-01).</p>
-<div class="callout note"><p class="callout-title">배포는 지금 구성을 다시 씁니다</p><p>프로젝트는 지금의 EC2, RDS, ALB, 배포 워크플로를 그대로 써서 배포합니다. RDS에는 프로젝트용 데이터베이스를 새로 만들고, Parameter Store에는 프로젝트용 경로의 비밀 값을 두며, 서버의 도서 API 컨테이너를 프로젝트 컨테이너로 바꿉니다. 자세한 순서는 S18-P61에서 안내합니다.</p></div>
+<h2>기능 범위는 작고 단단하게 설계하기</h2>
+<p>미니 프로젝트는 주어진 개발 기간이 짧으므로 다루는 핵심 도메인 자원을 <strong>1~2개</strong>로 명확히 제한합니다. 불필요하게 많은 부가 기능을 나열하는 것보다, 작고 핵심적인 기능이라도 "인증, 소유자 권한 검사, 입력 검증, 자동화 테스트, 보안 진단, AWS 운영 배포"까지 전 주기를 결함 없이 끝까지 완결하는 것이 훨씬 높은 평가를 받습니다. 프로젝트 초기 세팅은 기존 도서 API의 검증된 아키텍처(환경 설정, 인증 모듈, 전역 예외 처리, 구조화 로깅, <code>Dockerfile</code>, 배포 워크플로)를 재사용하는 시작 템플릿을 기반으로 진행합니다(<strong>S17-P58-01</strong>).</p>
+<div class="callout note"><p class="callout-title">기존 AWS 배포 인프라를 그대로 재사용합니다</p><p>미니 프로젝트는 지금까지 구축해 둔 EC2, RDS, ALB, GitHub Actions 배포 워크플로를 그대로 재활용하여 배포합니다. 기존 RDS 인스턴스 내부에 미니 프로젝트 전용 데이터베이스를 새로 생성하고, Parameter Store에는 프로젝트 전용 경로의 비밀 파라미터를 등록한 뒤, EC2 서버에서 실행 중인 기존 도서 API 컨테이너를 새 프로젝트 컨테이너로 교체합니다. 구체적인 전환 절차는 <strong>S18-P61</strong>에서 단계별로 안내합니다.</p></div>
 
 </main>
 <footer class="pager">

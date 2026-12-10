@@ -21,17 +21,17 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S15-P51-01</span></div>
 <h1>CloudWatch 개요</h1>
-<div class="goal"><p><strong>이 파트의 학습 목표</strong>컨테이너 로그를 CloudWatch로 모으고 경보를 설정할 수 있습니다.</p></div>
+<div class="goal"><p><strong>이 파트의 학습 목표</strong>애플리케이션 컨테이너 로그를 Amazon CloudWatch Logs로 중앙 수집하고, 운영 지표 기반 경보(Alarm)를 설정할 수 있습니다.</p></div>
 
-<p class="lead">서비스를 운영한다는 것은 "지금 잘 돌고 있는가"를 계속 알고 있는 것입니다. CloudWatch는 AWS의 로그, 지표, 경보를 한곳에서 다루는 서비스입니다.</p>
-<div class="table-wrap"><table><thead><tr><th>기능</th><th>뜻</th><th>이번 실습</th></tr></thead><tbody><tr><td>로그 그룹과 로그 스트림</td><td>로그를 모아 두는 곳입니다. 로그 그룹은 서비스 단위의 묶음이고, 그 안의 로그 스트림은 보내는 쪽(컨테이너) 하나에 해당합니다. 보존 기간은 로그 그룹마다 정합니다.</td><td><code>/book-api/app</code>, 30일 보존</td></tr><tr><td>Logs Insights</td><td>로그 그룹에 질의 언어로 검색과 집계를 합니다. JSON 로그는 필드를 자동으로 알아봅니다.</td><td>요청 ID로 추적, 상태 코드별 집계</td></tr><tr><td>지표(metric)</td><td>시간에 따른 숫자입니다. EC2의 CPU 사용률, 상태 검사 실패처럼 AWS가 자동으로 모으는 것과, 로그에서 만들어 내는 것이 있습니다.</td><td>CPUUtilization, StatusCheckFailed</td></tr><tr><td>경보(alarm)</td><td>지표가 정한 조건을 넘으면 상태가 <code>경보</code>로 바뀌고, SNS 주제로 메일 같은 알림을 보냅니다.</td><td>CPU 80% 이상, 상태 검사 실패</td></tr><tr><td>대시보드</td><td>여러 지표 그래프를 한 화면에 모아 봅니다.</td><td>개념만</td></tr></tbody></table></div>
+<p class="lead">안정적인 서비스 운영의 출발점은 "현재 시스템이 정상적으로 동작하고 있는가"를 실시간으로 관측하는 것입니다. <strong>Amazon CloudWatch</strong>는 AWS 인프라와 애플리케이션의 로그 수집·분석, 성능 지표(Metric) 추적, 임계치 기반 경보 발송을 단일 플랫폼에서 통합 제공하는 모니터링 서비스입니다.</p>
+<div class="table-wrap"><table><thead><tr><th>핵심 구성 요소</th><th>개념 및 역할</th><th>본 실습의 적용 설정</th></tr></thead><tbody><tr><td>로그 그룹과 로그 스트림</td><td>로그 데이터를 체계적으로 적재하는 계층 구조입니다. <strong>로그 그룹(Log Group)</strong>은 서비스 단위의 최상위 논리 컨테이너이며, 그 하위의 <strong>로그 스트림(Log Stream)</strong>은 로그를 전송하는 개별 소스(컨테이너 인스턴스)를 나타냅니다. 데이터 보존 기간은 로그 그룹 단위로 지정합니다.</td><td><code>/book-api/app</code> (보존 기간 30일 설정)</td></tr><tr><td>Logs Insights</td><td>수집된 로그 그룹을 대상으로 전용 쿼리 언어를 사용해 고속 검색, 필터링, 통계 집계를 수행하는 분석 도구입니다. JSON 형식의 구조화 로그는 각 키-값 필드를 자동으로 파싱해 즉시 쿼리 조건으로 활용할 수 있습니다.</td><td><code>request_id</code> 기반 요청 추적, HTTP 상태 코드별 빈도 집계</td></tr><tr><td>지표 (Metric)</td><td>시간의 흐름에 따라 수집되는 시계열 수치 데이터입니다. EC2의 CPU 사용률이나 인스턴스 상태 검사 실패처럼 AWS 서비스가 기본 제공하는 지표와, 로그 패턴을 필터링해 생성하는 사용자 지정 지표가 있습니다.</td><td><code>CPUUtilization</code>, <code>StatusCheckFailed</code></td></tr><tr><td>경보 (Alarm)</td><td>지정한 지표가 임계치 조건을 일정 기간 초과하면 경보 상태를 <code>ALARM</code>으로 전환하고, Amazon SNS(Simple Notification Service) 주제를 통해 담당자에게 이메일·메시지 알림을 발송합니다.</td><td>CPU 사용률 80% 이상 지속, EC2 상태 검사 실패 감지</td></tr><tr><td>대시보드 (Dashboard)</td><td>주요 인프라 및 애플리케이션 지표 그래프를 한 화면에 배치해 시스템 전체 상태를 직관적으로 관제하는 시각화 보드입니다.</td><td>개념 소개 (참고)</td></tr></tbody></table></div>
 
-<h2>S8과 S10에서 준비해 둔 것</h2>
-<p>도서 API는 S8에서 로그를 JSON 한 줄씩 남기게 했고, 요청마다 요청 ID를 붙여 응답 헤더(<code>X-Request-ID</code>)와 로그에 함께 적었습니다. S10에서는 이메일과 토큰을 가리는 마스킹을 넣었습니다. 이 준비 덕분에 CloudWatch에서 "이 사용자가 오류 화면에서 본 요청 ID"로 그 요청의 로그를 바로 찾을 수 있습니다.</p>
+<h2>S8과 S10에서 사전에 구축해 둔 로깅 기반</h2>
+<p>도서 API는 앞서 <strong>S8</strong>에서 모든 애플리케이션 로그를 한 줄짜리 JSON 포맷(Structured Logging)으로 출력하도록 설계했으며, 각 HTTP 요청마다 고유한 요청 추적 ID(<code>request_id</code>)를 발급해 응답 헤더(<code>X-Request-ID</code>)와 로그 본문에 동시에 기록했습니다. 또한 <strong>S10</strong>에서는 이메일 주소와 인증 토큰 등 민감정보가 평문으로 기록되지 않도록 마스킹 필터를 적용했습니다. 이러한 사전 준비 덕분에 CloudWatch Logs에서 "사용자가 오류 화면에서 전달받은 요청 ID"만으로 해당 요청의 전체 처리 이력을 즉시 추적할 수 있습니다.</p>
 <div class="codeblock"><span class="file">도서 API 로그 한 줄</span><pre><code>{"time": "2026-11-24T01:12:03.412+00:00", "level": "INFO", "logger": "app.request", "message": "요청 처리", "request_id": "3bdf17d7efda407c", "method": "POST", "path": "/auth/signup", "status": 201, "duration_ms": 110.1}</code></pre></div>
 
-<h2>요금</h2>
-<p>CloudWatch Logs는 받아들인 로그의 양(GB)과 보관한 양에, 경보는 경보 개수에 요금이 붙습니다. AWS가 자동으로 모으는 EC2의 기본 지표(5분 간격)는 추가 요금이 없습니다. 보존 기간을 정하지 않으면 로그를 영원히 보관하므로, 로그 그룹을 만들 때 보존 기간을 꼭 정합니다.</p>
+<h2>비용 구조와 로그 보존 기간 관리</h2>
+<p>CloudWatch Logs는 수집(Ingestion)되는 로그 데이터 용량(GB)과 저장(Storage) 용량에 따라 과금되며, 경보는 생성된 경보 규칙 개수당 월별 요금이 부과됩니다. 반면 AWS가 기본으로 수집하는 EC2 표준 모니터링 지표(5분 주기)는 추가 비용 없이 무료로 제공됩니다. 로그 그룹 생성 시 보존 기간을 별도로 지정하지 않으면 기본값이 <strong>만료 없음(영구 보관)</strong>으로 설정되어 스토리지 비용이 계속 누적되므로, 반드시 서비스 정책에 맞는 보존 기간(예: 30일)을 명시해야 합니다.</p>
 
 </main>
 <footer class="pager">

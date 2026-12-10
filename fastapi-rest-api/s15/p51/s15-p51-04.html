@@ -22,21 +22,21 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>5분</span><span>S15-P51-04</span></div>
 <h1>로그 보안</h1>
 
-<p class="lead">로그를 한곳에 모으면 편리한 만큼, 그 로그가 새면 피해도 한꺼번에 커집니다. CloudWatch로 보낸 로그를 보안 관점에서 다시 점검합니다.</p>
+<p class="lead">애플리케이션 로그를 중앙 저장소에 한데 모으면 장애 분석은 훨씬 수월해지지만, 반대로 그 저장소가 침해될 경우 전체 서비스의 민감 정보가 한꺼번에 유출될 위험도 커집니다. CloudWatch Logs로 수집된 운영 로그를 보안 관점에서 주기적으로 점검하고 통제하는 원칙을 확인합니다.</p>
 
-<h2>로그 속 민감정보 다시 점검</h2>
-<p>CloudWatch Logs Insights로 로그 전체를 검색해, 남으면 안 되는 값이 있는지 직접 확인합니다.</p>
+<h2>로그 내 민감정보 잔존 여부 점검</h2>
+<p>CloudWatch Logs Insights의 정규표현식 검색 기능을 활용하면 적재된 전체 로그 이벤트 중에 노출되어서는 안 될 민감 데이터가 포함되어 있는지 직접 감사(Audit)할 수 있습니다.</p>
 <div class="codeblock"><span class="file">토큰, 비밀번호 해시, 이메일 원문이 남았는지 찾기</span><pre><code>fields @timestamp, @message
 | filter @message like /eyJ[A-Za-z0-9_-]+\./ or @message like /\$argon2/ or @message like /@example\.com/
 | limit 20</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>찾는 것</th><th>기대하는 결과</th><th>남아 있다면</th></tr></thead><tbody><tr><td>JWT(<code>eyJ</code>로 시작)</td><td>없음. S10의 마스킹이 <code>[TOKEN]</code>으로 바꿈</td><td>마스킹이 적용되지 않은 로그 경로를 찾아 고칩니다.</td></tr><tr><td>비밀번호 해시(<code>$argon2</code>)</td><td>없음</td><td>같음</td></tr><tr><td>이메일 원문</td><td>없음. <code>u***@example.com</code>처럼 가려짐</td><td>같음</td></tr><tr><td>미리 서명된 URL(<code>X-Amz-Signature</code>)</td><td>없음. 리디렉션 응답 본문은 로그에 남기지 않음</td><td>URL은 5분 동안 열쇠이므로 로그에서 지워야 합니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>점검 대상 패턴</th><th>정상 기대 결과</th><th>로그에서 검출되었을 때의 조치</th></tr></thead><tbody><tr><td>JWT 인증 토큰 (<code>eyJ</code>로 시작)</td><td>검출 없음 (S10 마스킹 필터가 <code>[TOKEN]</code>으로 치환)</td><td>마스킹 필터를 우회해 출력되는 로그 기록 지점을 추적해 즉시 수정합니다.</td></tr><tr><td>비밀번호 해시 (<code>$argon2</code>)</td><td>검출 없음</td><td>객체 직렬화 또는 예외 트레이스 출력 시 비밀번호 필드가 제외되도록 수정합니다.</td></tr><tr><td>이메일 주소 원문</td><td>검출 없음 (<code>u***@example.com</code> 형태로 부분 마스킹됨)</td><td>마스킹 유틸리티 적용 누락 경로를 찾아 보완합니다.</td></tr><tr><td>미리 서명된 URL (<code>X-Amz-Signature</code>)</td><td>검출 없음 (리디렉션 응답 헤더·본문을 로그에 기록하지 않음)</td><td>발급된 서명 URL은 유효 시간(5분) 동안 누구나 열 수 있는 열쇠이므로 로그 출력에서 제거합니다.</td></tr></tbody></table></div>
 
-<h2>보존 기간</h2>
-<p>로그는 문제를 찾는 데 필요한 만큼만 보관합니다. 오래 둘수록 저장 요금이 늘고, 새었을 때 노출되는 개인정보도 많아집니다. 개인정보 보호 법령과 기관의 정책이 정한 기간이 있다면 그것을 따릅니다. 이번 실습은 30일로 정했습니다. 접속 기록처럼 법이 일정 기간 이상 보관을 요구하는 로그는 따로 정합니다.</p>
+<h2>로그 보존 기간과 컴플라이언스 균형</h2>
+<p>운영 로그는 장애 원인을 규명하고 보안 감사를 수행하는 데 꼭 필요한 기간만큼만 유지하는 것이 원칙입니다. 로그를 불필요하게 장기간 보관할수록 스토리지 비용이 증가할 뿐만 아니라, 침해 사고 발생 시 유출될 수 있는 과거 개인정보의 범위도 넓어집니다. 개인정보 보호법 등 관련 법령이나 소속 기관의 보안 규정이 정한 최소·최대 보관 기한이 있다면 이를 우선 준수해야 합니다. 본 실습에서는 일반 애플리케이션 로그 보존 기간을 30일로 설정했으며, 법령상 장기 보관이 의무화된 접속 기록 등은 별도의 로그 그룹이나 아카이브 스토리지로 분리해 관리합니다.</p>
 
-<h2>로그를 볼 수 있는 사람</h2>
-<p>로그를 읽는 권한(<code>logs:GetLogEvents</code>, <code>logs:StartQuery</code>)도 IAM으로 정합니다. 개발자 모두에게 운영 로그 읽기 권한을 주기보다, 운영과 장애 대응을 맡은 사람에게만 줍니다. EC2 역할에는 쓰기 권한만 주었으므로, 서버가 뚫리더라도 그 역할로 다른 로그를 읽을 수는 없습니다.</p>
-<div class="quiz" data-answer="2"><p class="q">EC2 역할에 로그 쓰기 권한만 주고 읽기 권한을 주지 않은 이유로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="p51q0" value="1"> <span>1. 읽기 권한은 요금이 비싸서</span></label><label><input type="radio" name="p51q0" value="2"> <span>2. 서버가 뚫려도 그 역할로 모인 로그를 읽어 가지 못하게 하려고</span></label><label><input type="radio" name="p51q0" value="3"> <span>3. awslogs 드라이버가 읽기 권한을 지원하지 않아서</span></label><label><input type="radio" name="p51q0" value="4"> <span>4. 로그 그룹 이름이 길어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>역할에는 그 일을 하는 데 필요한 권한만 줍니다.</p></div>
+<h2>로그 열람 권한 통제와 최소 권한 원칙</h2>
+<p>수집된 로그를 조회하고 쿼리할 수 있는 읽기 권한(<code>logs:GetLogEvents</code>, <code>logs:StartQuery</code> 등) 역시 IAM 정책으로 엄격하게 통제해야 합니다. 모든 개발자에게 운영 로그 열람 권한을 일괄 부여하기보다는 실제 장애 대응과 보안 감사를 담당하는 운영 인력에게만 제한적으로 허용합니다. 특히 EC2 인스턴스 역할에는 로그 이벤트를 전송하는 쓰기 권한(<code>logs:PutLogEvents</code>)만 부여하고 읽기 권한은 제외했으므로, 설령 애플리케이션 취약점으로 EC2 서버가 탈취되더라도 공격자가 해당 역할의 자격 증명으로 기존에 축적된 전체 운영 로그를 조회해 유출할 수 없습니다.</p>
+<div class="quiz" data-answer="2"><p class="q">EC2 인스턴스 역할에 CloudWatch 로그 쓰기 권한만 부여하고 읽기 권한을 주지 않은 가장 핵심적인 보안 이유는 무엇인가요?</p><label><input type="radio" name="p51q0" value="1"> <span>1. 읽기 권한은 요금이 비싸서</span></label><label><input type="radio" name="p51q0" value="2"> <span>2. 서버가 뚫려도 그 역할로 모인 로그를 읽어 가지 못하게 하려고</span></label><label><input type="radio" name="p51q0" value="3"> <span>3. awslogs 드라이버가 읽기 권한을 지원하지 않아서</span></label><label><input type="radio" name="p51q0" value="4"> <span>4. 로그 그룹 이름이 길어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>최소 권한 원칙(Principle of Least Privilege)에 따라 각 주체에는 본연의 임무(컨테이너 로그 전송)를 수행하는 데 꼭 필요한 권한만 부여해야 합니다.</p></div>
 
 </main>
 <footer class="pager">

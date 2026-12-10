@@ -22,42 +22,42 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S15-P51-03</span></div>
 <h1>로그 조회와 경보 설정</h1>
 
-<p class="lead">로그 그룹을 만들고 컨테이너 로그를 CloudWatch로 보냅니다. Logs Insights로 요청 ID를 따라가 한 요청의 로그를 찾고, CPU와 상태 검사 경보를 만들어 메일로 받아 봅니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>컨테이너 로그를 CloudWatch에서 검색하고, 서버 이상을 알리는 경보를 설정할 수 있습니다.</p></div>
-<ol class="steps"><li><h3>로그 그룹 만들기(내 PC)</h3><div class="codeblock term"><pre><code>aws logs create-log-group --log-group-name /book-api/app --tags Owner=student07
+<p class="lead">Amazon CloudWatch 로그 그룹을 생성하고 도서 API 컨테이너의 표준 출력을 중앙으로 전송합니다. 이어서 <strong>Logs Insights</strong> 쿼리로 특정 요청 ID(<code>X-Request-ID</code>)의 전체 처리 이력을 추적하고, EC2 CPU 사용률 및 인스턴스 상태 검사 경보를 구성해 이메일로 실시간 알림을 수신해 봅니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>컨테이너 로그를 CloudWatch Logs에서 검색·분석하고, 인프라 이상 징후를 감지해 이메일로 알리는 경보를 구축할 수 있습니다.</p></div>
+<ol class="steps"><li><h3>CloudWatch 로그 그룹 생성 및 보존 기간 설정 (내 PC)</h3><div class="codeblock term"><pre><code>aws logs create-log-group --log-group-name /book-api/app --tags Owner=student07
 aws logs put-retention-policy --log-group-name /book-api/app --retention-in-days 30
 aws logs describe-log-groups --log-group-name-prefix /book-api --query "logGroups[].[logGroupName,retentionInDays]" --output text
 /book-api/app	30</code></pre></div>
-</li><li><h3>역할에 권한 더하기</h3><p>IAM 콘솔에서 <code>book-api-ec2-role</code>에 앞 페이지의 정책을 인라인 정책 <code>book-api-logs</code>로 더합니다. Resource의 계정 ID를 내 값으로 바꿉니다.</p></li><li><h3>Compose 바꾸고 다시 시작(내 PC, EC2)</h3>
-<p>내 PC에서 <code>compose.prod.yaml</code>을 앞 페이지의 최종 파일로 바꿔 푸시하고, 서버에서 받아 다시 시작합니다. 이미지는 그대로(1.1.0)입니다.</p>
+</li><li><h3>EC2 IAM 역할에 로그 전송 권한 추가</h3><p>AWS IAM 콘솔에서 <code>book-api-ec2-role</code> 역할을 열고, 앞 페이지에서 살펴본 JSON 정책을 인라인 정책 <code>book-api-logs</code>로 추가합니다. 이때 <code>Resource</code> ARN의 12자리 AWS 계정 ID(<code>123456789012</code>)를 본인의 계정 ID로 정확히 변경하세요.</p></li><li><h3>운영용 Compose 파일 업데이트 및 컨테이너 재시작 (내 PC, EC2)</h3>
+<p>로컬 PC에서 <code>compose.prod.yaml</code>을 앞 페이지의 최종 완성본으로 수정해 원격 저장소에 푸시한 뒤, EC2 서버에서 변경 사항을 내려받아 컨테이너를 다시 시작합니다. 애플리케이션 코드 변경이 없으므로 기존 <code>1.1.0</code> 이미지를 그대로 사용합니다.</p>
 <div class="codeblock term"><pre><code>cd ~/book-api
 git pull
 docker compose -f compose.prod.yaml up -d
 docker compose -f compose.prod.yaml ps --format "{{.Name}}  {{.Status}}"
 book-api-api-1  Up 40 seconds (healthy)</code></pre></div>
-</li><li><h3>로그 확인</h3>
-<p>내 PC에서 요청을 몇 번 보낸 뒤, 응답 헤더의 요청 ID를 적어 둡니다.</p>
+</li><li><h3>CloudWatch Logs 수신 여부 확인</h3>
+<p>로컬 PC에서 도서 API 엔드포인트로 테스트 요청을 보낸 뒤, 응답 헤더에 포함된 요청 추적 ID(<code>x-request-id</code>)를 기록해 둡니다.</p>
 <div class="codeblock term"><pre><code>curl -s -D - -o /dev/null http://3.35.120.45:8000/books | grep -i x-request-id
 x-request-id: 3bdf17d7efda407c
 
 aws logs tail /book-api/app --since 5m
 2026-11-24T01:12:03.412000+00:00 7c1e... {"time": "...", "level": "INFO", "logger": "app.request", "message": "요청 처리", "request_id": "3bdf17d7efda407c", "method": "GET", "path": "/books", "status": 200, "duration_ms": 12.4}</code></pre></div>
-<p><code>aws logs tail</code>에 <code>--follow</code>를 붙이면 새 로그가 들어오는 대로 보여 줍니다. 콘솔의 CloudWatch, 로그 그룹, <code>/book-api/app</code>에서도 같은 로그를 볼 수 있습니다.</p></li><li><h3>Logs Insights로 요청 추적</h3>
-<p>CloudWatch 콘솔의 <strong>Logs Insights</strong>에서 로그 그룹 <code>/book-api/app</code>을 고르고 아래 질의를 실행합니다. 요청 ID는 내 값으로 바꿉니다.</p>
+<p><code>aws logs tail</code> 명령에 <code>--follow</code> 옵션을 추가하면 실시간으로 유입되는 신규 로그를 터미널에서 즉시 스트리밍할 수 있습니다. AWS 관리 콘솔의 <strong>CloudWatch → 로그 그룹 → <code>/book-api/app</code></strong> 화면에서도 동일한 로그 스트림을 확인할 수 있습니다.</p></li><li><h3>Logs Insights를 활용한 요청 추적 및 오류 통계 분석</h3>
+<p>CloudWatch 콘솔 좌측 메뉴의 <strong>Logs Insights</strong>에서 대상 로그 그룹으로 <code>/book-api/app</code>을 선택한 뒤 아래 쿼리를 실행합니다. <code>request_id</code> 값은 방금 본인이 응답 헤더에서 확인한 값으로 바꾸세요.</p>
 <div class="codeblock"><span class="file">요청 ID로 한 요청 찾기</span><pre><code>fields @timestamp, level, message, method, path, status, duration_ms
 | filter request_id = "3bdf17d7efda407c"
 | sort @timestamp asc</code></pre></div>
 
-<p>사용자가 "오류가 났고 요청 ID가 3bdf...였다"고 알려 주면, 이 질의 하나로 그 요청에서 남은 모든 로그(경고, 오류 포함)를 시간 순서로 볼 수 있습니다. 다음 질의는 최근 오류 응답을 경로별로 셉니다. 일부러 틀린 비밀번호로 로그인하거나 없는 도서를 몇 번 조회한 뒤 실행해 봅니다.</p>
+<p>실제 서비스 운영 중 사용자가 "오류가 발생했으며 화면에 표시된 요청 ID가 <code>3bdf...</code>였다"고 문의하면, 이 쿼리 하나로 해당 요청이 거친 모든 로그(정보, 경고, 예외 스택 등)를 시간순으로 한눈에 재구성할 수 있습니다. 이어서 아래 쿼리는 최근 발생한 클라이언트·서버 오류(4xx, 5xx)를 경로별로 집계합니다. 일부러 잘못된 비밀번호로 로그인하거나 존재하지 않는 도서 ID를 몇 차례 조회한 뒤 쿼리를 실행해 보세요.</p>
 <div class="codeblock"><span class="file">4xx, 5xx 응답 집계</span><pre><code>fields @timestamp, path, status
 | filter status &gt;= 400
 | stats count() as requests by status, path
 | sort requests desc
 | limit 20</code></pre></div>
-</li><li><h3>알림 받을 곳 만들기(SNS)</h3><div class="codeblock term"><pre><code>aws sns create-topic --name book-api-alerts --tags Key=Owner,Value=student07 --query TopicArn --output text
+</li><li><h3>알림 수신용 Amazon SNS 주제 생성 및 이메일 구독</h3><div class="codeblock term"><pre><code>aws sns create-topic --name book-api-alerts --tags Key=Owner,Value=student07 --query TopicArn --output text
 arn:aws:sns:ap-northeast-2:123456789012:book-api-alerts
 aws sns subscribe --topic-arn arn:aws:sns:ap-northeast-2:123456789012:book-api-alerts --protocol email --notification-endpoint 내메일@example.com</code></pre></div>
-<p>메일함에 온 "AWS Notification - Subscription Confirmation" 메일의 <strong>Confirm subscription</strong>을 눌러야 알림을 받습니다. SNS(Simple Notification Service)는 메시지를 메일, 문자 같은 여러 곳으로 나눠 보내는 서비스입니다.</p></li><li><h3>경보 두 개 만들기</h3><div class="callout note"><p class="callout-title">Windows에서 실행할 때</p><p>아래 명령에는 bash 문법(<code>이름=값</code>, <code>$(...)</code> 등)이 들어 있습니다. 내 PC가 Windows라면 명령 프롬프트가 아니라 Git Bash에서 실행합니다(<a href="../../s12/p40/s12-p40-03.html">S12-P40-03</a>). EC2 서버의 접속 화면에서 실행하는 명령은 그대로 입력합니다.</p></div>
+<p>입력한 이메일 계정으로 발송된 "AWS Notification - Subscription Confirmation" 메일을 열어 본문의 <strong>Confirm subscription</strong> 링크를 반드시 클릭해야 구독이 활성화됩니다. <strong>Amazon SNS(Simple Notification Service)</strong>는 경보 이벤트를 이메일, SMS, HTTP 웹훅 등 다양한 수신 채널로 팬아웃(Fan-out) 전달하는 게시-구독 메시징 서비스입니다.</p></li><li><h3>EC2 인프라 경보(Alarm) 두 가지 생성</h3><div class="callout note"><p class="callout-title">Windows 환경에서 명령 실행 시 주의</p><p>아래 명령에는 bash 셸 문법(<code>이름=값</code>, <code>$(...)</code> 등)이 포함되어 있습니다. 로컬 Windows PC에서 실행할 때는 명령 프롬프트(CMD)가 아닌 Git Bash를 사용하세요(<a href="../../s12/p40/s12-p40-03.html">S12-P40-03</a>). Session Manager로 접속한 EC2 서버 터미널에서는 안내된 명령을 그대로 입력하시면 됩니다.</p></div>
 <div class="codeblock term"><pre><code>INSTANCE=i-0123456789abcdef0
 TOPIC=arn:aws:sns:ap-northeast-2:123456789012:book-api-alerts
 
@@ -72,12 +72,12 @@ aws cloudwatch put-metric-alarm --alarm-name book-api-status-check \
   --statistic Maximum --period 60 --evaluation-periods 2 --threshold 1 \
   --comparison-operator GreaterThanOrEqualToThreshold \
   --alarm-actions $TOPIC --tags Key=Owner,Value=student07</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>경보</th><th>조건</th><th>뜻</th></tr></thead><tbody><tr><td>book-api-cpu-high</td><td>5분 평균 CPU 80% 이상이 2번 연속</td><td>서버가 10분 넘게 바쁩니다. 무한 반복이나 공격을 의심합니다.</td></tr><tr><td>book-api-status-check</td><td>1분 동안 상태 검사 실패가 2번 연속</td><td>서버나 그 아래 하드웨어에 문제가 생겼습니다.</td></tr></tbody></table></div>
-</li><li><h3>경보가 오는지 시험</h3><div class="codeblock term"><pre><code>aws cloudwatch set-alarm-state --alarm-name book-api-cpu-high --state-value ALARM --state-reason "알림 시험"</code></pre></div>
-<p>몇 분 안에 "ALARM: book-api-cpu-high" 메일이 옵니다. 경보 상태는 다음 평가 때 실제 지표에 따라 OK로 돌아오고, OK 알림도 옵니다(<code>--ok-actions</code>).</p></li></ol>
-<div class="table-wrap"><table><thead><tr><th>확인</th><th>내 결과</th></tr></thead><tbody><tr><td>로그 그룹과 보존 기간</td><td><input data-save="lg" aria-label="내 결과"></td></tr><tr><td>Logs Insights로 찾은 요청의 path와 status</td><td><input data-save="li" aria-label="내 결과"></td></tr><tr><td>받은 경보 메일 제목</td><td><input data-save="alarm" aria-label="내 결과"></td></tr></tbody></table></div>
-<ul class="checklist"><li><label><input type="checkbox" data-save="p51c1"> <span>로그 그룹 /book-api/app의 보존 기간이 30일이다.</span></label></li><li><label><input type="checkbox" data-save="p51c2"> <span>역할의 로그 권한이 이 로그 그룹에만 있다.</span></label></li><li><label><input type="checkbox" data-save="p51c3"> <span>컨테이너 로그가 CloudWatch에 들어오고, docker compose logs로도 볼 수 있다.</span></label></li><li><label><input type="checkbox" data-save="p51c4"> <span>요청 ID로 Logs Insights에서 그 요청의 로그를 찾았다.</span></label></li><li><label><input type="checkbox" data-save="p51c5"> <span>SNS 구독을 확인했고, 시험 경보 메일을 받았다.</span></label></li></ul>
-<details><summary>로그가 들어오지 않을 때</summary><div class="answer"><div class="table-wrap"><table><thead><tr><th>증상</th><th>원인과 해결</th></tr></thead><tbody><tr><td><code>up -d</code>에서 <code>failed to initialize logging driver ... AccessDeniedException</code></td><td>역할의 로그 정책 Resource(계정 ID, 그룹 이름)를 확인합니다.</td></tr><tr><td><code>... ResourceNotFoundException: The specified log group does not exist</code></td><td>로그 그룹을 먼저 만들지 않았거나 이름이 다릅니다.</td></tr><tr><td>로그가 몇 분 늦게 보임</td><td>정상입니다. 콘솔은 새로 고침이 필요하고, <code>aws logs tail --follow</code>가 가장 빠릅니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>경보 이름</th><th>임계치 및 평가 조건</th><th>감지하는 장애 상황</th></tr></thead><tbody><tr><td><code>book-api-cpu-high</code></td><td>5분 평균 CPU 사용률 80% 이상이 2회 연속(총 10분간) 지속</td><td>서버 연산 부하가 장시간 과도하게 유지되는 상태로, 무한 루프 버그나 비정상 트래픽 폭증을 의심할 수 있습니다.</td></tr><tr><td><code>book-api-status-check</code></td><td>1분 단위 상태 검사 실패(<code>1</code>)가 2회 연속(총 2분간) 발생</td><td>EC2 운영체제 커널 응답 불능이나 기반 물리 호스트 하드웨어·네트워크 장애가 발생한 상태입니다.</td></tr></tbody></table></div>
+</li><li><h3>경보 상태 강제 전환을 통한 알림 수신 테스트</h3><div class="codeblock term"><pre><code>aws cloudwatch set-alarm-state --alarm-name book-api-cpu-high --state-value ALARM --state-reason "알림 시험"</code></pre></div>
+<p>명령 실행 후 수 분 이내에 구독한 이메일로 "ALARM: book-api-cpu-high" 알림 메일이 도착합니다. 이후 다음 지표 평가 주기가 도래하면 실제 CPU 사용률이 정상 범위이므로 경보 상태가 자동으로 <code>OK</code>로 복귀하며, <code>--ok-actions</code> 설정에 따라 정상 복구 알림 메일도 함께 발송됩니다.</p></li></ol>
+<div class="table-wrap"><table><thead><tr><th>점검 항목</th><th>내 결과</th></tr></thead><tbody><tr><td>로그 그룹과 보존 기간</td><td><input data-save="lg" aria-label="내 결과"></td></tr><tr><td>Logs Insights로 찾은 요청의 path와 status</td><td><input data-save="li" aria-label="내 결과"></td></tr><tr><td>받은 경보 메일 제목</td><td><input data-save="alarm" aria-label="내 결과"></td></tr></tbody></table></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="p51c1"> <span>CloudWatch 로그 그룹 <code>/book-api/app</code>의 보존 기간이 30일로 설정되어 있다.</span></label></li><li><label><input type="checkbox" data-save="p51c2"> <span>EC2 IAM 역할의 로그 권한이 <code>/book-api/app</code> 로그 그룹에만 최소 권한으로 제한되어 있다.</span></label></li><li><label><input type="checkbox" data-save="p51c3"> <span>컨테이너 로그가 CloudWatch Logs에 정상 적재되며, 로컬에서 <code>docker compose logs</code>로도 조회할 수 있다.</span></label></li><li><label><input type="checkbox" data-save="p51c4"> <span><code>request_id</code>를 조건으로 Logs Insights에서 특정 요청의 전체 로그를 추적했다.</span></label></li><li><label><input type="checkbox" data-save="p51c5"> <span>SNS 이메일 구독 승인을 완료했고, 강제 전환 테스트를 통해 경보 메일을 정상 수신했다.</span></label></li></ul>
+<details><summary>로그가 CloudWatch에 적재되지 않을 때 트러블슈팅</summary><div class="answer"><div class="table-wrap"><table><thead><tr><th>발생 증상 및 오류 메시지</th><th>원인과 해결 방법</th></tr></thead><tbody><tr><td><code>up -d</code> 실행 시 <code>failed to initialize logging driver ... AccessDeniedException</code> 발생</td><td>EC2 IAM 역할에 연결된 인라인 정책의 <code>Resource</code> ARN(12자리 AWS 계정 ID 및 로그 그룹 이름 <code>/book-api/app:*</code>)에 오타가 없는지 확인합니다.</td></tr><tr><td><code>... ResourceNotFoundException: The specified log group does not exist</code> 발생</td><td>1단계에서 로그 그룹을 미리 생성하지 않았거나, <code>compose.prod.yaml</code>의 <code>awslogs-group</code> 이름과 일치하지 않는 경우입니다.</td></tr><tr><td>로그가 콘솔에 수 분 늦게 표시됨</td><td>정상적인 배치 전송 지연입니다. 웹 콘솔에서는 우측 상단 새로 고침 버튼을 누르거나, 실시간 확인이 필요할 때 <code>aws logs tail --follow</code> 명령을 사용하세요.</td></tr></tbody></table></div>
 </div></details>
 
 </main>

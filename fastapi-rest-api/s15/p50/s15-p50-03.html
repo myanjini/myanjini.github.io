@@ -22,14 +22,14 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S15-P50-03</span></div>
 <h1>boto3로 S3 사용하기</h1>
 
-<p class="lead">boto3로 S3에 파일을 올리고 지우고, 미리 서명된 URL을 만드는 코드를 봅니다. 도서 API는 저장 위치만 S3로 바꾸고, 파일 검사(S6, S9)와 API 주소는 그대로 둡니다.</p>
+<p class="lead">AWS SDK인 <code>boto3</code>를 활용해 Amazon S3 버킷에 파일을 업로드·삭제하고, 시간 제한이 있는 미리 서명된 URL(Presigned URL)을 생성하는 코드를 구현합니다. 기존에 구현한 파일 유효성 검증(S6, S9)과 클라이언트용 API 엔드포인트 경로는 그대로 유지한 채 내부 스토리지 백엔드만 S3로 전환합니다.</p>
 
-<h2>바꾸는 범위</h2>
-<div class="table-wrap"><table><thead><tr><th>부분</th><th>지금(S6~S14)</th><th>바꾼 뒤</th></tr></thead><tbody><tr><td>파일 검사</td><td>확장자, 크기, 매직 넘버 확인</td><td>그대로</td></tr><tr><td>저장 이름</td><td>서버가 만든 uuid 이름</td><td>그대로. S3 키는 <code>covers/</code> + 그 이름</td></tr><tr><td>저장 위치</td><td><code>uploads/covers</code> 폴더</td><td><code>COVER_BUCKET</code>이 있으면 S3, 없으면 폴더(내 PC, 테스트)</td></tr><tr><td>DB의 <code>cover_url</code></td><td><code>/covers/이름.png</code></td><td>그대로</td></tr><tr><td><code>/covers/이름.png</code> 요청</td><td>StaticFiles가 폴더의 파일을 돌려줌</td><td>S3면 307 리디렉션으로 미리 서명된 URL, 폴더면 파일</td></tr></tbody></table></div>
+<h2>스토리지 전환 범위 비교</h2>
+<div class="table-wrap"><table><thead><tr><th>구분 항목</th><th>기존 구성 (S6~S14)</th><th>S3 전환 후 구성</th></tr></thead><tbody><tr><td>파일 유효성 검증</td><td>확장자, 최대 용량, 파일 헤더 매직 넘버 검사</td><td>기존 검증 로직 그대로 유지</td></tr><tr><td>객체 저장 파일명</td><td>서버에서 생성한 32자리 UUID 파일명</td><td>동일한 UUID 파일명 사용 (S3 객체 키는 <code>covers/</code> 접두사 결합)</td></tr><tr><td>실제 파일 저장 위치</td><td>로컬 디스크의 <code>uploads/covers</code> 디렉터리</td><td><code>COVER_BUCKET</code> 설정 시 Amazon S3, 미설정 시 로컬 디렉터리 (로컬 개발·테스트용)</td></tr><tr><td>DB <code>cover_url</code> 컬럼</td><td><code>/covers/파일이름.png</code></td><td>기존 상대 경로 형식 그대로 유지</td></tr><tr><td><code>/covers/파일이름.png</code> 조회</td><td><code>StaticFiles</code> 마운트가 로컬 파일을 직접 응답</td><td>S3 모드에서는 미리 서명된 URL로 HTTP 307 리디렉션, 로컬 모드에서는 <code>FileResponse</code> 반환</td></tr></tbody></table></div>
 
-<p>API의 주소와 응답 모양을 바꾸지 않았으므로, 앱을 쓰는 쪽(화면)은 고칠 것이 없습니다. 설정 한 줄로 저장 위치만 바뀝니다.</p>
+<p>외부에 노출되는 API 엔드포인트 경로와 JSON 응답 스키마를 전혀 변경하지 않았으므로, API를 호출하는 프론트엔드나 클라이언트 코드는 수정할 필요가 없습니다. 환경 변수 설정 한 줄만으로 로컬 스토리지와 클라우드 S3 스토리지를 유연하게 전환할 수 있습니다.</p>
 
-<h2>저장, 삭제, URL 만들기</h2>
+<h2>S3 객체 업로드, 삭제 및 서명 URL 생성 구현</h2>
 <div class="codeblock"><span class="file">app/services/covers.py(save_cover, remove_cover를 바꾸고 함수 하나를 더함)</span><pre><code># S3에 저장할 때 쓰는 값
 COVER_KEY_PREFIX = "covers/"  # 버킷 안의 폴더처럼 쓰는 이름 앞부분
 CONTENT_TYPES = {".png": "image/png", ".jpg": "image/jpeg"}
@@ -74,10 +74,10 @@ def cover_download_url(filename: str) -&gt; str:
         Params={"Bucket": settings.cover_bucket, "Key": COVER_KEY_PREFIX + filename},
         ExpiresIn=DOWNLOAD_URL_EXPIRES,
     )</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>코드</th><th>뜻</th></tr></thead><tbody><tr><td><code>boto3.client("s3")</code></td><td>S3 클라이언트를 만듭니다. 자격 증명을 적지 않았으므로 boto3가 환경 변수, 설정 파일, EC2 역할 순서로 찾아 씁니다. 서버에서는 역할을 씁니다.</td></tr><tr><td><code>put_object(..., ContentType=...)</code></td><td>객체를 올립니다. Content-Type을 정해 두어야 브라우저가 이미지로 보여 줍니다.</td></tr><tr><td><code>delete_object</code></td><td>이전 표지를 지웁니다. 지울 객체가 없어도 오류가 나지 않습니다.</td></tr><tr><td><code>generate_presigned_url("get_object", ...)</code></td><td>서명이 붙은 URL을 만듭니다. AWS에 요청을 보내지 않고 내 자격 증명으로 계산만 하므로 빠릅니다.</td></tr><tr><td><code>COVER_NAME</code></td><td>서버가 만든 이름 모양(32자리 16진수 + 확장자)입니다. 이 모양이 아닌 요청은 S3 키를 만들기 전에 404로 막습니다. 사용자 입력이 키에 섞여 다른 객체를 가리키는 것을 막는 허용 목록입니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>주요 코드 요소</th><th>동작 원리 및 보안 의미</th></tr></thead><tbody><tr><td><code>boto3.client("s3")</code></td><td>S3 서비스 클라이언트를 생성합니다. 코드에 액세스 키를 전달하지 않으므로 <code>boto3</code> 자격 증명 탐색 체인(환경 변수 → 설정 파일 → EC2 인스턴스 메타데이터 IAM 역할)에 따라 운영 서버에서는 EC2 역할의 임시 자격 증명을 자동 사용합니다.</td></tr><tr><td><code>put_object(..., ContentType=...)</code></td><td>바이트 데이터를 S3 객체로 업로드합니다. <code>ContentType</code> 메타데이터를 명시해야 브라우저가 파일을 강제 다운로드하지 않고 화면에 이미지로 바로 렌더링합니다.</td></tr><tr><td><code>delete_object</code></td><td>기존에 등록된 표지 객체를 S3에서 삭제합니다. S3 삭제 API는 멱등성을 가지므로 대상 키가 이미 없더라도 오류를 발생시키지 않습니다.</td></tr><tr><td><code>generate_presigned_url("get_object", ...)</code></td><td>지정된 유효 시간(<code>ExpiresIn=300</code>초) 동안만 유효한 서명 URL을 생성합니다. 이 연산은 AWS 서버와 네트워크 통신을 하지 않고 로컬 자격 증명으로 HMAC-SHA256 서명만 계산하므로 지연 시간 없이 즉시 반환됩니다.</td></tr><tr><td><code>COVER_NAME</code> 정규식</td><td>서버가 발급한 파일명 패턴(소문자 16진수 32자리 + <code>.png</code> 또는 <code>.jpg</code>)만 통과시키는 엄격한 허용 목록(Allowlist)입니다. 패턴에 맞지 않는 요청은 S3 키를 조합하기 전에 즉시 <code>404</code>로 차단하여, 사용자 입력 조작을 통한 임의 S3 객체 탐색이나 경로 조작 시도를 원천 방지합니다.</td></tr></tbody></table></div>
 
-<h2>표지 주소 경로</h2>
-<p>StaticFiles 마운트를 지우고, 두 저장 방식을 모두 처리하는 경로 하나로 바꿉니다. 응답 헤더 보안(<code>nosniff</code>)은 S9에서 만든 미들웨어가 그대로 붙입니다.</p>
+<h2>표지 이미지 조회 엔드포인트 전환</h2>
+<p>기존의 정적 파일 서빙용 <code>StaticFiles</code> 마운트를 제거하고, 운영(S3)과 로컬 개발(디스크) 두 가지 저장 백엔드를 모두 처리하는 전용 라우트 핸들러로 교체합니다. S9에서 구성한 보안 응답 헤더(<code>X-Content-Type-Options: nosniff</code>)는 전역 미들웨어를 통해 동일하게 적용됩니다.</p>
 <div class="codeblock"><span class="file">app/main.py(StaticFiles 마운트 자리)</span><pre><code># 표지 이미지 주소(/covers/파일이름). S3를 쓰면 미리 서명된 URL로 보내고, 아니면 uploads 폴더의 파일을 돌려줍니다.
 @app.get("/covers/{filename}", include_in_schema=False)
 def get_cover(filename: str):
@@ -90,11 +90,11 @@ def get_cover(filename: str):
         raise AppError(404, "COVER_NOT_FOUND", "표지 이미지를 찾을 수 없습니다.")
     return FileResponse(path)</code></pre></div>
 
-<p><code>app/config.py</code>의 설정에는 한 줄을 더합니다. 운영용 Compose에서 <code>COVER_BUCKET</code> 환경 변수로 넣습니다.</p>
+<p>이어서 <code>app/config.py</code>의 설정 클래스에 버킷 이름을 받을 필드를 추가합니다. 운영 서버에서는 <code>compose.prod.yaml</code>의 <code>COVER_BUCKET</code> 환경 변수로 버킷 이름을 주입합니다.</p>
 <div class="codeblock"><span class="file">app/config.py(Settings 안)</span><pre><code>    cover_bucket: str | None = None  # 값이 있으면 표지를 이 S3 버킷에 저장합니다(없으면 uploads 폴더).</code></pre></div>
 
-<h2>IAM 역할에 더할 권한</h2>
-<p>EC2 역할이 이 버킷의 <code>covers/</code> 아래에서만 올리고, 읽고, 지울 수 있게 합니다. 미리 서명된 URL은 "URL을 만든 쪽의 권한"으로 동작하므로 <code>s3:GetObject</code>도 필요합니다. 버킷 목록을 보는 권한(<code>s3:ListBucket</code>)은 주지 않습니다.</p>
+<h2>EC2 IAM 역할에 부여할 최소 권한 정책</h2>
+<p>EC2 인스턴스에 연결된 IAM 역할이 지정된 S3 버킷의 <code>covers/</code> 접두사 경로 내부에서만 객체를 업로드·조회·삭제할 수 있도록 인라인 정책을 추가합니다. 미리 서명된 URL은 "해당 URL에 서명한 주체의 IAM 권한"을 위임받아 실행되므로 <code>s3:PutObject</code>, <code>s3:DeleteObject</code>와 함께 <code>s3:GetObject</code> 권한이 반드시 포함되어야 합니다. 반면 버킷 전체 파일 목록을 나열하는 <code>s3:ListBucket</code> 권한은 불필요하므로 최소 권한 원칙에 따라 부여하지 않습니다.</p>
 <div class="codeblock"><span class="file">인라인 정책 book-api-s3-covers</span><pre><code>{
   "Version": "2012-10-17",
   "Statement": [
@@ -107,8 +107,8 @@ def get_cover(filename: str):
   ]
 }</code></pre></div>
 
-<h2>테스트</h2>
-<p>S14처럼 Stubber로 S3 응답을 흉내 냅니다. 올리기가 정확히 한 번 불리는지, 표지 주소가 서명된 URL로 리디렉션되는지, 이상한 이름은 404인지 확인합니다.</p>
+<h2>단위 테스트 작성 (Stubber 활용)</h2>
+<p>앞선 S14(Parameter Store 테스트)와 마찬가지로 <code>botocore.stub.Stubber</code>를 사용해 실제 AWS S3 네트워크 호출 없이 S3 API 응답을 모킹(Mocking)합니다. 표지 업로드 시 <code>put_object</code>가 정확한 인수로 1회 호출되는지, <code>/covers/{filename}</code> 요청이 유효한 서명 URL로 HTTP 307 리디렉션되는지, 허용되지 않은 파일명 패턴은 <code>404</code>로 차단되는지를 자동화 테스트로 검증합니다.</p>
 <div class="codeblock"><span class="file">tests/test_covers_s3.py</span><pre><code>"""표지를 S3에 저장하는 경우의 테스트: botocore Stubber로 S3 응답을 흉내 냅니다."""
 import boto3
 import pytest
@@ -158,7 +158,7 @@ def test_cover_redirects_to_presigned_url(client, s3):
 def test_cover_rejects_unexpected_names(client, s3, name):
     assert client.get(f"/covers/{name}", follow_redirects=False).status_code == 404</code></pre></div>
 
-<p>폴더에 저장하는 경우도 StaticFiles를 지웠으므로, 올린 파일을 실제로 받아 보는 테스트를 기존 <code>tests/test_covers.py</code>에 더합니다.</p>
+<p>또한 <code>StaticFiles</code> 마운트를 제거하고 동적 <code>/covers/{filename}</code> 라우트로 전환했으므로, 로컬 디스크 모드(<code>cover_bucket=None</code>)에서도 업로드된 이미지 바이너리가 정상 반환되는지 검증하는 회귀 테스트를 기존 <code>tests/test_covers.py</code>에 추가합니다.</p>
 <div class="codeblock"><span class="file">tests/test_covers.py(맨 아래에 추가)</span><pre><code>def test_uploaded_cover_can_be_downloaded(client, auth_headers, author_id, tmp_path, monkeypatch):
     monkeypatch.setattr(covers, "COVER_DIR", tmp_path)
     book = create_book(client, auth_headers, author_id)

@@ -22,24 +22,24 @@
 <div class="page-meta"><span class="type type-summary">정리</span><span>5분</span><span>S17-P60-04</span></div>
 <h1>정리: S17 마무리</h1>
 
-<h2>S17에서 한 일</h2>
-<div class="table-wrap"><table><thead><tr><th>순서</th><th>한 일</th><th>남은 산출물</th></tr></thead><tbody><tr><td>1</td><td>설계와 API 명세</td><td><code>docs/api-spec.md</code>(명세, 권한 표, 보안 요구사항)</td></tr><tr><td>2</td><td>모델, 첫 리비전, CRUD</td><td>저장소의 커밋 기록</td></tr><tr><td>3</td><td>인증 확인, 권한 검사</td><td>권한 표 대조 결과</td></tr><tr><td>4</td><td>핵심 기능, 테스트</td><td>통과하는 테스트와 Actions 실행 기록</td></tr></tbody></table></div>
+<h2>S17 섹션 주요 구현 성과 요약</h2>
+<div class="table-wrap"><table><thead><tr><th>구현 단계</th><th>수행 내용</th><th>확보된 산출물</th></tr></thead><tbody><tr><td>1</td><td>도메인 모델링 및 API 명세 확정</td><td><code>docs/api-spec.md</code> (엔드포인트 명세, 권한 표, 보안 요구사항)</td></tr><tr><td>2</td><td>ORM 모델, 초기 마이그레이션 리비전, 기본 CRUD 구현</td><td>Git 저장소의 단계별 기능 커밋 이력</td></tr><tr><td>3</td><td>JWT 인증 연동 및 객체 수준 소유자 권한 검사 적용</td><td>권한 매트릭스 대조 검증표</td></tr><tr><td>4</td><td>도메인 핵심 기능 및 기능·보안 자동화 테스트 작성</td><td><code>pytest</code> 통과 결과 및 GitHub Actions CI 실행 로그</td></tr></tbody></table></div>
 
-<h2>예시 프로젝트와 비교</h2>
+<h2>완성 예시 프로젝트와 자기 코드 비교 점검</h2>
 <p><a href="../../assets/files/project-example.zip" download>스터디 모임 예시 프로젝트 내려받기(project-example.zip)</a></p>
-<p>예시는 템플릿에 S17의 코드를 모두 더한 완성본입니다. 내 코드와 나란히 놓고 다음을 비교합니다. 다른 것이 틀린 것은 아닙니다. 다르게 한 이유를 설명할 수 있으면 충분합니다.</p>
-<div class="table-wrap"><table><thead><tr><th>비교할 곳</th><th>질문</th></tr></thead><tbody><tr><td>입력 모델</td><td>서버가 정할 값을 입력에서 받지 않는가, 수정 모델에도 규칙이 있는가</td></tr><tr><td>서비스</td><td>자원을 찾은 뒤 값을 바꾸기 전에 권한을 검사하는가</td></tr><tr><td>저장소</td><td>개수를 바꾸는 쿼리가 조건부 UPDATE인가</td></tr><tr><td>테스트</td><td>권한 위반 테스트가 "값이 그대로"까지 확인하는가</td></tr></tbody></table></div>
+<p>제공된 <code>project-example.zip</code>은 시작 템플릿 위에 <strong>S17</strong>의 모든 구현 코드와 테스트를 반영한 참조 완성본입니다. 본인이 작성한 코드와 나란히 비교하며 아래 핵심 설계 기준이 충족되었는지 점검해 보세요. 예시와 구현 방식이 다르더라도 그 설계 의도와 타당성을 논리적으로 설명할 수 있다면 충분합니다.</p>
+<div class="table-wrap"><table><thead><tr><th>비교 점검 영역</th><th>핵심 확인 질문</th></tr></thead><tbody><tr><td>입력 스키마</td><td>서버가 제어해야 할 필드를 클라이언트 입력에서 차단(<code>InputModel</code>)하고, 부분 수정 모델에도 등록 모델과 동일한 검증 규칙이 적용되었는가?</td></tr><tr><td>서비스 계층</td><td>대상 자원을 먼저 조회해 존재 여부를 확인한 뒤, 상태 변경 전에 소유자·관리자 권한을 검사하는가?</td></tr><tr><td>저장소 계층</td><td>정원이나 재고 등 수량을 변경하는 쿼리가 경쟁 조건을 막는 원자적 조건부 <code>UPDATE</code>로 작성되었는가?</td></tr><tr><td>보안 테스트</td><td>권한 위반 테스트가 단순히 <code>403</code> 상태 코드만 확인하는 것을 넘어 "실제 데이터가 변조되지 않았음"까지 검증하는가?</td></tr></tbody></table></div>
 
-<h2>S18 진행 순서</h2>
-<div class="table-wrap"><table><thead><tr><th>순서</th><th>파트</th><th>할 일</th></tr></thead><tbody><tr><td>1</td><td>S18-P61</td><td>bandit, pip-audit, 자기 진단표, 배포 전 점검표, AWS 배포, README</td></tr><tr><td>2</td><td>S18-P62</td><td>발표와 질의응답</td></tr><tr><td>3</td><td>S18-P63</td><td>회고, AWS 자원 정리</td></tr></tbody></table></div>
+<h2>다음 섹션(S18) 진행 로드맵</h2>
+<div class="table-wrap"><table><thead><tr><th>순서</th><th>파트</th><th>주요 수행 과제</th></tr></thead><tbody><tr><td>1</td><td><strong>S18-P61</strong></td><td><code>bandit</code>·<code>pip-audit</code> 보안 점검, 보안 자기 진단표, 배포 전 점검표, AWS 운영 배포, <code>README.md</code> 완성</td></tr><tr><td>2</td><td><strong>S18-P62</strong></td><td>최종 프로젝트 발표 및 라이브 시연·질의응답</td></tr><tr><td>3</td><td><strong>S18-P63</strong></td><td>전체 학습 회고 및 과금 방지를 위한 AWS 클라우드 자원 정리</td></tr></tbody></table></div>
 
-<h2>발표 준비 안내</h2>
-<p>발표 시간은 모두 합쳐 40분이라, 개인 발표는 한 사람에 2분 안팎입니다(모둠 발표라면 모둠 대표가 5~8분). <a href="../../appendix/appendix-d.html">부록 D</a> 체크리스트의 일곱 항목이 그대로 발표 순서가 됩니다. S18을 시작하기 전에 다음 두 가지를 미리 정해 두면 진행이 편해집니다.</p>
-<div class="table-wrap"><table><thead><tr><th>미리 정할 것</th><th>내 값</th></tr></thead><tbody><tr><td>시연 순서(로그인부터 막히는 장면까지)</td><td><input data-save="p60_demo" aria-label="내 결과"></td></tr><tr><td>설명할 보안 조치 하나</td><td><input data-save="p60_sec" aria-label="내 결과"></td></tr></tbody></table></div>
+<h2>최종 발표 준비 사전 안내</h2>
+<p>전체 발표 세션은 약 40분으로 진행되므로, 개인 발표 기준 1인당 발표 시간은 2분 내외입니다(팀 발표의 경우 팀 대표가 5~8분 발표). <a href="../../appendix/appendix-d.html">부록 D</a> 체크리스트의 일곱 항목이 그대로 표준 발표 목차가 됩니다. <strong>S18</strong>을 시작하기 전에 아래 두 가지 핵심 포인트를 미리 구상해 두면 발표 준비가 훨씬 수월해집니다.</p>
+<div class="table-wrap"><table><thead><tr><th>사전 기획 항목</th><th>내 발표 구상</th></tr></thead><tbody><tr><td>라이브 시연 시나리오(로그인부터 권한 차단 장면까지)</td><td><input data-save="p60_demo" aria-label="내 결과"></td></tr><tr><td>강조해 설명할 핵심 보안 조치 한 가지</td><td><input data-save="p60_sec" aria-label="내 결과"></td></tr></tbody></table></div>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="3"><p class="q"><code>GET /studies/joined</code>가 422를 돌려줍니다. 가장 먼저 의심할 것은 무엇인가요?</p><label><input type="radio" name="p60q1" value="1"> <span>1. CORS 설정</span></label><label><input type="radio" name="p60q1" value="2"> <span>2. 토큰 만료</span></label><label><input type="radio" name="p60q1" value="3"> <span>3. <code>/{study_id}</code> 경로가 <code>/joined</code>보다 먼저 선언됨</span></label><label><input type="radio" name="p60q1" value="4"> <span>4. 데이터베이스 연결 실패</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>FastAPI는 선언 순서대로 경로를 맞춰 보므로, 고정 경로를 먼저 선언합니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">시간이 부족할 때 가장 나중까지 남겨야 하는 것은 무엇인가요?</p><label><input type="radio" name="p60q2" value="1"> <span>1. 권한 위반 테스트</span></label><label><input type="radio" name="p60q2" value="2"> <span>2. 검색 기능</span></label><label><input type="radio" name="p60q2" value="3"> <span>3. 모집 마감 기능</span></label><label><input type="radio" name="p60q2" value="4"> <span>4. 내 모임 목록</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>보안 요구사항을 지켰다는 근거가 테스트입니다. 기능을 줄이더라도 테스트는 남깁니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q"><code>GET /studies/joined</code>가 422를 돌려줍니다. 가장 먼저 의심할 것은 무엇인가요?</p><label><input type="radio" name="p60q1" value="1"> <span>1. CORS 설정</span></label><label><input type="radio" name="p60q1" value="2"> <span>2. 토큰 만료</span></label><label><input type="radio" name="p60q1" value="3"> <span>3. <code>/{study_id}</code> 경로가 <code>/joined</code>보다 먼저 선언됨</span></label><label><input type="radio" name="p60q1" value="4"> <span>4. 데이터베이스 연결 실패</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>FastAPI는 라우터에 선언된 순서대로 경로를 매칭하므로, 동적 경로 매개변수(<code>/{study_id}</code>)보다 고정 경로(<code>/joined</code>)를 먼저 선언해야 합니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">시간이 부족할 때 가장 나중까지 남겨야 하는 것은 무엇인가요?</p><label><input type="radio" name="p60q2" value="1"> <span>1. 권한 위반 테스트</span></label><label><input type="radio" name="p60q2" value="2"> <span>2. 검색 기능</span></label><label><input type="radio" name="p60q2" value="3"> <span>3. 모집 마감 기능</span></label><label><input type="radio" name="p60q2" value="4"> <span>4. 내 모임 목록</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>보안 요구사항을 준수했다는 객관적인 근거가 바로 자동화 테스트입니다. 일정이 촉박하면 부가 기능을 줄이더라도 보안 테스트는 반드시 남겨야 합니다.</p></div>
 
 </main>
 <footer class="pager">

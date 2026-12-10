@@ -22,12 +22,12 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S17-P60-02</span></div>
 <h1>기능 테스트와 보안 테스트</h1>
 
-<p class="lead">기능이 동작하는 것을 손으로 확인했다면, 이제 그 확인을 테스트 코드로 남깁니다. 테스트는 S18의 배포 워크플로가 매번 다시 실행해 주는 "자동 점검표"입니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>정상 흐름, 인증 실패, 권한 위반, 입력 검증 실패, 상태 충돌을 확인하는 테스트를 작성할 수 있습니다.</p></div>
+<p class="lead">API 동작을 수동으로 확인했다면, 이제 그 검증 절차를 자동화된 <code>pytest</code> 테스트 코드로 고정합니다. 작성된 테스트 스위트는 <strong>S18</strong>의 GitHub Actions CI/CD 배포 워크플로가 코드 변경 시마다 반복 실행하는 "자동 품질·보안 검증 게이트" 역할을 수행합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>정상 흐름, 인증 실패, 권한 위반, 입력 검증 실패, 상태 충돌을 확인하는 자동화 테스트를 작성할 수 있습니다.</p></div>
 
-<h2>무엇을 테스트할까요</h2>
-<div class="table-wrap"><table><thead><tr><th>종류</th><th>확인할 것</th><th>예시 테스트</th></tr></thead><tbody><tr><td>정상 흐름</td><td>명세대로 만들고 조회되는가</td><td><code>test_create_and_get_study</code>, <code>test_search_by_keyword</code></td></tr><tr><td>인증 실패</td><td>로그인 없이 쓰기 API가 401인가</td><td><code>test_create_without_login_is_401</code></td></tr><tr><td>권한 위반</td><td>남의 자원 수정, 삭제가 403(또는 404)이고 값이 그대로인가</td><td><code>test_other_user_cannot_update_study</code></td></tr><tr><td>입력 검증 실패</td><td>범위 밖 값, 정의하지 않은 필드가 422인가</td><td><code>test_invalid_study_is_422</code></td></tr><tr><td>상태 충돌</td><td>이미 참가, 정원 초과, 낡은 값으로 자리 차지가 409이거나 막히는가</td><td><code>test_cannot_join_twice</code>, <code>test_last_seat_cannot_be_taken_twice</code></td></tr></tbody></table></div>
-<ol class="steps"><li><h3>도우미 함수</h3><p>테스트마다 모임을 만드는 코드가 반복되므로 <code>tests/helpers.py</code>로 뺍니다. 로그인한 사용자는 템플릿의 <code>make_user</code> 픽스처로 만듭니다.</p><div class="codeblock"><span class="file">tests/helpers.py</span><pre><code>"""여러 테스트에서 함께 쓰는 도우미 함수"""
+<h2>테스트 카테고리별 검증 목표와 예시 케이스</h2>
+<div class="table-wrap"><table><thead><tr><th>테스트 분류</th><th>핵심 검증 기준</th><th>예시 테스트 함수</th></tr></thead><tbody><tr><td>정상 흐름(Happy Path)</td><td>API 명세대로 자원이 생성·조회·검색되는지 확인</td><td><code>test_create_and_get_study</code>, <code>test_search_by_keyword</code></td></tr><tr><td>인증 실패(401)</td><td>로그인 토큰 없이 쓰기 API 호출 시 <code>401</code>로 차단되는지 확인</td><td><code>test_create_without_login_is_401</code></td></tr><tr><td>권한 위반(403)</td><td>타인의 자원 수정·삭제 시 <code>403</code> 반환 및 실제 DB 값이 보존되는지 확인</td><td><code>test_other_user_cannot_update_study</code></td></tr><tr><td>입력 검증 실패(422)</td><td>허용 범위 초과 값 및 미정의 필드(대량 할당 시도)가 <code>422</code>로 거부되는지 확인</td><td><code>test_invalid_study_is_422</code></td></tr><tr><td>상태 충돌·동시성(409)</td><td>중복 참가, 정원 초과, 낡은 스냅샷 기반 경합 시 <code>409</code> 또는 조건부 갱신으로 차단되는지 확인</td><td><code>test_cannot_join_twice</code>, <code>test_last_seat_cannot_be_taken_twice</code></td></tr></tbody></table></div>
+<ol class="steps"><li><h3>공통 테스트 도우미(Helper) 모듈 작성</h3><p>여러 테스트 함수에서 모임을 생성하는 준비 코드가 반복되므로 <code>tests/helpers.py</code> 파일로 분리합니다. 테스트용 인증 사용자 생성은 시작 템플릿에 내장된 <code>make_user</code> 픽스처를 활용합니다.</p><div class="codeblock"><span class="file">tests/helpers.py</span><pre><code>"""여러 테스트에서 함께 쓰는 도우미 함수"""
 
 
 def create_study(client, headers: dict, **fields) -&gt; dict:
@@ -36,7 +36,7 @@ def create_study(client, headers: dict, **fields) -&gt; dict:
     response = client.post("/studies", json=data, headers=headers)
     assert response.status_code == 201
     return response.json()</code></pre></div>
-</li><li><h3>CRUD와 입력 검증</h3><p><code>parametrize</code>로 잘못된 입력 여러 개를 한 테스트에서 확인합니다. 정의하지 않은 필드(<code>owner_id</code>, <code>member_count</code>)도 입력 검증 테스트에 넣습니다.</p><div class="codeblock"><span class="file">tests/test_studies.py</span><pre><code>"""모임 CRUD와 입력 검증 테스트"""
+</li><li><h3>CRUD 및 입력 경계값 검증 테스트</h3><p><code>@pytest.mark.parametrize</code> 데코레이터를 사용하면 다양한 비정상 입력 페이로드를 하나의 테스트 함수로 간결하게 검증할 수 있습니다. 정의되지 않은 서버 제어 필드(<code>owner_id</code>, <code>member_count</code>) 주입 시도 역시 입력 검증 테스트 항목에 반드시 포함하세요.</p><div class="codeblock"><span class="file">tests/test_studies.py</span><pre><code>"""모임 CRUD와 입력 검증 테스트"""
 import pytest
 
 from tests.helpers import create_study
@@ -78,7 +78,7 @@ def test_invalid_study_is_422(client, auth_headers, data):
 
 def test_invalid_page_is_422(client):
     assert client.get("/studies", params={"page": 0}).status_code == 422</code></pre></div>
-</li><li><h3>권한</h3><p>상태 코드만 확인하지 않고, 다시 조회해 값이 바뀌지 않았는지까지 확인합니다. 명단 테스트는 권한과 이메일 가림을 함께 확인합니다.</p><div class="codeblock"><span class="file">tests/test_permissions.py</span><pre><code>"""권한 테스트: 개설자만 수정, 삭제, 명단 조회"""
+</li><li><h3>소유자·관리자 권한 및 개인정보 마스킹 테스트</h3><p>권한 위반 테스트에서는 HTTP <code>403</code> 응답 코드만 확인하고 끝내지 말고, 해당 리소스를 다시 조회해 기존 데이터가 변조되지 않았는지까지 검증합니다. 또한 참가자 명단 조회 테스트에서는 접근 권한 제한과 이메일 부분 마스킹 처리가 함께 동작하는지 확인합니다.</p><div class="codeblock"><span class="file">tests/test_permissions.py</span><pre><code>"""권한 테스트: 개설자만 수정, 삭제, 명단 조회"""
 from tests.helpers import create_study
 
 
@@ -118,7 +118,7 @@ def test_members_list_is_owner_only_and_masked(client, make_user):
     assert response.status_code == 200
     emails = [m["email"] for m in response.json()]
     assert emails == ["ow***@example.com", "me***@example.com"]  # 전체 이메일은 보이지 않습니다.</code></pre></div>
-</li><li><h3>상태 충돌과 경쟁 조건</h3><p>마지막 테스트는 S11-P36의 방법 그대로, 자리가 남았을 때 읽어 둔 낡은 객체로 자리를 차지하려 하면 조건부 UPDATE가 막는지 확인합니다.</p><div class="codeblock"><span class="file">tests/test_members.py</span><pre><code>"""참가 신청과 정원 테스트"""
+</li><li><h3>비즈니스 상태 충돌 및 동시성 경쟁 조건 테스트</h3><p>마지막 테스트 케이스(<code>test_last_seat_cannot_be_taken_twice</code>)는 <strong>S11-P36</strong>에서 학습한 기법을 그대로 적용해, 여석이 남았을 때 미리 조회해 둔 낡은(Stale) 엔티티 상태로 늦게 도착한 요청이 잔여 자리를 가로채려 할 때 조건부 <code>UPDATE</code>가 이를 정확히 차단하는지 검증합니다.</p><div class="codeblock"><span class="file">tests/test_members.py</span><pre><code>"""참가 신청과 정원 테스트"""
 import pytest
 
 from app.errors import AppError
@@ -195,14 +195,14 @@ def test_owner_cannot_leave(client, auth_headers):
     study = create_study(client, auth_headers)
     response = client.delete(f"/studies/{study['id']}/members/me", headers=auth_headers)
     assert response.status_code == 409</code></pre></div>
-</li><li><h3>실행과 커밋</h3><div class="codeblock term"><pre><code>pytest -q
+</li><li><h3>전체 테스트 및 정적 보안 분석 실행 후 GitHub 푸시</h3><div class="codeblock term"><pre><code>pytest -q
 ............................                                             [100%]
 28 passed in 7.46s
 bandit -q -r app -ll
 git add . &amp;&amp; git commit -m "권한, 입력 검증, 정원 테스트"
 git push</code></pre></div>
-<p>푸시하면 GitHub Actions에서 같은 테스트와 보안 점검이 실행됩니다. Actions 화면에서 초록색 체크를 확인합니다. 발표에서 보여 줄 자료가 하나 생겼습니다(<a href="../../appendix/appendix-d.html">부록 D</a>의 5번).</p></li></ol>
-<div class="callout note"><p class="callout-title">테스트를 먼저 줄이지 않습니다</p><p>시간이 부족하면 기능을 줄이고 테스트는 남깁니다. 최소 요건은 테스트 3개 이상이지만, 보안 요구사항마다 하나씩은 있어야 "지켰다"고 말할 수 있습니다. 예시의 보안 요구사항 표(S17-P57-03)의 "확인 테스트" 열과 실제 테스트 이름이 같은지 맞춰 봅니다.</p></div>
+<p>원격 저장소에 푸시하면 GitHub Actions CI 파이프라인에서 동일한 <code>pytest</code> 테스트와 <code>bandit</code> 보안 점검이 자동으로 실행됩니다. 저장소의 <strong>Actions</strong> 탭에서 초록색 통과(Success) 배지를 확인하세요. 이 실행 화면은 최종 발표에서 보여 줄 핵심 증빙 자료(<a href="../../appendix/appendix-d.html">부록 D</a>의 5번 항목)로 활용할 수 있습니다.</p></li></ol>
+<div class="callout note"><p class="callout-title">일정이 촉박할수록 보안 테스트를 끝까지 남겨야 합니다</p><p>개발 시간이 부족할 때는 부가 기능을 줄이더라도 검증 테스트 코드는 반드시 유지해야 합니다. 프로젝트 최소 요건은 자동화 테스트 3개 이상이지만, 명세서에 정의한 보안 요구사항 항목마다 대응하는 검증 테스트가 최소 하나씩 존재해야 보안 통제가 실제로 작동함을 객관적으로 입증할 수 있습니다. 예시 프로젝트의 보안 요구사항 표(<strong>S17-P57-03</strong>)에 기재된 "확인 테스트" 열과 실제 작성한 테스트 함수 이름이 정확히 일치하는지 교차 확인해 보세요.</p></div>
 
 </main>
 <footer class="pager">

@@ -22,16 +22,16 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S15-P53-02</span></div>
 <h1>배포 워크플로 보기</h1>
 
-<p class="lead">배포 워크플로 파일과 배포 역할의 권한 정책을 읽어 봅니다. 기존 테스트 워크플로는 다시 쓰고, 새 파일 <code>deploy.yml</code>을 만듭니다.</p>
+<p class="lead">실제 배포 파이프라인을 구동하는 GitHub Actions 워크플로 정의 파일(<code>deploy.yml</code>)과 배포 전용 IAM 역할에 연결할 최소 권한 정책을 상세히 살펴봅니다. 기존 테스트 워크플로(<code>test.yml</code>)는 재사용 가능한 형태로 다듬고, 새 배포 워크플로에서 이를 호출하도록 연결합니다.</p>
 
-<h2>테스트 워크플로를 불러 쓰기</h2>
-<p><code>test.yml</code>에 <code>workflow_call</code>을 더하면 다른 워크플로가 이것을 한 단계처럼 불러 쓸 수 있습니다. main에 푸시할 때는 <code>deploy.yml</code>이 테스트를 부르므로, <code>test.yml</code> 자체는 풀 리퀘스트에서만 실행되게 바꿉니다. 그러지 않으면 푸시할 때 테스트가 두 번 돕니다.</p>
+<h2>기존 테스트 워크플로 재사용(<code>workflow_call</code>)</h2>
+<p><code>test.yml</code>의 트리거 조건에 <code>workflow_call</code>을 추가하면 다른 워크플로에서 해당 파이프라인을 하나의 작업(Job)처럼 호출해 재사용할 수 있습니다. <code>main</code> 브랜치 푸시 시에는 <code>deploy.yml</code>이 내부적으로 <code>test.yml</code>을 불러와 실행하므로, <code>test.yml</code>의 단독 실행 트리거는 풀 리퀘스트(<code>pull_request</code>)로만 제한합니다. 이렇게 분리하지 않으면 <code>main</code> 브랜치 푸시 때마다 동일한 테스트와 보안 점검이 두 번 중복 실행됩니다.</p>
 <div class="codeblock"><span class="file">.github/workflows/test.yml의 on 부분</span><pre><code>on:
   pull_request:
     branches: [main]
   workflow_call:  # 배포 워크플로(deploy.yml)가 이 워크플로를 불러 씁니다. main 푸시 때는 거기서 실행됩니다.</code></pre></div>
 
-<h2>배포 워크플로</h2>
+<h2>전체 배포 워크플로(<code>deploy.yml</code>) 구성</h2>
 <div class="codeblock"><span class="file">.github/workflows/deploy.yml</span><pre><code>name: deploy
 
 # main에 푸시하면 테스트를 거쳐 EC2까지 배포합니다. Actions 화면에서 직접 실행할 수도 있습니다.
@@ -60,27 +60,27 @@ jobs:
     needs: test  # 테스트가 통과해야 시작합니다.
     runs-on: ubuntu-latest
     steps:
-      - name: 코드 내려받기
+- name: 코드 내려받기
         uses: actions/checkout@v7
 
-      - name: AWS 자격 증명 받기(OIDC, 액세스 키 없음)
+- name: AWS 자격 증명 받기(OIDC, 액세스 키 없음)
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: ECR 로그인
+- name: ECR 로그인
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: 이미지 빌드와 푸시
+- name: 이미지 빌드와 푸시
         run: |
           IMAGE=${{ steps.ecr.outputs.registry }}/$ECR_REPOSITORY:git-${GITHUB_SHA::7}
           docker build -t "$IMAGE" .
           docker push "$IMAGE"
           echo "IMAGE=$IMAGE" &gt;&gt; "$GITHUB_ENV"
 
-      - name: EC2에 배포(Systems Manager Run Command)
+- name: EC2에 배포(Systems Manager Run Command)
         env:
           INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
           REGISTRY: ${{ steps.ecr.outputs.registry }}
@@ -112,11 +112,11 @@ jobs:
           echo "결과: $STATUS"
           test "$STATUS" = "Success"
 
-      - name: 배포 확인(ALB로 /health 호출)
+- name: 배포 확인(ALB로 /health 호출)
         run: curl -fsS --retry 12 --retry-delay 10 --retry-all-errors "http://${{ vars.ALB_DNS_NAME }}/health"</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>부분</th><th>뜻</th></tr></thead><tbody><tr><td><code>permissions: id-token: write</code></td><td>이 실행이 OIDC 토큰을 발급받을 수 있게 합니다. <code>contents: read</code>로 저장소는 읽기만 합니다.</td></tr><tr><td><code>concurrency: deploy</code></td><td>푸시가 연달아 와도 배포는 하나씩 차례로 실행합니다.</td></tr><tr><td><code>uses: ./.github/workflows/test.yml</code></td><td>테스트와 보안 점검을 그대로 실행합니다. <code>needs: test</code>로 통과해야 배포를 시작합니다.</td></tr><tr><td><code>configure-aws-credentials</code></td><td>OIDC 토큰으로 배포 역할을 맡아 임시 자격 증명을 받습니다.</td></tr><tr><td><code>amazon-ecr-login</code></td><td>ECR에 로그인하고 레지스트리 주소를 <code>steps.ecr.outputs.registry</code>로 알려 줍니다.</td></tr><tr><td><code>git-${GITHUB_SHA::7}</code></td><td>커밋 해시 앞 7자로 태그를 붙입니다. 어떤 커밋이 배포되었는지 이미지 이름으로 알 수 있습니다.</td></tr><tr><td><code>commands.json</code></td><td>서버에서 실행할 명령 목록입니다. <code>set -e</code>로 하나라도 실패하면 거기서 멈춥니다. 마이그레이션이 실패하면 컨테이너를 교체하지 않습니다.</td></tr><tr><td><code>aws ssm send-command</code></td><td>Run Command로 EC2에 명령을 보냅니다. SSH나 열린 포트 없이, Session Manager와 같은 SSM 에이전트가 받아 root 권한으로 실행합니다.</td></tr><tr><td>결과 확인 반복문</td><td>최대 5분 동안 5초마다 명령 상태를 보고, 출력과 오류를 실행 기록에 남깁니다. <code>Success</code>가 아니면 실패로 끝납니다.</td></tr><tr><td><code>curl --retry</code></td><td>새 컨테이너가 뜨고 ALB가 정상으로 볼 때까지 10초 간격으로 최대 12번 시도합니다.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>주요 구성 항목</th><th>역할 및 동작 원리</th></tr></thead><tbody><tr><td><code>permissions: id-token: write</code></td><td>워크플로 실행 환경이 GitHub OIDC 토큰을 요청·발급받을 수 있도록 허용합니다. 저장소 코드 접근은 <code>contents: read</code>로 최소 권한을 유지합니다.</td></tr><tr><td><code>concurrency: deploy</code></td><td>짧은 간격으로 여러 커밋이 연달아 푸시되더라도 진행 중인 배포를 강제 취소하지 않고 대기열에 세워 한 번에 하나씩 순차 배포합니다.</td></tr><tr><td><code>uses: ./.github/workflows/test.yml</code></td><td>기존 단위 테스트 및 보안 점검 워크플로를 그대로 호출합니다. 후속 <code>deploy</code> 작업에 <code>needs: test</code>를 지정해 모든 검증을 통과한 경우에만 배포를 개시합니다.</td></tr><tr><td><code>configure-aws-credentials</code></td><td>발급받은 GitHub OIDC 토큰을 제시해 지정된 배포 IAM 역할을 수임(AssumeRole)하고, 수명이 짧은 임시 AWS 자격 증명을 환경에 주입합니다.</td></tr><tr><td><code>amazon-ecr-login</code></td><td>Amazon ECR 프라이빗 레지스트리에 도커 로그인을 수행하고, 레지스트리 엔드포인트 주소를 <code>steps.ecr.outputs.registry</code> 출력 변수로 제공합니다.</td></tr><tr><td><code>git-${GITHUB_SHA::7}</code></td><td>현재 커밋 해시의 앞 7자리를 이미지 태그로 부여합니다. 실행 중인 컨테이너 태그만 보더라도 어떤 Git 커밋이 배포되었는지 즉시 추적할 수 있습니다.</td></tr><tr><td><code>commands.json</code></td><td>대상 EC2 인스턴스 내부에서 실행할 셸 명령 배열입니다. 첫 줄의 <code>set -e</code> 덕분에 중간 명령(예: Alembic DB 마이그레이션)이 하나라도 실패하면 즉시 스크립트를 중단하여 기존 컨테이너를 보호합니다.</td></tr><tr><td><code>aws ssm send-command</code></td><td>AWS Systems Manager Run Command를 통해 원격 명령을 전송합니다. SSH 포트(22)나 별도 접속 키 없이도 EC2 내부의 SSM 에이전트가 명령을 수신해 <code>root</code> 권한으로 실행합니다.</td></tr><tr><td>명령 실행 결과 폴링 루프</td><td>최대 5분(5초 × 60회) 동안 명령 실행 상태를 주기적으로 조회하고, 표준 출력과 표준 오류 로그를 GitHub Actions 로그에 기록합니다. 최종 상태가 <code>Success</code>가 아니면 워크플로를 실패 처리합니다.</td></tr><tr><td><code>curl --retry</code></td><td>신규 컨테이너가 기동되고 ALB 헬스 체크가 정상 통과할 때까지 10초 간격으로 최대 12회(총 2분) 동안 <code>/health</code> 엔드포인트 응답을 검증합니다.</td></tr></tbody></table></div>
 
-<h2>배포 역할의 권한</h2>
+<h2>배포 전용 IAM 역할의 최소 권한 정책</h2>
 <div class="codeblock"><span class="file">배포 역할의 인라인 정책 book-api-deploy</span><pre><code>{
   "Version": "2012-10-17",
   "Statement": [
@@ -157,8 +157,8 @@ jobs:
   ]
 }</code></pre></div>
 
-<p>ECR 로그인(<code>GetAuthorizationToken</code>)은 자원을 지정할 수 없어 <code>*</code>이지만, 실제로 올리는 권한은 <code>book-api</code> 저장소 하나로 좁혔습니다. Run Command는 이 인스턴스 하나와 <code>AWS-RunShellScript</code> 문서에만 허용합니다. 이 역할로는 다른 서버에 명령을 보내거나, 이미지를 지우거나, 비밀 값을 읽을 수 없습니다.</p>
-<div class="callout note"><p class="callout-title">서버 쪽 권한은 이미 있습니다</p><p>Run Command는 서버의 SSM 에이전트가 받으므로, EC2 역할의 <code>AmazonSSMManagedInstanceCore</code>로 충분합니다. 서버에서 ECR에 로그인하고 이미지를 받는 권한도 S12에서 붙였습니다.</p></div>
+<p>ECR 인증 토큰 발급(<code>ecr:GetAuthorizationToken</code>)은 AWS API 특성상 특정 리소스 ARN을 지정할 수 없어 <code>*</code>로 설정했지만, 실제 이미지 레이어를 업로드하고 푸시하는 권한은 <code>book-api</code> 리포지토리 하나로 엄격히 제한했습니다. 마찬가지로 Run Command 실행 권한 역시 지정된 EC2 인스턴스 1대와 <code>AWS-RunShellScript</code> 문서로만 좁혀 두었으므로, 이 역할로는 다른 서버에 임의 명령을 전송하거나 ECR 이미지를 삭제하고 Parameter Store의 비밀 값을 열람하는 행위가 일절 불가능합니다.</p>
+<div class="callout note"><p class="callout-title">EC2 인스턴스 측 필요 권한은 이미 구성되어 있습니다</p><p>Systems Manager Run Command는 대상 EC2 내부의 SSM 에이전트가 수신하여 처리하므로, 기존 EC2 인스턴스 역할에 연결된 <code>AmazonSSMManagedInstanceCore</code> 관리형 정책만으로 충분합니다. 또한 서버가 ECR에 로그인해 새 도커 이미지를 내려받는 권한 역시 앞서 <strong>S12</strong>에서 이미 부여해 두었습니다.</p></div>
 
 </main>
 <footer class="pager">

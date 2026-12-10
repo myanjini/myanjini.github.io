@@ -22,12 +22,12 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S18-P62-02</span></div>
 <h1>발표 1부</h1>
 
-<p class="lead">발표 전에 발표 자료와 시연을 마지막으로 준비하고, 차례가 되면 발표합니다. 발표하지 않는 동안에는 다른 발표를 들으며 배울 점을 기록합니다.</p>
+<p class="lead">발표 시작 전에 핵심 발표 스크립트와 라이브 시연 환경을 최종 점검하고, 순서에 맞춰 발표를 진행합니다. 다른 수강생이 발표하는 시간에는 경청하며 내 프로젝트에 적용할 인사이트를 기록합니다.</p>
 <div class="goal"><p><strong>실습 목표</strong>배포된 API로 시연하고, 설계 의도와 보안 조치 하나를 근거와 함께 설명할 수 있습니다.</p></div>
-<ol class="steps"><li><h3>발표 문장 쓰기</h3><div class="table-wrap"><table><thead><tr><th>항목</th><th>내 문장</th></tr></thead><tbody><tr><td>한 문장 소개</td><td><input data-save="pr_one" aria-label="내 결과"></td></tr><tr><td>설계에서 가장 고민한 선택과 이유</td><td><input data-save="pr_design" aria-label="내 결과"></td></tr><tr><td>보여 줄 보안 조치(위협, 조치, 테스트)</td><td><input data-save="pr_sec" aria-label="내 결과"></td></tr><tr><td>회고 한 문장</td><td><input data-save="pr_retro" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>시연 스크립트 준비</h3>
-<p>예시 프로젝트의 <code>tools/demo.sh</code>를 내 API에 맞게 고칩니다. 시연은 손으로 명령을 치기보다 스크립트 한 번으로 보여 주는 편이 실수가 없습니다. 실행할 때마다 새 계정을 쓰도록 이메일에 시각을 붙여 두었으므로 여러 번 연습해도 됩니다.</p>
-<div class="callout note"><p class="callout-title">Windows에서 실행할 때</p><p>아래 명령에는 bash 문법(<code>이름=값</code>, <code>$(...)</code> 등)이 들어 있습니다. 내 PC가 Windows라면 명령 프롬프트가 아니라 Git Bash에서 실행합니다(<a href="../../s12/p40/s12-p40-03.html">S12-P40-03</a>). EC2 서버의 접속 화면에서 실행하는 명령은 그대로 입력합니다.</p></div>
+<ol class="steps"><li><h3>핵심 발표 문장 정리</h3><div class="table-wrap"><table><thead><tr><th>발표 구성 요소</th><th>내가 말할 핵심 문장</th></tr></thead><tbody><tr><td>한 문장 소개</td><td><input data-save="pr_one" aria-label="내 결과"></td></tr><tr><td>설계에서 가장 고민한 선택과 이유</td><td><input data-save="pr_design" aria-label="내 결과"></td></tr><tr><td>보여 줄 보안 조치(위협 → 조치 코드 → 확인 테스트)</td><td><input data-save="pr_sec" aria-label="내 결과"></td></tr><tr><td>회고 한 문장</td><td><input data-save="pr_retro" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>자동 시연 스크립트 최종 리허설</h3>
+<p>예시 프로젝트의 <code>tools/demo.sh</code> 스크립트를 내 프로젝트의 API 경로와 요청 형식에 맞게 수정합니다. 라이브 발표에서는 <code>curl</code> 명령을 일일이 수동 입력하기보다 미리 작성한 셸 스크립트를 한 번에 실행하는 편이 오타나 시간 지연을 막는 데 훨씬 안정적입니다. 실행할 때마다 타임스탬프가 포함된 고유 이메일로 새 계정을 생성하도록 구성되어 있으므로 여러 번 반복 연습해도 중복 오류가 나지 않습니다.</p>
+<div class="callout note"><p class="callout-title">Windows 환경에서 명령을 실행할 때</p><p>아래 예제 명령에는 환경 변수 지정(<code>이름=값</code>)이나 명령 치환(<code>$(...)</code>) 같은 Bash 문법이 포함되어 있습니다. 로컬 PC가 Windows라면 명령 프롬프트(CMD) 대신 <strong>Git Bash</strong>에서 실행하세요(<a href="../../s12/p40/s12-p40-03.html">S12-P40-03</a>). Linux 기반 EC2 서버의 접속 화면에서는 그대로 입력하면 됩니다.</p></div>
 <div class="codeblock term"><pre><code>BASE=http://book-api-alb-1234567890.ap-northeast-2.elb.amazonaws.com bash tools/demo.sh
 == 1. 서버 상태
 {"status":"ok","database":"ok"}
@@ -37,11 +37,11 @@
 {"code":"CANNOT_JOIN","message":"정원이 모두 찼습니다."}
 == 5. 참가자가 남의 모임 수정 시도(403)
 {"code":"FORBIDDEN","message":"모임을 개설한 사람만 할 수 있습니다."}</code></pre></div>
-<p>터미널 글자를 크게 키우고, 시연 직전에 <code>/health</code>를 한 번 확인합니다. 네트워크 문제에 대비해 성공한 실행 결과를 화면 캡처로 한 장 남겨 둡니다.</p></li><li><h3>예상 질문 2개 준비</h3>
-<p>내 프로젝트에서 들을 만한 질문 두 개를 고르고 답을 적습니다. 다음 페이지에 자주 나오는 질문과 예시 답이 있습니다.</p>
-<div class="table-wrap"><table><thead><tr><th>예상 질문</th><th>내 답</th></tr></thead><tbody><tr><td><input data-save="pq1" aria-label="내 결과"></td><td><input data-save="pa1" aria-label="내 결과"></td></tr><tr><td><input data-save="pq2" aria-label="내 결과"></td><td><input data-save="pa2" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>발표와 듣기 기록</h3>
-<p>내 차례에 발표합니다. 다른 사람의 발표를 들을 때는 아래 표에 한 줄씩 적습니다. 내 프로젝트에 가져올 아이디어가 가장 많이 나오는 시간입니다.</p>
+<p>화면 공유 시 청중이 출력 결과를 쉽게 읽을 수 있도록 터미널 글꼴 크기를 충분히 키우고, 발표 직전에 <code>/health</code> 엔드포인트 응답을 미리 확인해 두세요. 일시적인 네트워크 지연이나 돌발 장애에 대비해 정상 실행된 터미널 결과 화면을 캡처해 백업 이미지로 준비해 두는 것도 좋은 습관입니다.</p></li><li><h3>예상 질문 2가지와 모범 답변 준비</h3>
+<p>내 프로젝트의 아키텍처와 보안 설계에서 나올 법한 예상 질문 두 가지를 선정하고 답변을 정리합니다. 다음 페이지(<strong>S18-P62-03</strong>)에 수록된 빈출 질문과 예시 답변을 참고해 보세요.</p>
+<div class="table-wrap"><table><thead><tr><th>예상 질문</th><th>나의 준비 답변</th></tr></thead><tbody><tr><td><input data-save="pq1" aria-label="내 결과"></td><td><input data-save="pa1" aria-label="내 결과"></td></tr><tr><td><input data-save="pq2" aria-label="내 결과"></td><td><input data-save="pa2" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>발표 진행 및 동료 피드백 기록</h3>
+<p>본인 차례에 맞춰 발표와 시연을 진행합니다. 다른 수강생의 발표를 들을 때는 아래 표에 인상 깊었던 보안 구현과 배울 점을 한 줄씩 기록해 보세요. 동료들의 다양한 도메인 구현 사례를 관찰하는 과정에서 가장 많은 설계 아이디어를 얻을 수 있습니다.</p>
 <div class="table-wrap"><table><thead><tr><th>발표자</th><th>인상 깊은 보안 조치</th><th>내 프로젝트에 가져올 점</th></tr></thead><tbody><tr><td><input data-save="l1a" aria-label="내 결과"></td><td><input data-save="l1b" aria-label="내 결과"></td><td><input data-save="l1c" aria-label="내 결과"></td></tr><tr><td><input data-save="l2a" aria-label="내 결과"></td><td><input data-save="l2b" aria-label="내 결과"></td><td><input data-save="l2c" aria-label="내 결과"></td></tr><tr><td><input data-save="l3a" aria-label="내 결과"></td><td><input data-save="l3b" aria-label="내 결과"></td><td><input data-save="l3c" aria-label="내 결과"></td></tr></tbody></table></div>
 </li></ol>
 

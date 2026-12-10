@@ -22,18 +22,18 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>25분</span><span>S16-P54-03</span></div>
 <h1>내 환경 점검과 조치</h1>
 
-<p class="lead"><a href="../../appendix/appendix-c.html">부록 C</a> 점검표로 내 배포 환경을 하나씩 확인하고, "아니요"가 나온 항목을 조치합니다. 이 작성본이 S15~S16의 평가 대상입니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>점검표의 항목마다 근거를 들어 확인하고, 과다 권한과 열린 설정을 조치할 수 있습니다.</p></div>
+<p class="lead"><a href="../../appendix/appendix-c.html">부록 C</a>의 통합 보안 점검표 양식을 기준으로 현재 운영 배포 환경의 14개 항목을 하나씩 실측 검증하고, 미흡("아니요")으로 판정된 설정을 즉시 보완합니다. 모든 점검 근거와 조치 결과를 채워 완성한 점검표 작성본이 <strong>S15~S16</strong>의 핵심 평가 대상입니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>부록 C 보안 점검표의 14개 항목마다 객관적인 명령 실행 및 콘솔 조회 근거를 확보하고, 과다 권한이나 불필요하게 개방된 설정을 조치한 뒤 재검증할 수 있습니다.</p></div>
 <p><a href="../../assets/files/deploy-security-checklist.md" download>부록 C 점검표 양식 내려받기(Markdown)</a></p>
-<ol class="steps"><li><h3>애플리케이션 항목(1~7)</h3><div class="table-wrap"><table><thead><tr><th>번호</th><th>확인 방법</th></tr></thead><tbody><tr><td>1</td><td><code>git log -p | grep -c -E "SECRET_KEY=.{20,}"</code>가 0, 서버 <code>.env</code>에 IMAGE와 COVER_BUCKET만, <code>docker inspect</code>에 비밀 값 없음(S14-P49-04)</td></tr><tr><td>2</td><td>ALB로 <code>/books/abc</code>(잘못된 경로 값)를 요청해 422 본문에 입력 값과 내부 정보가 없는지, <code>X-Request-ID</code>만 있는지</td></tr><tr><td>3</td><td><code>curl -o /dev/null -w "%{http_code}" $ALB/docs</code>가 404</td></tr><tr><td>4</td><td>아래 CORS 확인 명령</td></tr><tr><td>5</td><td>틀린 비밀번호 6번에 429, 액세스 토큰 만료 15분(설정값)</td></tr><tr><td>6</td><td><code>.txt</code> 업로드가 415, S3 퍼블릭 액세스 차단 4개 true</td></tr><tr><td>7</td><td>최근 배포 실행(Actions)의 bandit, pip-audit 단계가 성공</td></tr></tbody></table></div>
-<div class="callout note"><p class="callout-title">Windows에서 실행할 때</p><p>아래 명령에는 bash 문법(<code>이름=값</code>, <code>$(...)</code> 등)이 들어 있습니다. 내 PC가 Windows라면 명령 프롬프트가 아니라 Git Bash에서 실행합니다(<a href="../../s12/p40/s12-p40-03.html">S12-P40-03</a>). EC2 서버의 접속 화면에서 실행하는 명령은 그대로 입력합니다.</p></div>
+<ol class="steps"><li><h3>애플리케이션 보안 항목 점검 및 CORS 조치(1~7번)</h3><div class="table-wrap"><table><thead><tr><th>항목 번호</th><th>검증 방법 및 정상 판정 기준</th></tr></thead><tbody><tr><td>1</td><td><code>git log -p | grep -c -E "SECRET_KEY=.{20,}"</code> 실행 결과가 <code>0</code>이고, EC2 서버의 <code>.env</code> 파일에는 <code>IMAGE</code>와 <code>COVER_BUCKET</code>만 존재하며, <code>docker inspect</code> 결과에도 평문 비밀 값이 노출되지 않는지 확인합니다(<strong>S14-P49-04</strong>).</td></tr><tr><td>2</td><td>ALB 엔드포인트로 <code>/books/abc</code>처럼 잘못된 형식의 경로 매개변수를 요청했을 때, 반환되는 <code>422</code> 오류 응답 본문에 사용자 입력 값이나 내부 시스템 정보가 포함되지 않고 <code>X-Request-ID</code> 추적 헤더만 노출되는지 확인합니다.</td></tr><tr><td>3</td><td><code>curl -o /dev/null -w "%{http_code}" $ALB/docs</code> 명령을 실행해 운영 환경에서 Swagger UI 문서 페이지가 <code>404</code> 응답으로 차단되는지 확인합니다.</td></tr><tr><td>4</td><td>아래 CORS 프리플라이트(Preflight) 테스트 명령을 실행해 허용되지 않은 외부 출처(Origin) 요청이 차단되는지 확인합니다.</td></tr><tr><td>5</td><td>동일 계정에 잘못된 비밀번호로 연속 6회 로그인을 시도했을 때 <code>429 Too Many Requests</code>로 차단되는지, 그리고 액세스 토큰 만료 시간이 15분으로 설정되어 있는지 확인합니다.</td></tr><tr><td>6</td><td>허용되지 않은 <code>.txt</code> 파일 업로드 요청 시 <code>415 Unsupported Media Type</code>으로 거부되는지, 그리고 S3 버킷의 퍼블릭 액세스 차단(Block Public Access) 4개 세부 옵션이 모두 <code>true</code>인지 확인합니다.</td></tr><tr><td>7</td><td>가장 최근에 실행된 GitHub Actions 배포 워크플로에서 <code>bandit</code> 정적 분석과 <code>pip-audit</code> 의존성 취약점 점검 단계가 모두 오류 없이 통과했는지 확인합니다.</td></tr></tbody></table></div>
+<div class="callout note"><p class="callout-title">Windows 환경에서 명령 실행 시 주의</p><p>아래 검증 명령에는 bash 셸 문법(<code>이름=값</code>, <code>$(...)</code> 등)이 포함되어 있습니다. 로컬 Windows PC에서 실행할 때는 명령 프롬프트(CMD)가 아닌 Git Bash를 사용하세요(<a href="../../s12/p40/s12-p40-03.html">S12-P40-03</a>). Session Manager로 접속한 EC2 서버 터미널에서는 안내된 명령을 그대로 입력하시면 됩니다.</p></div>
 <div class="codeblock term"><pre><code>ALB=http://book-api-alb-1234567890.ap-northeast-2.elb.amazonaws.com
 curl -s -o /dev/null -D - -X OPTIONS $ALB/books -H "Origin: http://evil.example" -H "Access-Control-Request-Method: GET" | grep -i -E "^HTTP|access-control-allow-origin"
 HTTP/1.1 400 Bad Request</code></pre></div>
 
-<p>도서 API는 아직 브라우저 화면이 없는데, 설정에는 개발용 <code>http://localhost:5173</code>이 그대로 허용되어 있습니다. 4번은 "아니요"입니다. 운영용 Compose의 <code>environment</code>에 아래 줄을 더하고 푸시하면 배포 워크플로가 반영합니다. 위 명령처럼 허용하지 않은 Origin은 <code>Access-Control-Allow-Origin</code> 헤더 없이 거부되어야 합니다.</p>
+<p>현재 도서 API는 별도의 브라우저 프론트엔드 화면 없이 백엔드 API만 운영하고 있음에도, 기본 설정에 로컬 개발용 출처(<code>http://localhost:5173</code>)가 그대로 허용되어 있어 4번 항목은 <strong>"아니요"</strong>로 판정됩니다. 운영용 Docker Compose 파일(<code>compose.prod.yaml</code>)의 <code>environment</code> 섹션에 아래 환경 변수를 추가하고 원격 저장소에 푸시하면, GitHub Actions 배포 파이프라인이 운영 서버에 즉시 반영합니다. 조치가 완료된 후 위 <code>curl</code> 명령을 다시 실행했을 때 <code>Access-Control-Allow-Origin</code> 응답 헤더 없이 요청이 거부되어야 정상입니다.</p>
 <div class="codeblock"><span class="file">compose.prod.yaml의 environment에 추가</span><pre><code>      CORS_ORIGINS: "[]"  # 브라우저 화면이 없으므로 어떤 Origin도 허용하지 않습니다. 화면이 생기면 그 주소만 적습니다.</code></pre></div>
-</li><li><h3>AWS 항목(8~14)</h3><div class="codeblock term"><pre><code># 8. 내 사용자의 MFA
+</li><li><h3>AWS 인프라 보안 항목 점검(8~14번)</h3><div class="codeblock term"><pre><code># 8. 내 사용자의 MFA
 aws iam list-mfa-devices --query "MFADevices[].SerialNumber"
 
 # 9. EC2 역할의 권한 목록
@@ -60,14 +60,14 @@ aws logs describe-log-groups --log-group-name-prefix /book-api --query "logGroup
 # 14. Owner 태그가 붙은 내 자원 목록
 aws resourcegroupstaggingapi get-resources --tag-filters Key=Owner,Values=student07 --query "ResourceTagMappingList[].ResourceARN" --output text</code></pre></div>
 
-<p>10번에서 <code>book-api-alb-sg</code> 말고 다른 보안 그룹이 나오면 "아니요"입니다. 12번은 GitHub 저장소의 Secrets에 AWS 키가 없고, 배포 실행 기록의 자격 증명 단계가 역할(<code>assumed-role/book-api-github-deploy</code>)을 썼는지로 확인합니다. 14번의 태그 목록에서 빠진 자원(예: 대상 그룹, 경보)이 보이면 태그를 붙입니다.</p>
-</li><li><h3>도구로 한 번 더</h3>
-<p>Trusted Advisor 콘솔의 <strong>보안</strong>에서 새로 고침을 누르고, 빨간색이나 노란색 항목을 확인합니다. IAM의 <code>book-api-ec2-role</code>에서 <strong>마지막 액세스</strong> 탭을 열어 쓰지 않은 서비스가 있는지 봅니다. ECR에서 지금 배포된 <code>git-</code> 태그 이미지의 스캔 결과에 CRITICAL이나 HIGH가 있으면 판정 근거를 점검표에 적습니다.</p>
-</li><li><h3>조치하고 다시 확인</h3>
-<p>"아니요"인 항목을 고친 뒤 같은 명령으로 다시 확인하고, 점검표의 결과를 "예"로 바꿉니다. 조치하지 못한 항목은 이유와 계획을 적습니다(예: HTTPS는 도메인이 없어 미적용, 시연으로 대체).</p>
+<p>10번 조회 결과에서 <code>book-api-alb-sg</code> 이외의 다른 보안 그룹에 <code>0.0.0.0/0</code> 인바운드 규칙이 함께 출력된다면 불필요한 외부 개방이므로 <strong>"아니요"</strong>로 판정하고 즉시 해당 규칙을 삭제해야 합니다. 12번 항목은 GitHub 저장소의 <strong>Secrets</strong>에 장기 AWS 액세스 키가 등록되어 있지 않은지, 그리고 가장 최근 배포 실행 로그의 AWS 자격 증명 단계에서 OIDC 임시 역할(<code>assumed-role/book-api-github-deploy</code>)을 정상적으로 수임했는지 확인합니다. 또한 14번 태그 조회 결과에서 ALB 대상 그룹이나 CloudWatch 경보 등 <code>Owner</code> 태그가 누락된 리소스가 발견되면 태그를 추가로 부여하세요.</p>
+</li><li><h3>AWS 보안 진단 도구 교차 검증</h3>
+<p>AWS 콘솔의 <strong>Trusted Advisor → 보안(Security)</strong> 대시보드에서 <strong>새로 고침</strong>을 실행한 뒤, 빨간색(조치 권장)이나 노란색(조사 권장) 경고 항목이 없는지 점검합니다. 이어서 IAM 콘솔의 <code>book-api-ec2-role</code> 상세 화면에서 <strong>마지막 액세스(Last accessed)</strong> 탭을 열어 불필요하게 부여된 미사용 서비스 권한이 남아 있는지 확인합니다. 마지막으로 Amazon ECR 리포지토리에서 현재 운영 중인 <code>git-</code> 태그 이미지의 취약점 스캔 결과를 조회해 <code>CRITICAL</code> 또는 <code>HIGH</code> 등급 취약점이 탐지된 경우, 해당 취약점이 서비스에 미치는 영향과 수용·조치 판정 근거를 점검표에 기록합니다.</p>
+</li><li><h3>미흡 항목 조치 및 재검증 기록</h3>
+<p>점검 과정에서 <strong>"아니요"</strong>로 판정된 항목을 모두 수정·배포한 뒤, 동일한 CLI 명령과 콘솔 화면으로 재검증하여 이상이 없음을 확인하고 점검표의 판정 결과를 <strong>"예"</strong>로 갱신합니다. 만약 실습 환경 제약 등으로 인해 당장 조치하지 못한 항목이 있다면, 그 사유와 향후 상용 전환 시 적용할 구체적인 보완 계획을 점검표에 함께 명시합니다(예: HTTPS 적용은 실습용 공용 도메인 미보유로 미적용 상태이며, <strong>S15-P52-04</strong> 절차 시연으로 대체함).</p>
 </li></ol>
-<div class="table-wrap"><table><thead><tr><th>점검 결과</th><th>내 값</th></tr></thead><tbody><tr><td>"예" 항목 수</td><td><input data-save="c_yes" aria-label="내 결과"></td></tr><tr><td>"아니요"였다가 조치한 항목</td><td><input data-save="c_fixed" aria-label="내 결과"></td></tr><tr><td>조치하지 못한 항목과 이유</td><td><input data-save="c_open" aria-label="내 결과"></td></tr></tbody></table></div>
-<ul class="checklist"><li><label><input type="checkbox" data-save="p54c1"> <span>14개 항목 모두에 결과와 근거를 적었다.</span></label></li><li><label><input type="checkbox" data-save="p54c2"> <span>CORS 허용 Origin을 운영에 맞게 바꾸고 배포했다.</span></label></li><li><label><input type="checkbox" data-save="p54c3"> <span>0.0.0.0/0 인바운드가 ALB 보안 그룹에만 있다.</span></label></li><li><label><input type="checkbox" data-save="p54c4"> <span>Owner 태그가 빠진 자원에 태그를 붙였다.</span></label></li></ul>
+<div class="table-wrap"><table><thead><tr><th>최종 점검 요약</th><th>내 결과</th></tr></thead><tbody><tr><td>"예" 항목 수</td><td><input data-save="c_yes" aria-label="내 결과"></td></tr><tr><td>"아니요"였다가 조치한 항목</td><td><input data-save="c_fixed" aria-label="내 결과"></td></tr><tr><td>조치하지 못한 항목과 이유</td><td><input data-save="c_open" aria-label="내 결과"></td></tr></tbody></table></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="p54c1"> <span>부록 C 점검표의 14개 항목 모두에 판정 결과와 구체적인 실행·조회 근거를 기록했다.</span></label></li><li><label><input type="checkbox" data-save="p54c2"> <span>운영 환경의 CORS 허용 Origin(<code>CORS_ORIGINS: "[]"</code>)을 적용해 재배포하고 차단 응답을 확인했다.</span></label></li><li><label><input type="checkbox" data-save="p54c3"> <span><code>0.0.0.0/0</code> 인바운드 규칙이 오직 ALB 보안 그룹(<code>book-api-alb-sg</code>)에만 존재함을 확인했다.</span></label></li><li><label><input type="checkbox" data-save="p54c4"> <span><code>Owner</code> 태그가 누락된 관련 AWS 리소스를 찾아 모두 태그를 부착했다.</span></label></li></ul>
 
 </main>
 <footer class="pager">

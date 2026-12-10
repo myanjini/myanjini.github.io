@@ -21,16 +21,16 @@
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S17-P60-01</span></div>
 <h1>주제별 핵심 기능</h1>
-<div class="goal"><p><strong>이 파트의 학습 목표</strong>주제별 핵심 기능을 완성하고 기능 테스트와 보안 테스트를 작성할 수 있습니다.</p></div>
+<div class="goal"><p><strong>이 파트의 학습 목표</strong>도메인별 핵심 비즈니스 기능을 완성하고 기능 테스트와 보안 테스트를 작성할 수 있습니다.</p></div>
 
-<p class="lead">CRUD와 권한은 어떤 주제든 비슷합니다. 주제의 개성은 그 위의 고유 기능에서 나옵니다. 내 주제의 핵심 기능을 하나 골라 완성합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>관계 조회, 검색, 상태 변경 같은 주제의 고유 기능을 구현할 수 있습니다.</p></div>
+<p class="lead">기본 CRUD와 소유자 권한 검사는 어떤 도메인을 선택하든 구조가 유사합니다. 프로젝트의 차별성과 완성도는 그 위에 얹히는 도메인 고유 비즈니스 기능에서 결정됩니다. 설계한 주제에 맞는 핵심 기능을 선택해 완성해 봅시다.</p>
+<div class="goal"><p><strong>실습 목표</strong>관계 조회, 검색·필터링, 상태 전이, 동시성 수량 제한 같은 주제의 핵심 기능을 구현할 수 있습니다.</p></div>
 
-<h2>고유 기능의 유형과 다시 쓸 코드</h2>
-<div class="table-wrap"><table><thead><tr><th>유형</th><th>예시</th><th>도서 API에서 다시 볼 곳</th></tr></thead><tbody><tr><td>관계 조회</td><td>내가 참가한 모임, 글의 댓글 목록</td><td>내 대여 목록(S6-P21), <code>selectinload</code></td></tr><tr><td>검색과 필터</td><td>제목 검색, 상태별 목록</td><td>도서 검색과 정렬(S4-P12)</td></tr><tr><td>상태 변경</td><td>모집 마감, 할 일 완료, 반납</td><td>대여와 반납(S6-P21)</td></tr><tr><td>수량 제한</td><td>정원, 재고</td><td>조건부 UPDATE(S11-P36)</td></tr></tbody></table></div>
+<h2>도메인 고유 기능의 4가지 대표 유형과 참고 패턴</h2>
+<div class="table-wrap"><table><thead><tr><th>기능 유형</th><th>도메인 예시</th><th>도서 API에서 참고할 구현 패턴</th></tr></thead><tbody><tr><td>관계 조회</td><td>내가 참가한 모임 목록, 게시글의 댓글 목록</td><td>내 대여 목록(<strong>S6-P21</strong>), <code>selectinload</code> 즉시 로딩</td></tr><tr><td>검색과 필터</td><td>제목 키워드 검색, 모집 상태별 필터링</td><td>도서 검색과 정렬(<strong>S4-P12</strong>)</td></tr><tr><td>상태 전이</td><td>모집 마감 전환, 할 일 완료 처리, 도서 반납</td><td>대여와 반납(<strong>S6-P21</strong>)</td></tr><tr><td>수량·동시성 제한</td><td>모임 정원 초과 방지, 한정 재고 차감</td><td>원자적 조건부 <code>UPDATE</code>(<strong>S11-P36</strong>)</td></tr></tbody></table></div>
 
-<h2>예시: 참가 신청과 정원</h2>
-<p>예시 프로젝트의 핵심은 "정원을 넘지 않는 참가 신청"입니다. 저장소에서 미리 만들어 둔 <code>increase_member_count</code>가 경쟁 조건을 막는 핵심입니다. 인원 확인과 증가를 데이터베이스가 한 문장으로 처리하므로, 마지막 자리에 동시에 여러 요청이 와도 한 요청만 성공합니다.</p>
+<h2>구현 예시: 동시성 정원을 보장하는 모임 참가 신청</h2>
+<p>스터디 모임 예시 프로젝트의 핵심 비즈니스 기능은 "정원을 초과하지 않는 안전한 참가 신청"입니다. 앞서 저장소 계층에 구현해 둔 <code>increase_member_count</code> 함수가 경쟁 조건(Race Condition)을 방지하는 핵심 장치입니다. 현재 인원 검증(<code>member_count &lt; capacity</code>)과 인원 증가(<code>member_count + 1</code>)를 데이터베이스가 단일 원자적 <code>UPDATE</code> 문으로 처리하므로, 마지막 남은 1자리에 여러 사용자의 요청이 동시에 몰리더라도 오직 한 요청만 <code>rowcount == 1</code>로 성공합니다.</p>
 <div class="codeblock"><span class="file">app/repositories/studies.py(일부)</span><pre><code>def increase_member_count(db: Session, study_id: int) -&gt; bool:
     """모집 중이고 자리가 남았을 때만 인원을 1 늘립니다. 늘렸으면 True를 돌려줍니다."""
     stmt = (
@@ -41,7 +41,7 @@
     )
     return db.execute(stmt).rowcount == 1</code></pre></div>
 
-<p>서비스에는 참가, 나가기, 명단, 내 모임을 더합니다. 같은 사람의 동시 요청은 모델의 유일 제약이 막고, 그때 나는 <code>IntegrityError</code>를 409로 바꿉니다.</p>
+<p>서비스 계층에는 모임 참가(<code>join_study</code>), 나가기(<code>leave_study</code>), 참가자 명단 조회(<code>list_members</code>), 내가 참가한 모임 조회(<code>joined_studies</code>) 기능을 추가합니다. 동일 사용자가 동시에 중복 참가 요청을 보낸 경우에는 모델에 설정한 고유 제약 조건(<code>UniqueConstraint</code>)이 DB 수준에서 차단하며, 이때 발생하는 <code>IntegrityError</code>를 포착해 상태 충돌을 의미하는 <code>409 Conflict</code> 예외로 변환합니다.</p>
 <div class="codeblock"><span class="file">app/services/studies.py에 추가</span><pre><code>def join_study(db: Session, user: User, study_id: int) -&gt; Study:
     study = find_study(db, study_id)
     if study_repo.find_membership(db, study.id, user.id) is not None:
@@ -84,7 +84,7 @@ def list_members(db: Session, user: User, study_id: int) -&gt; list[dict]:
 def joined_studies(db: Session, user: User) -&gt; list[Study]:
     return study_repo.list_joined(db, user.id)</code></pre></div>
 
-<p>라우터에는 세 경로와 "내가 참가한 모임"을 더합니다. <code>/joined</code>는 반드시 <code>/{study_id}</code>보다 <strong>앞에</strong> 선언합니다. FastAPI는 선언한 순서대로 경로를 맞춰 보므로, 뒤에 두면 "joined"를 모임 번호로 읽으려다 422가 납니다.</p>
+<p>라우터 계층에는 참가·탈퇴·명단 조회 경로와 함께 "내가 참가한 모임" 엔드포인트를 등록합니다. 이때 고정 경로인 <code>/joined</code>는 반드시 동적 경로 매개변수 라우트인 <code>/{study_id}</code>보다 <strong>위쪽에(먼저)</strong> 선언해야 합니다. FastAPI는 라우터에 등록된 순서대로 경로를 매칭하므로, <code>/joined</code>를 뒤에 배치하면 문자열 <code>"joined"</code>를 정수형 <code>study_id</code>로 파싱하려다 <code>422</code> 검증 오류가 발생합니다.</p>
 <div class="codeblock"><span class="file">app/routers/studies.py에 추가</span><pre><code># /studies/{study_id}보다 먼저 선언해야 "joined"를 모임 번호로 읽으려다 422가 나지 않습니다.
 @router.get("/joined", response_model=list[StudyRead], summary="내가 참가한 모임",
             responses={401: {"description": "로그인 필요"}})
@@ -112,15 +112,15 @@ def leave_study(db: SessionDep, user: CurrentUserDep, study_id: int):
 def list_members(db: SessionDep, user: CurrentUserDep, study_id: int):
     return study_service.list_members(db, user, study_id)</code></pre></div>
 
-<h2>동시 요청 확인</h2>
-<p>PostgreSQL(Compose)로 띄운 서버에, 정원 3명(개설자 포함)인 모임에 10명이 동시에 참가 신청을 보내 봤습니다. 정확히 두 명만 성공하고 인원은 3명에서 멈췄습니다. 같은 사람이 같은 모임에 다섯 번 동시에 보냈을 때도 한 번만 성공했습니다.</p>
+<h2>동시성 경쟁 조건 테스트 검증 결과</h2>
+<p>Docker Compose 기반 PostgreSQL 환경으로 기동한 서버에서, 정원이 3명(개설자 포함, 잔여 2자리)인 모임에 서로 다른 사용자 10명이 동시에 참가 신청을 전송한 결과입니다. 정확히 2명만 <code>201 Created</code>로 승인되고 나머지 8명은 <code>409 Conflict</code>로 차단되어 최종 인원이 3명에서 정확히 멈췄습니다. 또한 동일 사용자가 같은 모임에 5번 연속 동시 요청을 보냈을 때도 단 1번만 참가가 승인되었습니다.</p>
 <div class="codeblock term"><pre><code>python tools/join_race.py 1   # 1번 모임에 10명이 동시에 신청(S11-P36의 race_test.py와 같은 방식)
 상태 코드: [201, 201, 409, 409, 409, 409, 409, 409, 409, 409]
 최종 인원: 3</code></pre></div>
 
-<h2>내 핵심 기능</h2>
-<div class="table-wrap"><table><thead><tr><th>항목</th><th>내 값</th></tr></thead><tbody><tr><td>고른 기능</td><td><input data-save="p60_feat" aria-label="내 결과"></td></tr><tr><td>유형(관계, 검색, 상태 변경, 수량 제한)</td><td><input data-save="p60_type" aria-label="내 결과"></td></tr><tr><td>다시 쓴 도서 API 코드</td><td><input data-save="p60_reuse" aria-label="내 결과"></td></tr></tbody></table></div>
-<ul class="checklist"><li><label><input type="checkbox" data-save="p60f1"> <span>고유 기능의 API가 명세와 같은 메서드, URI, 상태 코드로 동작한다.</span></label></li><li><label><input type="checkbox" data-save="p60f2"> <span>고유 기능에도 권한 표대로 인증과 권한이 있다.</span></label></li><li><label><input type="checkbox" data-save="p60f3"> <span>개수를 바꾸는 기능이라면 조건부 UPDATE나 유일 제약으로 동시 요청을 막았다.</span></label></li><li><label><input type="checkbox" data-save="p60f4"> <span>고정 경로(/joined, /me 등)를 {id} 경로보다 앞에 선언했다.</span></label></li></ul>
+<h2>내 프로젝트 핵심 기능 설계 기록</h2>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내 프로젝트 내용</th></tr></thead><tbody><tr><td>선택한 핵심 기능</td><td><input data-save="p60_feat" aria-label="내 결과"></td></tr><tr><td>기능 유형(관계 조회, 검색·필터, 상태 전이, 수량 제한)</td><td><input data-save="p60_type" aria-label="내 결과"></td></tr><tr><td>재사용한 도서 API 참고 패턴</td><td><input data-save="p60_reuse" aria-label="내 결과"></td></tr></tbody></table></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="p60f1"> <span>고유 기능 API가 API 명세서에 정의된 HTTP 메서드, URI, 상태 코드와 일치하게 동작한다.</span></label></li><li><label><input type="checkbox" data-save="p60f2"> <span>고유 기능 엔드포인트에도 권한 매트릭스 기준대로 인증과 소유자·역할 인가가 적용되었다.</span></label></li><li><label><input type="checkbox" data-save="p60f3"> <span>수량이나 정원을 변경하는 로직에 조건부 <code>UPDATE</code>나 고유 제약을 적용해 동시성 초과를 방지했다.</span></label></li><li><label><input type="checkbox" data-save="p60f4"> <span>고정 경로(<code>/joined</code>, <code>/me</code> 등)를 동적 경로 매개변수(<code>/{id}</code>) 라우트보다 위쪽에 선언했다.</span></label></li></ul>
 
 </main>
 <footer class="pager">
