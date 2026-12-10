@@ -22,18 +22,18 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S9-P31-02</span></div>
 <h1>위험한 형식 파일 업로드</h1>
 
-<p class="lead">S6의 업로드 API는 확장자와 크기만 검사했습니다. 확장자는 파일 이름일 뿐이라 얼마든지 바꿀 수 있습니다.</p>
+<p class="lead"><strong>S6</strong>에서 구현한 표지 업로드 API는 파일 확장자와 용량 크기만 검사했습니다. 하지만 확장자와 요청 헤더의 <code>Content-Type</code>은 클라이언트가 언제든 임의로 조작할 수 있는 값입니다.</p>
 
-<h2>확장자 위조</h2>
-<p>HTML과 스크립트가 든 파일의 이름을 <code>cover.png</code>로 바꿔 올리면 S6의 코드는 통과시킵니다. 서버에는 HTML 내용의 <code>.png</code> 파일이 저장되고, 우리 주소(<code>/covers/...png</code>)로 누구나 열 수 있게 됩니다. 브라우저가 이 파일을 HTML로 짐작해 열면 우리 사이트에서 공격자의 스크립트가 실행됩니다.</p>
+<h2>확장자 위장을 통한 악성 파일 업로드</h2>
+<p>악성 HTML과 자바스크립트를 담은 텍스트 파일의 이름만 <code>cover.png</code>로 변경해 업로드하면, 확장자만 확인하는 기존 코드는 정상 이미지로 간주하고 저장합니다. 서버 디스크에는 HTML 본문을 가진 <code>.png</code> 파일이 생성되고, 동일한 도메인 경로(<code>/covers/...png</code>)로 외부에 공개됩니다. 피해자 브라우저가 이 응답을 HTML 문서로 해석해 렌더링하면, 우리 서비스 도메인 권한으로 공격자의 스크립트가 실행됩니다(Stored XSS).</p>
 <div class="codeblock"><span class="file">cover.png(실제 내용)</span><pre><code>&lt;html&gt;&lt;script&gt;alert(document.cookie)&lt;/script&gt;&lt;/html&gt;</code></pre></div>
 
-<h2>위험한 형식 파일 업로드를 막는 방법</h2>
-<div class="table-wrap"><table><thead><tr><th>방법</th><th>도서 API</th></tr></thead><tbody><tr><td>허용하는 형식만 받기(허용 목록)</td><td>jpg, jpeg, png. 스크립트를 담을 수 있는 svg, html은 받지 않습니다.</td></tr><tr><td>파일 내용으로 형식 확인</td><td><strong>이번에 추가</strong>. 파일 앞부분의 형식 표시를 확인합니다.</td></tr><tr><td>크기 제한</td><td>S6에서 2MB로 제한했습니다.</td></tr><tr><td>저장 이름 다시 짓기</td><td>S6에서 uuid로 짓고, 이제부터 확장자도 내용으로 확인한 형식으로 붙입니다.</td></tr><tr><td>실행되지 않는 위치에 저장</td><td>코드와 떨어진 <code>uploads</code> 폴더에 두고, 정해진 Content-Type과 <code>nosniff</code>로만 내보냅니다. S15에서는 아예 다른 서비스(S3)로 옮깁니다.</td></tr></tbody></table></div>
+<h2>위험한 형식 파일 업로드 다층 방어 전략</h2>
+<div class="table-wrap"><table><thead><tr><th>방어 계층</th><th>도서 API 적용 방안</th></tr></thead><tbody><tr><td>허용 확장자 목록(Allowlist)</td><td><code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>만 허용합니다. 내부에 <code>&lt;script&gt;</code>를 포함할 수 있는 <code>.svg</code>, <code>.html</code>, <code>.xml</code>은 차단합니다.</td></tr><tr><td>바이너리 내용(매직 넘버) 검증</td><td><strong>이번 파트에서 추가</strong>. 실제 파일 바이트의 선두 시그니처를 검사해 선언된 확장자와 일치하는지 검증합니다.</td></tr><tr><td>파일 크기 상한 제한</td><td><strong>S6</strong>에서 최대 2MB로 제한해 대용량 업로드에 의한 디스크·메모리 고갈을 방지했습니다.</td></tr><tr><td>저장 파일명 무작위 재명명</td><td><strong>S6</strong>에서 UUID4로 파일명을 재생성했으며, 이제 확장자 역시 바이너리 검증으로 확정된 표준 확장자를 부여합니다.</td></tr><tr><td>실행 불가능한 격리 경로 저장</td><td>애플리케이션 소스 코드와 분리된 <code>uploads</code> 폴더에 저장하고, 명시적 <code>Content-Type</code>과 <code>nosniff</code> 헤더로만 서빙합니다. <strong>S15</strong>에서는 별도의 객체 스토리지(AWS S3)로 분리합니다.</td></tr></tbody></table></div>
 
-<h2>파일 내용의 형식 표시(매직 넘버)</h2>
-<p>대부분의 파일 형식은 맨 앞 몇 바이트가 정해져 있습니다. 이것을 매직 넘버라고 합니다.</p>
-<div class="table-wrap"><table><thead><tr><th>형식</th><th>맨 앞 바이트</th></tr></thead><tbody><tr><td>PNG</td><td><code>89 50 4E 47 0D 0A 1A 0A</code>(<code>\x89PNG</code>로 시작)</td></tr><tr><td>JPEG</td><td><code>FF D8 FF</code></td></tr></tbody></table></div>
+<h2>파일 시그니처(매직 넘버, Magic Number) 검증</h2>
+<p>대부분의 바이너리 파일 포맷은 파일 데이터 맨 앞부분에 고유한 바이트 식별 시그니처를 가지고 있으며, 이를 <strong>매직 넘버(Magic Number)</strong>라고 부릅니다.</p>
+<div class="table-wrap"><table><thead><tr><th>이미지 포맷</th><th>선두 시그니처 바이트</th></tr></thead><tbody><tr><td>PNG</td><td><code>89 50 4E 47 0D 0A 1A 0A</code> (바이트 리터럴 <code>b"\x89PNG\r\n\x1a\n"</code>)</td></tr><tr><td>JPEG</td><td><code>FF D8 FF</code> (바이트 리터럴 <code>b"\xff\xd8\xff"</code>)</td></tr></tbody></table></div>
 <div class="codeblock"><span class="file">app/services/covers.py</span><pre><code># 파일 앞부분에 들어 있는 형식 표시(매직 넘버)와, 그 형식으로 저장할 확장자
 SIGNATURES = {
     b"\x89PNG\r\n\x1a\n": ".png",
@@ -61,10 +61,10 @@ def detect_image_type(data: bytes) -&gt; str | None:
         raise AppError(415, "INVALID_IMAGE_CONTENT", "파일 내용이 확장자에 맞는 이미지가 아닙니다.")
     return data, expected  # 저장할 때는 확인한 형식의 확장자를 씁니다.</code></pre></div>
 
-<p>확장자로 "무엇이어야 하는지"를 정하고, 내용으로 "정말 그것인지"를 확인합니다. 둘이 다르면 거절합니다. 매직 넘버는 앞부분만 보므로 이미지 앞부분 뒤에 다른 내용을 숨긴 파일까지 막지는 못합니다. 더 엄격하게 하려면 Pillow 같은 이미지 라이브러리로 실제로 열어 보거나 다시 저장해 숨은 내용을 없앱니다.</p>
+<p>확장자로 클라이언트가 주장하는 "기대 형식"을 결정하고, 매직 넘버로 "실제 바이너리 형식"을 판별하여 두 결과가 불일치하면 <code>415 Unsupported Media Type</code>으로 즉시 거부합니다. 다만 매직 넘버 검사는 파일의 앞부분 몇 바이트만 확인하므로 정상 이미지 헤더 뒤에 악성 페이로드를 덧붙인 폴리글롯(Polyglot) 파일까지는 걸러내지 못합니다. 실무에서 더욱 강력한 무결성 검증이 필요하다면 <code>Pillow</code> 같은 이미지 처리 라이브러리로 이미지를 실제 디코딩·재인코딩(Re-encoding)하여 메타데이터와 숨겨진 트레일러 데이터를 제거합니다.</p>
 
-<h2>파일 이름도 입력입니다</h2>
-<p>원래 파일 이름은 저장에 쓰지 않지만 업로드 로그에 남깁니다. 이름에 줄바꿈 문자를 넣으면 로그에 가짜 줄을 끼워 넣을 수 있고, 아주 긴 이름은 로그를 어지럽힙니다. 기록하기 전에 다듬습니다.</p>
+<h2>원본 파일명 정제(Log Injection 방지)</h2>
+<p>클라이언트가 보낸 원본 파일명은 디스크 저장에는 사용하지 않지만 감사 로그에 기록합니다. 공격자가 파일명에 개행 문자(<code>\n</code>, <code>\r</code>)를 삽입하면 로그 파일에 위조된 로그 라인을 끼워 넣는 <strong>로그 위조(Log Injection)</strong>가 가능하고, 비정상적으로 긴 파일명은 로그 저장소를 어지럽힙니다. 따라서 로그에 기록하기 전에 경로와 제어 문자를 반드시 정제합니다.</p>
 <div class="codeblock"><span class="file">app/services/covers.py</span><pre><code>def clean_filename(name: str | None) -&gt; str:
     """기록에 남길 원래 파일 이름에서 경로와 제어 문자를 없애고 길이를 줄입니다."""
     name = (name or "").replace("\\", "/").rsplit("/", 1)[-1]  # 폴더 부분을 떼어 냅니다.

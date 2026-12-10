@@ -22,26 +22,26 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S9-P31-03</span></div>
 <h1>업로드 API 보안 강화</h1>
 
-<p class="lead">이미지로 위장한 HTML 파일이 S6의 업로드 API를 통과하는 것을 직접 확인하고, 내용 기반 검사를 추가해 막습니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>업로드 API에 파일 내용 기반 형식 검사, 파일 이름 다듬기, nosniff 헤더를 적용할 수 있습니다.</p></div>
-<ol class="steps"><li><h3>위장 파일 만들고 올려 보기</h3>
+<p class="lead">이미지로 확장자만 위장한 HTML 파일이 <strong>S6</strong>의 업로드 API를 그대로 통과하는 현상을 재현하고, 매직 넘버 기반 바이너리 검사와 보안 헤더를 적용해 차단합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>업로드 API에 파일 시그니처(매직 넘버) 기반 형식 검사, 원본 파일명 정제, <code>nosniff</code> 보안 헤더를 적용할 수 있습니다.</p></div>
+<ol class="steps"><li><h3>위장 파일 생성 및 취약 업로드 재현</h3>
 <div class="codeblock term"><pre><code>python -c "open('cover.png', 'wb').write(b'&lt;html&gt;&lt;script&gt;alert(document.cookie)&lt;/script&gt;&lt;/html&gt;')"</code></pre></div>
 
-<p>서버를 실행하고 user1으로 로그인해, 내가 등록한 도서에 <code>cover.png</code>를 올립니다. S6의 코드에서는 200과 함께 <code>cover_url</code>이 돌아옵니다. <code>uploads/covers</code> 폴더에서 새로 생긴 파일을 메모장으로 열면 HTML이 그대로 들어 있습니다.</p>
-<div class="table-wrap"><table><thead><tr><th>확인</th><th>내 결과</th></tr></thead><tbody><tr><td>강화 전 응답 상태</td><td><input data-save="u1" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>nosniff 헤더 추가</h3>
-<p>앞 파트의 <code>add_security_headers</code> 미들웨어를 <code>app/main.py</code>의 다른 미들웨어 아래에 추가합니다. 이제 모든 응답에 <code>x-content-type-options: nosniff</code>가 붙고, 위장 파일을 열어도 브라우저는 <code>image/png</code>로만 다루어 깨진 이미지로 보여 줍니다.</p>
-</li><li><h3>업로드 검사 강화</h3>
-<p><code>app/services/covers.py</code>를 고칩니다.</p>
+<p>서버를 실행하고 <code>user1</code>으로 로그인한 뒤, 본인이 등록한 도서에 방금 만든 <code>cover.png</code>를 업로드합니다. 기존 <strong>S6</strong> 코드에서는 <code>200 OK</code>와 함께 <code>cover_url</code>이 반환되며, <code>uploads/covers</code> 디렉터리에 저장된 파일을 텍스트 편집기로 열어 보면 악성 HTML 코드가 그대로 들어 있습니다.</p>
+<div class="table-wrap"><table><thead><tr><th>확인 항목</th><th>내 실행 결과</th></tr></thead><tbody><tr><td>보안 강화 전 응답 상태 코드</td><td><input data-save="u1" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3><code>X-Content-Type-Options: nosniff</code> 미들웨어 등록</h3>
+<p>앞 페이지에서 살펴본 <code>add_security_headers</code> 미들웨어를 <code>app/main.py</code>의 기존 미들웨어 아래에 추가합니다. 이제 서버가 반환하는 모든 HTTP 응답에 <code>x-content-type-options: nosniff</code> 헤더가 포함되므로, 확장자가 <code>.png</code>인 위장 파일을 브라우저로 열어도 HTML로 실행하지 않고 깨진 이미지로만 처리합니다.</p>
+</li><li><h3>업로드 파일 시그니처 검증 및 파일명 정제 구현</h3>
+<p><code>app/services/covers.py</code>를 아래와 같이 보완합니다.</p>
 <ol>
-  <li><code>ALLOWED_EXTENSIONS</code>를 "확장자: 저장할 확장자" 딕셔너리로 바꿉니다.</li>
-  <li><code>SIGNATURES</code>와 <code>detect_image_type</code>을 추가합니다.</li>
-  <li><code>read_cover</code>를 앞 페이지의 코드로 바꿉니다.</li>
-  <li><code>clean_filename</code>을 추가합니다.</li>
+  <li><code>ALLOWED_EXTENSIONS</code>를 "입력 확장자: 표준 저장 확장자" 매핑 딕셔너리로 변경합니다.</li>
+  <li><code>SIGNATURES</code> 상수와 <code>detect_image_type()</code> 함수를 추가합니다.</li>
+  <li><code>read_cover()</code> 함수를 앞 페이지의 바이너리 검증 코드로 교체합니다.</li>
+  <li>로그 위조 방지를 위한 <code>clean_filename()</code> 함수를 추가합니다.</li>
 </ol>
 <div class="codeblock"><span class="file">app/services/covers.py</span><pre><code># 허용하는 확장자와, 그 확장자일 때 내용이 되어야 하는 형식
 ALLOWED_EXTENSIONS = {".jpg": ".jpg", ".jpeg": ".jpg", ".png": ".png"}</code></pre></div>
-<details><summary>app/services/covers.py 전체 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/services/covers.py</span><pre><code>"""표지 파일 저장소: 파일 검사와 저장, 삭제를 맡습니다. 데이터베이스는 다루지 않습니다."""
+<details><summary>app/services/covers.py 전체 코드 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/services/covers.py</span><pre><code>"""표지 파일 저장소: 파일 검사와 저장, 삭제를 맡습니다. 데이터베이스는 다루지 않습니다."""
 import logging
 import uuid
 from pathlib import Path
@@ -115,15 +115,15 @@ def write_upload_log(book_id: int, user_id: int, original_name: str, size: int) 
                                       "original_name": original_name, "size": size})</code></pre></div>
 </div></details>
 
-<p>라우터에서는 로그에 다듬은 이름을 넘깁니다.</p>
+<p><code>app/routers/books.py</code>의 업로드 라우터에서는 백그라운드 로그 작업에 <code>clean_filename()</code>으로 정제된 파일명을 전달합니다.</p>
 <div class="codeblock"><span class="file">app/routers/books.py</span><pre><code>    background_tasks.add_task(covers.write_upload_log, book.id, user.id,
                               covers.clean_filename(file.filename), file.size)</code></pre></div>
-</li><li><h3>다시 올려 보기</h3>
-<div class="table-wrap"><table><thead><tr><th>올리는 파일</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>위장한 <code>cover.png</code></td><td>415, <code>INVALID_IMAGE_CONTENT</code>. 저장되는 파일 없음</td><td><input data-save="u2" aria-label="내 결과"></td></tr><tr><td>진짜 png 이미지</td><td>200</td><td><input data-save="u3" aria-label="내 결과"></td></tr><tr><td>진짜 jpg 이미지를 <code>photo.jpeg</code>로</td><td>200, 저장 주소가 <code>.jpg</code>로 끝남</td><td><input data-save="u4" aria-label="내 결과"></td></tr><tr><td>png 이미지의 이름을 <code>.jpg</code>로 바꿔서</td><td>415. 확장자와 내용이 다릅니다.</td><td><input data-save="u5" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>정상·위장 파일 업로드 검증</h3>
+<div class="table-wrap"><table><thead><tr><th>테스트 업로드 파일</th><th>기대 응답 결과</th><th>내 실행 결과</th></tr></thead><tbody><tr><td>HTML을 위장한 <code>cover.png</code></td><td><code>415 Unsupported Media Type</code>, <code>INVALID_IMAGE_CONTENT</code>(디스크 저장 없음)</td><td><input data-save="u2" aria-label="내 결과"></td></tr><tr><td>정상 PNG 이미지</td><td><code>200 OK</code></td><td><input data-save="u3" aria-label="내 결과"></td></tr><tr><td>정상 JPEG 이미지를 <code>photo.jpeg</code>로 업로드</td><td><code>200 OK</code>, 반환된 <code>cover_url</code>이 표준 확장자 <code>.jpg</code>로 끝남</td><td><input data-save="u4" aria-label="내 결과"></td></tr><tr><td>PNG 바이너리의 확장자만 <code>.jpg</code>로 변경</td><td><code>415 Unsupported Media Type</code>(선언 확장자와 매직 넘버 불일치)</td><td><input data-save="u5" aria-label="내 결과"></td></tr></tbody></table></div>
 
-<p>강화 전에 저장된 위장 파일은 <code>uploads/covers</code>에서 지웁니다. 실제 서비스였다면 이미 올라간 파일들도 같은 검사로 다시 점검해야 합니다.</p>
-</li><li><h3>회귀 테스트 추가</h3>
-<p><code>tests/test_attacks.py</code> 가져오기에 <code>from app.services import covers</code>를 추가하고 덧붙입니다.</p>
+<p>보안 강화 전에 테스트로 저장된 위장 파일은 <code>uploads/covers</code> 디렉터리에서 수동으로 삭제하세요. 실제 운영 서비스라면 기존에 이미 업로드된 파일 전체에 대해서도 일괄 무결성 검사를 수행해 악성 파일을 격리해야 합니다.</p>
+</li><li><h3>파일 업로드 보안 회귀 테스트 추가</h3>
+<p><code>tests/test_attacks.py</code> 상단 임포트에 <code>from app.services import covers</code>를 추가하고 아래 테스트 케이스를 이어서 작성합니다.</p>
 <div class="codeblock"><span class="file">tests/test_attacks.py</span><pre><code>def test_responses_have_nosniff_header(client):
     assert client.get("/health").headers["X-Content-Type-Options"] == "nosniff"
 
@@ -145,8 +145,8 @@ def test_clean_filename():
     assert covers.clean_filename("") == "unnamed"</code></pre></div>
 <div class="codeblock term"><pre><code>pytest</code></pre></div>
 </li></ol>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>확장자만 바꾼 HTML 파일이 강화 전에는 통과하는 것을 확인했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>파일 앞부분의 매직 넘버로 형식을 확인하고, 확장자와 다르면 415로 거절한다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>모든 응답에 nosniff 헤더가 붙는다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>로그에 남기는 파일 이름에서 경로와 줄바꿈을 지운다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p31-done</code> 브랜치에 있습니다.</p></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>확장자만 변경한 HTML 파일이 보안 강화 전에는 통과하는 현상을 재현했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>파일 선두의 매직 넘버로 실제 형식을 판별하고, 선언 확장자와 불일치 시 <code>415</code>로 거부한다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>모든 API 응답 헤더에 <code>X-Content-Type-Options: nosniff</code>가 포함된다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>로그에 기록되는 원본 파일명에서 경로 구분자와 제어 문자를 제거한다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p31-done</code> 브랜치에서 전체 완성 코드를 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">

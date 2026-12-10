@@ -22,21 +22,21 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S9-P32-03</span></div>
 <h1>권한 검사 보강</h1>
 
-<p class="lead">대여 상세 조회에서 객체 수준 인가 취약을 재현하고 고칩니다. 관리자 기능은 별도 라우터로 분리해 한 번에 보호합니다.</p>
-<div class="goal"><p><strong>실습 목표</strong>대여 API에 소유자 검사를 추가하고, 관리자 기능을 라우터 단위로 분리해 보호할 수 있습니다.</p></div>
-<div class="callout warn"><p class="callout-title">실습용 취약 코드입니다</p><p>이 페이지의 "위험한 코드"는 공격을 직접 확인하려고 일부러 만든 것입니다. 내 PC에서만 실행하고, 확인이 끝나면 바로 안전한 코드로 바꿉니다. Git에 올리거나 서버에 배포하지 않습니다. 공격 실습은 내가 만든 서비스에서만 합니다. 허락받지 않은 남의 서비스에 시도하면 법에 따라 처벌받습니다.</p></div>
-<ol class="steps"><li><h3>위험한 상세 조회 API 추가</h3>
-<p>앞 페이지의 경로 함수를 <code>app/routers/loans.py</code>의 <code>GET /me</code> 아래에, 위험한 <code>get_loan</code>을 <code>app/services/loans.py</code>에 추가합니다. <code>/me</code>보다 아래에 두어야 <code>me</code>가 번호로 해석되지 않습니다. 서비스 파일 위쪽에 <code>from sqlalchemy.orm import Session</code>이 있는지 확인합니다.</p>
-</li><li><h3>공격 재현</h3>
-<p>user1이 도서 하나를 대여해 대여 번호를 확인합니다. Authorize 창에서 user3으로 바꿔 로그인한 뒤 그 번호로 조회합니다.</p>
-<div class="table-wrap"><table><thead><tr><th>계정</th><th>요청</th><th>강화 전 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>user3</td><td><code>GET /loans/(user1의 대여 번호)</code></td><td>200, <code>"user_id": 1</code></td><td><input data-save="b1" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>소유자 검사로 고치기</h3>
-<p>앞 페이지의 <code>find_accessible_loan</code>과 새 <code>get_loan</code>을 넣고, <code>return_book</code>의 처음 네 줄(찾기, 404, 403 검사)을 한 줄로 바꿉니다. 라우터의 반납 API 설명에서 <code>403</code> 항목도 지웁니다.</p>
+<p class="lead">대여 상세 조회 API의 객체 수준 인가 취약(BOLA)을 직접 재현한 뒤 공통 소유자 검증으로 조치하고, 관리자 전용 엔드포인트는 별도 라우터로 분리해 일괄 보호합니다.</p>
+<div class="goal"><p><strong>실습 목표</strong>대여 서비스에 소유자 검증 로직을 적용하고, 관리자 전용 기능을 라우터 단위로 분리해 일괄 인가 통제를 구현할 수 있습니다.</p></div>
+<div class="callout warn"><p class="callout-title">실습용 취약 코드 취급 주의사항</p><p>이 페이지의 "위험한 코드"는 인가 결함의 동작을 확인하기 위해 의도적으로 작성한 예제입니다. 반드시 로컬 개발 환경에서만 실행하고, 확인이 끝나면 즉시 안전한 코드로 수정하세요. 취약한 상태의 코드를 원격 Git 저장소에 푸시하거나 운영 서버에 배포해서는 안 됩니다.</p></div>
+<ol class="steps"><li><h3>취약한 대여 상세 조회 API 추가</h3>
+<p>앞 페이지의 라우터 함수를 <code>app/routers/loans.py</code>의 <code>GET /me</code> 엔드포인트 아래에 배치하고, 취약한 <code>get_loan()</code> 함수를 <code>app/services/loans.py</code>에 추가합니다. 고정 경로인 <code>/me</code>보다 아래에 정의해야 경로 문자열 <code>"me"</code>가 정수형 <code>loan_id</code>로 먼저 매칭되는 경로 충돌을 피할 수 있습니다. 서비스 파일 상단에 <code>from sqlalchemy.orm import Session</code> 임포트가 포함되어 있는지도 확인합니다.</p>
+</li><li><h3>타인 대여 기록 조회 공격 재현</h3>
+<p><code>user1</code> 계정으로 도서 한 권을 대여해 생성된 <code>loan_id</code>를 확인합니다. 이후 Swagger UI의 Authorize 창에서 <code>user3</code> 계정 토큰으로 교체한 뒤 해당 번호로 상세 조회를 호출합니다.</p>
+<div class="table-wrap"><table><thead><tr><th>요청 계정</th><th>API 요청</th><th>보안 강화 전 결과</th><th>내 실행 결과</th></tr></thead><tbody><tr><td><code>user3</code></td><td><code>GET /loans/(user1의 대여 번호)</code></td><td><code>200 OK</code>, <code>"user_id": 1</code> 데이터 노출</td><td><input data-save="b1" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>공통 소유자 검증 함수로 조치</h3>
+<p><code>app/services/loans.py</code>에 앞 페이지의 <code>find_accessible_loan()</code>과 새로운 <code>get_loan()</code>을 작성하고, 기존 <code>return_book()</code>의 앞부분 조회·404·403 검사 네 줄을 <code>find_accessible_loan()</code> 호출 한 줄로 대체합니다. <code>app/routers/loans.py</code>의 반납 엔드포인트 OpenAPI <code>responses</code> 명세에서도 <code>403</code> 항목을 제거합니다.</p>
 <div class="codeblock"><span class="file">app/services/loans.py</span><pre><code>def return_book(db: Session, user: User, loan_id: int) -&gt; Loan:
     loan = find_accessible_loan(db, user, loan_id)
     if loan.returned_at is not None:
         ...</code></pre></div>
-<details><summary>app/services/loans.py 전체 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/services/loans.py</span><pre><code>"""대여 서비스"""
+<details><summary>app/services/loans.py 전체 코드 펼치기</summary><div class="answer"><div class="codeblock"><span class="file">app/services/loans.py</span><pre><code>"""대여 서비스"""
 import logging
 from datetime import datetime, timezone
 
@@ -97,8 +97,8 @@ def return_book(db: Session, user: User, loan_id: int) -&gt; Loan:
 def my_loans(db: Session, user: User) -&gt; list[Loan]:
     return loan_repo.list_by_user(db, user.id)</code></pre></div>
 </div></details>
-</li><li><h3>관리자 기능 분리</h3>
-<p>관리자만 쓰는 기능을 일반 라우터 사이사이에 두면 검사를 빠뜨리기 쉽습니다. <code>/admin</code> 아래로 모으고, 라우터를 만들 때 <code>dependencies</code>로 관리자 검사를 한 번에 겁니다. 이 라우터에 새 API를 추가하면 자동으로 보호됩니다.</p>
+</li><li><h3>관리자 전용 기능 라우터 분리 및 일괄 인가 적용</h3>
+<p>관리자 전용 API가 일반 사용자 라우터 곳곳에 섞여 있으면 권한 의존성 부착을 누락하기 쉽습니다. 모든 관리자 엔드포인트를 <code>/admin</code> 접두사 아래로 모으고, <code>APIRouter</code> 생성 시점에 <code>dependencies=[Depends(require_admin)]</code>를 선언해 하위 라우트 전체에 관리자 검사를 일괄 적용합니다.</p>
 <div class="codeblock"><span class="file">app/repositories/users.py</span><pre><code>"""사용자 저장소"""
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -131,11 +131,11 @@ def list_users(db: SessionDep, page: PageDep):
 def list_loans(db: SessionDep, page: PageDep):
     return loan_repo.list_all(db, page.skip, page.limit)</code></pre></div>
 
-<p><code>app/repositories/loans.py</code>의 함수는 파일 맨 아래에 추가합니다. <code>app/main.py</code>에서 <code>admin</code>을 가져와 <code>app.include_router(admin.router)</code>를 추가합니다.</p>
-</li><li><h3>다시 확인</h3>
-<div class="table-wrap"><table><thead><tr><th>계정</th><th>요청</th><th>기대하는 결과</th><th>내 결과</th></tr></thead><tbody><tr><td>user3</td><td><code>GET /loans/(user1의 대여 번호)</code></td><td>404, <code>LOAN_NOT_FOUND</code></td><td><input data-save="b2" aria-label="내 결과"></td></tr><tr><td>user3</td><td><code>GET /loans/99999</code></td><td>위와 똑같은 404</td><td><input data-save="b3" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>GET /loans/(내 대여 번호)</code></td><td>200</td><td><input data-save="b4" aria-label="내 결과"></td></tr><tr><td>user3</td><td><code>POST /loans/(user1의 대여 번호)/return</code></td><td>404(S6에서는 403)</td><td><input data-save="b5" aria-label="내 결과"></td></tr><tr><td>user1</td><td><code>GET /admin/users</code></td><td>403</td><td><input data-save="b6" aria-label="내 결과"></td></tr><tr><td>user2(관리자)</td><td><code>GET /admin/users</code>, <code>GET /admin/loans</code></td><td>200. 응답에 비밀번호 해시 없음</td><td><input data-save="b7" aria-label="내 결과"></td></tr></tbody></table></div>
-</li><li><h3>테스트 고치고 추가하기</h3>
-<p>반납 정책이 바뀌었으므로 <code>tests/test_loans.py</code>의 <code>test_return_others_loan_returns_403</code>을 <code>..._returns_404</code>로 이름을 바꾸고 기대 값을 404로 고칩니다. 정책을 바꾸면 테스트도 함께 바꾸는 것이 정상입니다. 그리고 회귀 테스트를 덧붙입니다.</p>
+<p><code>app/repositories/loans.py</code>의 <code>list_all()</code> 함수는 파일 하단에 추가하고, <code>app/main.py</code>에서 <code>admin</code> 라우터를 임포트해 <code>app.include_router(admin.router)</code>를 등록합니다.</p>
+</li><li><h3>객체 수준·기능 수준 인가 동작 검증</h3>
+<div class="table-wrap"><table><thead><tr><th>요청 계정</th><th>API 요청</th><th>기대 응답 결과</th><th>내 실행 결과</th></tr></thead><tbody><tr><td><code>user3</code></td><td><code>GET /loans/(user1의 대여 번호)</code></td><td><code>404 Not Found</code>, <code>LOAN_NOT_FOUND</code></td><td><input data-save="b2" aria-label="내 결과"></td></tr><tr><td><code>user3</code></td><td><code>GET /loans/99999</code></td><td>위와 완전히 동일한 <code>404</code> 응답</td><td><input data-save="b3" aria-label="내 결과"></td></tr><tr><td><code>user1</code></td><td><code>GET /loans/(본인 대여 번호)</code></td><td><code>200 OK</code></td><td><input data-save="b4" aria-label="내 결과"></td></tr><tr><td><code>user3</code></td><td><code>POST /loans/(user1의 대여 번호)/return</code></td><td><code>404 Not Found</code>(<strong>S6</strong>의 <code>403</code>에서 통일됨)</td><td><input data-save="b5" aria-label="내 결과"></td></tr><tr><td><code>user1</code></td><td><code>GET /admin/users</code></td><td><code>403 Forbidden</code></td><td><input data-save="b6" aria-label="내 결과"></td></tr><tr><td><code>user2</code>(관리자)</td><td><code>GET /admin/users</code>, <code>GET /admin/loans</code></td><td><code>200 OK</code>(응답에 <code>hashed_password</code> 미포함 확인)</td><td><input data-save="b7" aria-label="내 결과"></td></tr></tbody></table></div>
+</li><li><h3>기존 테스트 갱신 및 인가 회귀 테스트 추가</h3>
+<p>타인 대여 반납 시 응답 코드 정책이 <code>403</code>에서 <code>404</code>로 변경되었으므로, <code>tests/test_loans.py</code>의 <code>test_return_others_loan_returns_403</code> 함수명을 <code>test_return_others_loan_returns_404</code>로 바꾸고 기대 상태 코드를 <code>404</code>로 수정합니다. 보안 정책이 개선되면 테스트 기대값도 함께 갱신하는 것이 올바른 테스트 유지보수입니다. 이어서 <code>tests/test_attacks.py</code>에 회귀 테스트를 추가합니다.</p>
 <div class="codeblock"><span class="file">tests/test_attacks.py</span><pre><code>def test_cannot_read_others_loan(client, make_user, author_id):
     user1 = make_user("user1@example.com")
     user3 = make_user("user3@example.com")
@@ -159,8 +159,8 @@ def test_admin_api_for_admin(client, make_user):
     assert "hashed_password" not in response.json()[0]</code></pre></div>
 <div class="codeblock term"><pre><code>pytest</code></pre></div>
 </li></ol>
-<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>번호만 바꿔 남의 대여 기록을 읽는 공격을 재현했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>상세 조회와 반납이 같은 소유자 검사 함수를 쓰고, 남의 기록은 404로 답한다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span>/admin 라우터에 관리자 검사를 한 번에 걸었다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span>test_loans.py의 반납 테스트를 404로 고치고 모든 테스트가 통과한다.</span></label></li></ul>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>예제 저장소의 <code>p32-done</code> 브랜치에 있습니다.</p></div>
+<ul class="checklist"><li><label><input type="checkbox" data-save="check1"> <span>일련번호만 변경해 타인의 대여 기록을 조회하는 객체 수준 인가 취약(BOLA)을 재현했다.</span></label></li><li><label><input type="checkbox" data-save="check2"> <span>대여 상세 조회와 반납이 동일한 소유자 검증 함수를 공유하고, 타인 기록은 <code>404</code>로 응답한다.</span></label></li><li><label><input type="checkbox" data-save="check3"> <span><code>/admin</code> 라우터 수준에서 <code>require_admin</code> 의존성을 일괄 적용했다.</span></label></li><li><label><input type="checkbox" data-save="check4"> <span><code>test_loans.py</code>의 반납 테스트를 <code>404</code>로 갱신하고 전체 테스트 스위트가 통과한다.</span></label></li></ul>
+<div class="callout note"><p class="callout-title">완성 코드 위치</p><p>예제 저장소의 <code>p32-done</code> 브랜치에서 전체 완성 코드를 확인할 수 있습니다.</p></div>
 
 </main>
 <footer class="pager">
