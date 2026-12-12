@@ -23,7 +23,7 @@
 <h1>구조 분해, 전개, 옵셔널 체이닝</h1>
 
 <h2>구조 분해</h2>
-<p>객체나 배열에서 필요한 값만 꺼내 변수로 만듭니다. React 컴포넌트가 props를 받을 때, <code>useState</code>의 결과를 받을 때 항상 씁니다.</p>
+<p>구조 분해 할당(Destructuring)을 사용하면 객체나 배열에서 필요한 속성·요소만 추출해 곧바로 변수에 담을 수 있습니다. React 컴포넌트가 <code>props</code>를 전달받거나 <code>useState</code> 훅의 반환값을 받을 때 매번 활용하는 핵심 문법입니다.</p>
 <div class="codeblock"><pre><code>const book = { id: 7, title: &#x27;파이썬 입문&#x27;, price: 18000, author: { id: 1, name: &#x27;홍길동&#x27; } };
 
 const { title, price } = book;                 // 객체 구조 분해
@@ -34,14 +34,14 @@ const [count, setCount] = [0, () =&gt; {}];       // useState가 돌려주는 �
 
 function BookRow({ book }) { /* props 객체에서 book만 꺼냅니다 */ }</code></pre></div>
 <h2>전개 문법</h2>
-<p><code>...</code>으로 객체나 배열을 펼쳐 복사본을 만듭니다. 원본을 바꾸지 않고 일부만 바꾼 새 값을 만들 때 씁니다. React의 state 변경에 반드시 필요한 문법입니다.</p>
+<p>전개 문법(<code>...</code>)은 기존 객체나 배열의 모든 요소를 펼쳐서 새로운 복사본을 만듭니다. 원본 데이터를 훼손하지 않으면서 특정 속성만 수정하거나 새 항목을 추가할 때 유용하며, React에서 불변성을 지키며 state를 갱신하는 데 반드시 필요합니다.</p>
 <div class="codeblock"><pre><code>const changed = { ...book, price: 20000 };     // book은 그대로, price만 바뀐 새 객체
 const books = [book];
 const added = [...books, { id: 8, title: &#x27;React 시작하기&#x27; }]; // 끝에 추가한 새 배열
 console.log(book.price, changed.price, books.length, added.length); // 18000 20000 1 2</code></pre></div>
-<p>전개 문법은 한 단계만 복사합니다. <code>changed.author</code>와 <code>book.author</code>는 여전히 같은 객체이므로, 중첩된 값을 바꿀 때는 그 단계도 펼쳐야 합니다: <code>{ ...book, author: { ...book.author, name: '김철수' } }</code>.</p>
+<p>주의할 점은 전개 문법이 가장 바깥쪽 한 단계만 얕게 복사(shallow copy)한다는 것입니다. 위 예제에서 <code>changed.author</code>와 <code>book.author</code>는 여전히 동일한 내부 객체를 가리키므로, 중첩된 객체의 속성까지 변경하려면 해당 단계도 함께 펼쳐 주어야 합니다(예: <code>{ ...book, author: { ...book.author, name: '김철수' } }</code>).</p>
 <h2>옵셔널 체이닝과 널 병합</h2>
-<p><code>?.</code>는 앞의 값이 <code>null</code>이나 <code>undefined</code>이면 오류 없이 <code>undefined</code>를 돌려줍니다. <code>??</code>는 앞의 값이 <code>null</code>이나 <code>undefined</code>일 때만 오른쪽 값을 씁니다.</p>
+<p>옵셔널 체이닝(<code>?.</code>)은 참조하는 앞의 값이 <code>null</code> 또는 <code>undefined</code>일 때 타입 오류를 발생시키는 대신 안전하게 <code>undefined</code>를 반환합니다. 널 병합 연산자(<code>??</code>)는 왼쪽 피연산자가 <code>null</code>이나 <code>undefined</code>인 경우에만 오른쪽의 기본값을 선택합니다.</p>
 <div class="codeblock"><pre><code>const noAuthor = { title: &#x27;저자 미상 도서&#x27;, author: null };
 noAuthor.author.name;              // TypeError: Cannot read properties of null
 noAuthor.author?.name;             // undefined
@@ -50,7 +50,7 @@ noAuthor.author?.name ?? &#x27;저자 미상&#x27;; // &#x27;저자 미상&#x27;
 const page = { skip: 0 };
 page.skip || 10;  // 10  ← 0을 &quot;없음&quot;으로 잘못 처리
 page.skip ?? 10;  // 0   ← 0은 그대로</code></pre></div>
-<p><code>||</code>는 0, 빈 문자열, <code>false</code>도 &quot;없음&quot;으로 보지만 <code>??</code>는 <code>null</code>과 <code>undefined</code>만 없음으로 봅니다. 페이지 번호나 가격처럼 0이 정상 값인 경우에는 <code>??</code>를 씁니다.</p>
+<p>논리 OR 연산자(<code>||</code>)는 숫자 <code>0</code>이나 빈 문자열(<code>''</code>), <code>false</code>까지 모두 값이 없는 것으로 간주해 오른쪽 값을 반환하지만, <code>??</code>는 오직 <code>null</code>과 <code>undefined</code>만 비어 있는 값으로 취급합니다. 따라서 페이지 번호나 도서 가격처럼 <code>0</code>이 유효한 정상 값인 경우에는 반드시 <code>??</code>를 사용해야 합니다.</p>
 
 
 </main>

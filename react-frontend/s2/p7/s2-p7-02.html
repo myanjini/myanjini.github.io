@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S2-P7-02</span></div>
 <h1>async/await와 Promise.all</h1>
 
-<p class="lead"><code>async</code> 함수 안에서 <code>await</code>를 쓰면 Promise의 결과가 나올 때까지 기다렸다가 다음 줄을 실행합니다. 비동기 코드를 위에서 아래로 읽히게 쓸 수 있고, 실패는 <code>try...catch</code>로 잡습니다.</p>
+<p class="lead"><code>async</code>로 선언한 함수 내부에서 <code>await</code> 키워드를 사용하면, 해당 <code>Promise</code>가 처리될 때까지 기다린 뒤 결과값을 받아 다음 줄을 실행합니다. 덕분에 복잡한 비동기 흐름을 일반 동기 코드처럼 위에서 아래로 자연스럽게 읽히도록 작성할 수 있으며, 예외 처리는 표준 <code>try...catch</code> 블록으로 깔끔하게 묶을 수 있습니다.</p>
 <div class="codeblock"><pre><code>async function loadTotal() {
   try {
     const res = await fetch(&#x27;/books?limit=1&#x27;);
@@ -35,11 +35,11 @@
     console.log(&#x27;성공과 실패에 관계없이 실행&#x27;);
   }
 }</code></pre></div>
-<p><code>async</code> 함수는 항상 Promise를 돌려줍니다. 그래서 <code>loadTotal()</code>의 결과를 쓰려면 다시 <code>await</code>하거나 <code>then</code>을 붙여야 합니다.</p>
-<p>서로 기다릴 필요가 없는 요청 여러 개는 <code>Promise.all</code>로 동시에 보냅니다. 하나씩 <code>await</code>하면 시간이 더해지지만, 동시에 보내면 가장 느린 요청만큼만 걸립니다. 하나라도 실패하면 전체가 실패합니다.</p>
+<p><code>async</code> 함수는 내부에서 일반 값을 반환하더라도 항상 <code>Promise</code>로 감싸서 돌려줍니다. 따라서 호출하는 쪽에서 <code>loadTotal()</code>의 반환값을 사용하려면 마찬가지로 <code>await</code>를 붙이거나 <code>then</code> 메서드로 결과를 받아야 합니다.</p>
+<p>서로 선후 관계가 없어 기다릴 필요가 없는 여러 개의 API 요청은 <code>Promise.all</code>을 사용해 병렬로 동시에 보냅니다. 각 요청을 하나씩 순차적으로 <code>await</code>하면 전체 소요 시간이 모든 요청 시간의 합만큼 늘어나지만, 동시에 요청을 보내면 가장 오래 걸리는 요청 하나의 시간만큼만 소요됩니다. 다만 전달한 <code>Promise</code> 중 하나라도 실패하면 <code>Promise.all</code> 전체가 즉시 실패로 처리됩니다.</p>
 <div class="codeblock"><pre><code>const [booksRes, authorsRes] = await Promise.all([fetch(&#x27;/books?limit=5&#x27;), fetch(&#x27;/authors&#x27;)]);
 const [page, authors] = await Promise.all([booksRes.json(), authorsRes.json()]);</code></pre></div>
-<p><a href="../../s9/p29/s9-p29-01.html">S9-P29</a>의 도서 수정 화면에서 저자 목록과 도서 정보를 이렇게 함께 불러옵니다.</p>
+<p>이후 <a href="../../s9/p29/s9-p29-01.html">S9-P29</a>에서 구현할 도서 수정 화면에서도 이와 동일한 방식으로 기존 도서 상세 정보와 전체 저자 목록을 한꺼번에 불러옵니다.</p>
 
 
 </main>

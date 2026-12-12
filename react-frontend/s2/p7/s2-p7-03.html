@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S2-P7-03</span></div>
 <h1>백엔드 요청을 순서대로, 동시에 보내기</h1>
 
-<p class="lead"><code>http://127.0.0.1:8000/docs</code> 탭의 Console에서 진행합니다.</p>
+<p class="lead"><code>http://127.0.0.1:8000/docs</code>를 연 브라우저 탭의 개발자 도구 Console에서 다음 실습을 차례대로 진행합니다.</p>
 <p><strong>1) 순서대로 보내기와 동시에 보내기의 시간 비교</strong></p>
 <div class="codeblock"><pre><code>async function sequential() {
   const t = performance.now();
@@ -40,9 +40,9 @@ async function parallel() {
 
 console.log(&#x27;순서대로&#x27;, await sequential(), &#x27;ms&#x27;);
 console.log(&#x27;동시에&#x27;, await parallel(), &#x27;ms&#x27;);</code></pre></div>
-<p>Network 탭의 Waterfall 열에서 요청 막대가 계단처럼 이어지는지, 나란히 겹치는지 확인합니다.</p>
+<p>실행 후 개발자 도구의 Network 탭을 열고, Waterfall 열에서 순차 요청 막대가 계단처럼 차례로 이어지는 모습과 병렬 요청 막대가 같은 시점에 나란히 겹쳐 실행되는 모습을 직접 비교해 봅니다.</p>
 <p><strong>2) 저자 이름과 도서 수를 함께 보여 주기</strong></p>
-<p><code>/authors</code>와 <code>/books?limit=50</code>을 동시에 받아, 저자마다 <code>&quot;홍길동: 2권&quot;</code>을 출력하는 <code>async</code> 함수를 작성합니다. 도서가 없는 저자도 <code>0권</code>으로 나와야 합니다.</p>
+<p><code>/authors</code>와 <code>/books?limit=50</code> 엔드포인트를 동시에 호출해 결과를 받아 온 뒤, 각 저자별로 <code>&quot;홍길동: 2권&quot;</code> 형식으로 콘솔에 출력하는 <code>async</code> 함수를 작성합니다. 이때 등록된 도서가 한 권도 없는 저자도 누락되지 않고 <code>0권</code>으로 표시되어야 합니다.</p>
 <div class="codeblock"><pre><code>async function authorReport() {
   const [authors, page] = await Promise.all([
     fetch(&#x27;/authors&#x27;).then((r) =&gt; r.json()),
@@ -55,10 +55,10 @@ console.log(&#x27;동시에&#x27;, await parallel(), &#x27;ms&#x27;);</code></pr
 }
 await authorReport();</code></pre></div>
 <p><strong>3) 실패 다루기</strong></p>
-<p><code>/books/999999</code>를 요청하는 <code>async</code> 함수를 만들고, 상태 코드와 백엔드의 오류 본문(<code>code</code>, <code>message</code>)을 출력합니다. <code>catch</code>로 가는지, <code>then</code>으로 가는지 먼저 예상한 뒤 실행합니다.</p>
+<p>존재하지 않는 도서 경로인 <code>/books/999999</code>를 요청하는 코드를 실행하고, 응답 상태 코드와 백엔드가 반환한 오류 본문(<code>code</code>, <code>message</code>)을 출력해 봅니다. 실행하기 전에 404 응답이 <code>catch</code> 블록으로 빠질지, 아니면 정상 응답처럼 <code>then</code> 흐름으로 이어질지 먼저 예측한 뒤 결과를 확인하세요.</p>
 <div class="codeblock"><pre><code>const res = await fetch(&#x27;/books/999999&#x27;);
 console.log(res.ok, res.status, await res.json());</code></pre></div>
-<p>결과를 보면 404 응답도 <code>catch</code>로 가지 않습니다. 이 성질은 <a href="../../s6/p19/s6-p19-01.html">S6-P19</a>에서 자세히 다루며, API 계층을 만드는 출발점이 됩니다.</p>
+<p>실행 결과를 보면 <code>404 Not Found</code> 오류 응답이라도 네트워크 자체의 실패가 아니므로 <code>catch</code>로 넘어가지 않고 <code>res.ok</code>가 <code>false</code>인 상태로 반환됩니다. <code>fetch</code>의 이러한 동작 특성은 <a href="../../s6/p19/s6-p19-01.html">S6-P19</a>에서 자세히 다루며, 공통 API 호출 계층을 설계하는 중요한 출발점이 됩니다.</p>
 
 
 </main>

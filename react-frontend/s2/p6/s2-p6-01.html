@@ -21,9 +21,9 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>15분</span><span>S2-P6-01</span></div>
 <h1>배열 메서드</h1>
-<div class="goal"><p><strong>파트 목표</strong>map, filter, reduce 같은 배열 메서드로 데이터를 가공하고, 모듈로 코드를 나누고 가져올 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>map, filter, reduce 등 주요 배열 메서드로 목록 데이터를 가공하고, ES 모듈 문법으로 코드를 분리해 가져올 수 있습니다.</p></div>
 
-<p class="lead">화면을 그릴 때는 <code>for</code> 문 대신 배열 메서드를 주로 씁니다. 배열 메서드는 원본을 바꾸지 않고 새 값을 돌려주는 것이 많아서, 앞에서 본 &quot;원본을 바꾸지 않는다&quot;는 원칙과 잘 맞습니다.</p>
+<p class="lead">React에서 목록 UI를 렌더링할 때는 전통적인 <code>for</code> 반복문 대신 선언형 배열 메서드를 주로 사용합니다. 대부분의 배열 메서드는 원본 배열을 수정하지 않고 새로운 값이나 새 배열을 반환하므로, 앞서 살펴본 &quot;원본 데이터를 직접 변경하지 않는다&quot;는 React의 불변성 원칙과 자연스럽게 맞아떨어집니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -36,43 +36,43 @@
 <tbody>
 <tr>
 <td><code>map(fn)</code></td>
-<td>각 요소를 바꾼다</td>
-<td>같은 길이의 새 배열</td>
+<td>각 요소를 새로운 형태로 변환</td>
+<td>길이가 같은 새 배열</td>
 <td>없음</td>
 </tr>
 <tr>
 <td><code>filter(fn)</code></td>
-<td>조건에 맞는 요소만 남긴다</td>
-<td>새 배열</td>
+<td>조건식을 만족하는 요소만 추출</td>
+<td>조건에 맞는 새 배열</td>
 <td>없음</td>
 </tr>
 <tr>
 <td><code>find(fn)</code></td>
-<td>조건에 맞는 첫 요소</td>
-<td>요소 또는 <code>undefined</code></td>
+<td>조건식을 만족하는 첫 번째 요소 검색</td>
+<td>찾은 요소 또는 <code>undefined</code></td>
 <td>없음</td>
 </tr>
 <tr>
 <td><code>some(fn)</code>, <code>every(fn)</code></td>
-<td>하나라도, 모두 조건에 맞는가</td>
-<td>불리언</td>
+<td>일부 또는 모든 요소가 조건을 만족하는지 검사</td>
+<td>불리언(<code>true</code>/<code>false</code>)</td>
 <td>없음</td>
 </tr>
 <tr>
 <td><code>reduce(fn, 초깃값)</code></td>
-<td>요소를 하나의 값으로 모은다</td>
-<td>모은 값</td>
+<td>배열 요소를 순회하며 하나의 결과값으로 누적</td>
+<td>최종 누적된 값</td>
 <td>없음</td>
 </tr>
 <tr>
 <td><code>sort(fn)</code></td>
-<td>정렬</td>
-<td>같은 배열</td>
+<td>배열 요소를 기준에 따라 정렬</td>
+<td>정렬된 원본 배열</td>
 <td><strong>있음</strong></td>
 </tr>
 <tr>
 <td><code>forEach(fn)</code></td>
-<td>각 요소로 무언가를 한다</td>
+<td>각 요소에 대해 부수 효과(출력 등) 실행</td>
 <td><code>undefined</code></td>
 <td>없음</td>
 </tr>
@@ -89,10 +89,10 @@ books.filter((b) =&gt; b.price &gt;= 20000);           // FastAPI 실전, 데이
 books.find((b) =&gt; b.id === 2)?.title;            // &#x27;FastAPI 실전&#x27;
 books.some((b) =&gt; b.price &gt; 30000);              // true
 books.reduce((sum, b) =&gt; sum + b.price, 0);      // 71000</code></pre></div>
-<p><code>sort</code>는 원본 배열을 바꾸는 예외입니다. React의 state 배열을 정렬할 때는 복사본을 만든 뒤 정렬하거나, 원본을 바꾸지 않는 <code>toSorted</code>를 씁니다.</p>
+<p>이 가운데 <code>sort</code>는 원본 배열 자체를 직접 정렬해 변경하는 예외적인 메서드입니다. 따라서 React의 state 배열을 정렬할 때는 전개 문법으로 복사본을 먼저 만든 뒤 정렬하거나, 원본을 유지한 채 정렬된 새 배열을 반환하는 <code>toSorted</code> 메서드를 사용해야 합니다.</p>
 <div class="codeblock"><pre><code>const byPrice = [...books].sort((a, b) =&gt; a.price - b.price); // 복사본 정렬
 const byPrice2 = books.toSorted((a, b) =&gt; a.price - b.price);  // 원본 유지 (최신 브라우저)</code></pre></div>
-<p>메서드는 이어서 쓸 수 있습니다. &quot;2만 원 이상인 도서의 제목을 가격 순으로&quot; 같은 요구를 한 줄로 표현할 수 있어, 화면 코드가 데이터의 흐름을 그대로 드러냅니다.</p>
+<p>배열 메서드는 체이닝(chaining) 방식으로 연속해 연결할 수 있습니다. 예를 들어 &quot;2만 원 이상인 도서의 제목을 가격 오름차순으로 추출&quot;하는 요구사항을 한 줄의 파이프라인으로 표현할 수 있어, 데이터가 가공되는 흐름이 코드에 명확하게 드러납니다.</p>
 <div class="codeblock"><pre><code>books.filter((b) =&gt; b.price &gt;= 20000).toSorted((a, b) =&gt; a.price - b.price).map((b) =&gt; b.title);</code></pre></div>
 
 

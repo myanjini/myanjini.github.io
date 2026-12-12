@@ -21,14 +21,14 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>15분</span><span>S2-P7-01</span></div>
 <h1>비동기와 Promise</h1>
-<div class="goal"><p><strong>파트 목표</strong>비동기 처리의 원리를 이해하고 async/await와 Promise.all로 백엔드 요청을 다룰 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>비동기 처리의 동작 원리를 이해하고, async/await와 Promise.all을 활용해 백엔드 API 요청을 효과적으로 다룰 수 있습니다.</p></div>
 
-<p class="lead">네트워크 요청은 응답이 올 때까지 시간이 걸립니다. JavaScript가 응답을 기다리는 동안 멈춰 있으면 화면이 굳어 버리므로, 시간이 걸리는 작업은 &quot;시작만 해 두고 결과가 나오면 알려 달라&quot;는 비동기 방식으로 처리합니다.</p>
+<p class="lead">네트워크를 통한 API 요청은 서버에서 응답이 돌아오기까지 일정한 시간이 걸립니다. 만약 응답을 기다리는 동안 JavaScript 실행이 완전히 멈춰 있다면 웹 화면 전체가 굳어 사용자 입력을 받지 못하게 됩니다. 따라서 시간이 오래 걸리는 작업은 &quot;요청만 먼저 시작해 두고 결과가 준비되면 후속 작업을 실행한다&quot;는 비동기 방식으로 처리합니다.</p>
 <div class="codeblock"><pre><code>console.log(&#x27;1. 요청 시작&#x27;);
 setTimeout(() =&gt; console.log(&#x27;3. 1초 뒤 실행&#x27;), 1000);
 console.log(&#x27;2. 기다리지 않고 바로 다음 줄&#x27;);</code></pre></div>
-<p>출력 순서는 1, 2, 3입니다. <code>setTimeout</code>은 함수를 예약만 하고 바로 넘어가며, 1초 뒤에 예약한 함수가 실행됩니다.</p>
-<p>Promise는 &quot;나중에 결과가 채워질 상자&quot;입니다. 처음에는 대기(pending) 상태이고, 작업이 끝나면 성공(fulfilled)이나 실패(rejected) 중 하나로 정해집니다. <code>then</code>으로 성공 결과를, <code>catch</code>로 실패를 받습니다.</p>
+<p>이 코드를 실행하면 콘솔에는 <code>1</code>, <code>2</code>, <code>3</code> 순서로 출력됩니다. <code>setTimeout</code>은 지정된 시간 뒤에 실행할 콜백 함수를 예약만 해 둔 채 즉시 다음 줄로 넘어가며, 1초가 지난 뒤에 예약된 함수가 호출되기 때문입니다.</p>
+<p><code>Promise</code>는 &quot;미래 시점에 비동기 작업의 결과값이 채워질 약속 객체&quot;를 의미합니다. 생성 직후에는 대기(pending) 상태에 머물다가, 작업이 완료되면 성공(fulfilled) 또는 실패(rejected) 중 하나의 상태로 확정됩니다. 이후 <code>then</code> 메서드로 성공 결과를 전달받고, <code>catch</code> 메서드로 실패 오류를 처리합니다.</p>
 <div class="codeblock"><pre><code>function wait(ms) {
   return new Promise((resolve) =&gt; setTimeout(resolve, ms));
 }
@@ -38,7 +38,7 @@ fetch(&#x27;/books?limit=1&#x27;)            // Promise&lt;Response&gt;
   .then((page) =&gt; console.log(page.total))
   .catch((err) =&gt; console.error(&#x27;실패:&#x27;, err.message))
   .finally(() =&gt; console.log(&#x27;끝&#x27;));</code></pre></div>
-<p><code>fetch</code>는 Promise를 돌려줍니다. 응답 객체의 <code>json()</code>도 본문을 끝까지 받아 해석해야 하므로 Promise를 돌려줍니다. 그래서 <code>then</code>이 두 번 이어집니다.</p>
+<p><code>fetch</code> 함수는 서버 응답을 담은 <code>Promise</code> 객체를 반환합니다. 또한 응답 객체의 <code>json()</code> 메서드 역시 응답 본문 스트림을 끝까지 수신해 JSON으로 파싱해야 하므로 또 다른 <code>Promise</code>를 반환합니다. 이 때문에 예제 코드처럼 <code>then</code> 메서드가 두 번 연속으로 이어지게 됩니다.</p>
 
 
 </main>

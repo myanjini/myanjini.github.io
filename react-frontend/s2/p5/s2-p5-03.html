@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S2-P5-03</span></div>
 <h1>도서 객체 다루기 연습</h1>
 
-<p class="lead"><code>http://127.0.0.1:8000/docs</code>를 열고 Console 탭에서 아래 데이터로 연습합니다. 각 문제를 먼저 직접 풀고, 아래의 예시 답과 비교합니다.</p>
+<p class="lead">브라우저에서 <code>http://127.0.0.1:8000/docs</code>를 연 뒤 개발자 도구 Console 탭에 아래 예제 데이터를 입력해 문법을 연습합니다. 각 문제를 먼저 스스로 작성해 실행해 보고, 하단의 예시 답안과 비교해 보세요.</p>
 <div class="codeblock"><pre><code>const page = {
   items: [
     { id: 1, title: &#x27;파이썬 입문&#x27;, price: 18000, isbn: null, author: { id: 1, name: &#x27;홍길동&#x27; } },
@@ -32,13 +32,13 @@
   total: 3, skip: 0, limit: 10,
 };</code></pre></div>
 <ol>
-<li>구조 분해로 <code>page</code>에서 <code>items</code>와 <code>total</code>을 꺼내 <code>&quot;전체 3권&quot;</code>을 출력합니다.</li>
-<li>첫 번째 도서의 가격만 20000으로 바꾼 새 객체를 만들고, 원본 가격이 그대로인지 확인합니다.</li>
-<li>세 번째 도서의 저자 이름을 출력하되, 저자가 없으면 <code>&quot;저자 미상&quot;</code>을 출력합니다.</li>
-<li>세 번째 도서의 가격을 <code>?? '가격 미정'</code>과 <code>|| '가격 미정'</code>으로 각각 출력해 차이를 확인합니다.</li>
-<li>도서 하나를 받아 <code>&quot;파이썬 입문 - 홍길동 (18,000원)&quot;</code> 형태의 문자열을 돌려주는 화살표 함수 <code>toLabel</code>을 만듭니다. 가격의 천 단위 쉼표는 <code>price.toLocaleString('ko-KR')</code>로 만듭니다.</li>
+<li>객체 구조 분해를 사용해 <code>page</code>에서 <code>items</code>와 <code>total</code> 속성을 꺼낸 뒤 <code>&quot;전체 3권&quot;</code>을 출력합니다.</li>
+<li>전개 문법을 사용해 첫 번째 도서의 가격만 <code>20000</code>으로 변경한 새 객체를 만들고, 원본 <code>items[0].price</code> 값이 변하지 않았는지 확인합니다.</li>
+<li>세 번째 도서의 저자 이름을 출력하되, 저자 정보가 없으면 <code>&quot;저자 미상&quot;</code>이 출력되도록 작성합니다.</li>
+<li>세 번째 도서의 가격을 <code>?? '가격 미정'</code>과 <code>|| '가격 미정'</code>으로 각각 평가해 출력하고 두 연산자의 동작 차이를 확인합니다.</li>
+<li>도서 객체 하나를 전달받아 <code>&quot;파이썬 입문 - 홍길동 (18,000원)&quot;</code> 형식의 문자열을 반환하는 화살표 함수 <code>toLabel</code>을 작성합니다. 가격의 천 단위 구분 쉼표는 <code>price.toLocaleString('ko-KR')</code> 메서드를 활용합니다.</li>
 </ol>
-<p>예시 답은 다음과 같습니다.</p>
+<p>각 문제에 대한 예시 답안은 다음과 같습니다.</p>
 <div class="codeblock"><pre><code>const { items, total } = page;
 console.log(`전체 ${total}권`);
 
