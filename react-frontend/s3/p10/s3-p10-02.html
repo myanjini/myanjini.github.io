@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>25분</span><span>S3-P10-02</span></div>
 <h1>제목 검색 기능 만들기</h1>
 
-<p class="lead">검색어를 state로 기억하고, 입력할 때마다 목록을 거르는 기능을 만듭니다. 검색 입력 칸은 <code>SearchBox</code> 컴포넌트로 분리합니다.</p>
+<p class="lead">사용자가 입력한 검색어를 state로 관리하고, 입력값이 바뀔 때마다 도서 목록을 실시간으로 필터링하는 기능을 구현합니다. 검색 입력창은 재사용할 수 있도록 <code>SearchBox</code> 컴포넌트로 분리합니다.</p>
 <div class="codeblock"><span class="file">src/practice/SearchBox.jsx</span><pre><code>export default function SearchBox({ keyword, onChange }) {
   return (
     &lt;input
@@ -54,18 +54,18 @@ export default function App() {
     &lt;/main&gt;
   );
 }</code></pre></div>
-<p>여기서 중요한 설계가 하나 있습니다. 검색어는 <code>SearchBox</code> 안이 아니라 부모인 <code>App</code>에 있습니다. 검색어를 쓰는 곳이 <code>SearchBox</code>(입력 칸 표시)와 <code>BookTable</code>(목록 거르기) 두 곳이기 때문입니다. 여러 컴포넌트가 같은 값을 써야 하면 그 값을 공통 부모로 올리고, 자식에게는 값과 &quot;바뀌었을 때 부를 함수&quot;를 props로 내려 줍니다. 이를 상태 끌어올리기(lifting state up)라고 합니다.</p>
+<p>이 구조에서 눈여겨볼 중요한 설계 원칙이 있습니다. 검색어 상태(<code>keyword</code>)를 <code>SearchBox</code> 내부가 아니라 부모 컴포넌트인 <code>App</code>에 두었다는 점입니다. 검색어를 필요로 하는 곳이 <code>SearchBox</code>(입력창 값 표시)와 <code>BookTable</code>(목록 필터링) 두 곳이기 때문입니다. 이처럼 여러 컴포넌트가 동일한 상태를 공유해야 할 때는 해당 상태를 가장 가까운 공통 부모 컴포넌트로 옮기고, 자식 컴포넌트에는 현재 값과 상태 변경 함수를 props로 내려 줍니다. 이러한 패턴을 상태 끌어올리기(lifting state up)라고 합니다.</p>
 <div class="codeblock"><pre><code>App (keyword state)
  ├─ SearchBox  ← keyword, onChange=setKeyword
  └─ BookTable  ← keyword로 거른 visible</code></pre></div>
-<p>확인할 내용은 다음과 같습니다.</p>
+<p>코드를 작성한 뒤 다음 항목들을 차례대로 확인해 보세요.</p>
 <ol>
-<li>&quot;입문&quot;을 입력하면 한 권만 남고, 아래 문구가 &quot;전체 4권 중 1권 표시&quot;로 바뀌는지 확인합니다.</li>
-<li><code>visible</code>은 state가 아니라 매번 계산하는 값입니다. <code>useState</code>로 따로 두지 않는 이유를 생각해 봅니다. (힌트: keyword와 visible이 서로 어긋날 수 있는가?)</li>
-<li><code>onChange={(event) =&gt; onChange(event.target.value)}</code>를 <code>onChange={onChange(event.target.value)}</code>로 바꾸면 무슨 일이 일어나는지 확인한 뒤 되돌립니다.</li>
-<li>대소문자를 구분하지 않고 검색하도록 바꿔 봅니다. (<code>toLowerCase()</code>)</li>
+<li>검색창에 &quot;입문&quot;을 입력하면 해당 도서 한 권만 표에 남고, 하단 안내 문구가 &quot;전체 4권 중 1권 표시&quot;로 즉시 바뀌는지 확인합니다.</li>
+<li><code>visible</code>은 별도의 state가 아니라 렌더링할 때마다 <code>keyword</code>로부터 계산되는 파생 값입니다. 이를 <code>useState</code>로 따로 관리하지 않는 이유를 생각해 봅니다. (힌트: <code>keyword</code>와 <code>visible</code>의 상태가 서로 불일치할 가능성이 있는지 따져 보세요.)</li>
+<li><code>onChange={(event) =&gt; onChange(event.target.value)}</code> 부분을 <code>onChange={onChange(event.target.value)}</code>로 수정하면 어떤 오류가 발생하는지 확인한 뒤 원래 코드로 되돌립니다.</li>
+<li><code>toLowerCase()</code> 메서드를 활용해 영문 대소문자를 구분하지 않고 검색할 수 있도록 기능을 개선해 봅니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p10-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p10-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

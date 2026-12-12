@@ -21,27 +21,27 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>20분</span><span>S3-P10-01</span></div>
 <h1>state와 이벤트</h1>
-<div class="goal"><p><strong>파트 목표</strong>useState로 화면 상태를 만들고, 이벤트로 상태를 바꿔 화면을 다시 그릴 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>useState로 화면 상태를 정의하고, 사용자 이벤트로 상태를 변경해 화면을 다시 렌더링할 수 있습니다.</p></div>
 
-<p class="lead">state(상태)는 컴포넌트가 기억하는 값으로, 값이 바뀌면 React가 컴포넌트를 다시 호출해 화면을 새로 그립니다. <code>useState</code> 훅으로 만듭니다.</p>
+<p class="lead">state(상태)는 컴포넌트 내부에서 기억하는 동적인 데이터로, 이 값이 변경되면 React가 해당 컴포넌트를 다시 호출해 화면을 새로 그립니다. 상태 변수는 <code>useState</code> 훅을 호출해 생성합니다.</p>
 <div class="codeblock"><pre><code>import { useState } from &#x27;react&#x27;;
 
 function Counter() {
   const [count, setCount] = useState(0); // [현재 값, 바꾸는 함수]
   return &lt;button onClick={() =&gt; setCount(count + 1)}&gt;{count}번 눌렀습니다&lt;/button&gt;;
 }</code></pre></div>
-<p>state를 다룰 때 지켜야 할 규칙이 있습니다.</p>
+<p>state를 다룰 때는 반드시 다음 세 가지 규칙을 지켜야 합니다.</p>
 <ul>
-<li><strong>state는 직접 고치지 않습니다.</strong> <code>book.price = 2000</code>처럼 고치면 React가 변경을 알아채지 못합니다. 반드시 설정 함수에 새 값을 넘깁니다. 객체와 배열은 전개 문법으로 복사본을 만들어 넘깁니다.</li>
+<li><strong>state는 직접 수정하지 않습니다.</strong> <code>book.price = 2000</code>처럼 값을 직접 변경하면 React가 상태 변화를 감지하지 못해 화면이 갱신되지 않습니다. 반드시 상태 설정 함수에 새로운 값을 전달해야 하며, 객체나 배열은 전개 문법(<code>...</code>) 등으로 복사본을 만들어 교체합니다.</li>
 </ul>
 <div class="codeblock"><pre><code>setForm({ ...form, price: &#x27;2000&#x27; });       // 객체의 일부 변경
 setBooks([...books, newBook]);              // 배열에 추가
 setBooks(books.filter((b) =&gt; b.id !== id)); // 배열에서 제거</code></pre></div>
 <ul>
-<li><strong>이전 값을 기준으로 바꿀 때는 함수형 업데이트를 씁니다.</strong> <code>setCount((prev) =&gt; prev + 1)</code>처럼 쓰면 짧은 시간에 여러 번 호출되어도 항상 최신 값을 기준으로 계산됩니다. <a href="../../s13/index.html">S13</a>에서 헬스 체크 이력을 쌓을 때 이 방식을 씁니다.</li>
-<li><strong>훅은 컴포넌트 함수의 맨 위에서만 호출합니다.</strong> 조건문이나 반복문 안에서 호출하면 안 됩니다.</li>
+<li><strong>이전 상태를 기준으로 값을 갱신할 때는 함수형 업데이트를 사용합니다.</strong> <code>setCount((prev) =&gt; prev + 1)</code> 형태로 작성하면 짧은 시간에 상태 변경이 여러 번 호출되더라도 항상 최신 상태 값을 기준으로 안전하게 계산됩니다. <a href="../../s13/index.html">S13</a>에서 헬스 체크 이력을 누적할 때도 이 방식을 활용합니다.</li>
+<li><strong>훅은 컴포넌트 함수의 최상위 레벨에서만 호출합니다.</strong> 조건문, 반복문, 중첩 함수 내부에서 훅을 호출하면 렌더링마다 훅의 호출 순서가 달라져 오류가 발생합니다.</li>
 </ul>
-<p>이벤트는 <code>onClick</code>, <code>onChange</code>, <code>onSubmit</code>처럼 카멜 표기 속성에 함수를 넘겨 처리합니다. <code>onClick={handleClick()}</code>처럼 호출 결과를 넘기는 실수를 하지 않도록 주의합니다. 함수 자체를 넘겨야 합니다.</p>
+<p>사용자 이벤트는 <code>onClick</code>, <code>onChange</code>, <code>onSubmit</code>과 같이 카멜 표기법(camelCase) 속성에 이벤트 핸들러 함수를 전달해 처리합니다. 이때 <code>onClick={handleClick()}</code>처럼 함수를 즉시 호출한 반환값을 넘기지 않도록 주의하고, 반드시 함수 자체를 전달해야 합니다.</p>
 
 
 </main>

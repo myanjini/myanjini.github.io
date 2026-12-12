@@ -21,19 +21,19 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>15분</span><span>S3-P11-01</span></div>
 <h1>조건부 렌더링과 리스트</h1>
-<div class="goal"><p><strong>파트 목표</strong>상황에 따라 다른 화면을 보여 주고, key를 지켜 리스트를 그릴 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>데이터 상태에 따라 조건부로 다른 화면을 렌더링하고, 고유한 key를 지정해 리스트를 안정적으로 출력할 수 있습니다.</p></div>
 
-<p class="lead">화면은 상황에 따라 다른 내용을 보여 줘야 합니다. 데이터를 불러오는 화면이라면 최소한 &quot;불러오는 중&quot;, &quot;오류&quot;, &quot;결과 없음&quot;, &quot;결과 있음&quot; 네 가지 상태를 모두 고려합니다.</p>
+<p class="lead">웹 화면은 현재 데이터 상태에 따라 서로 다른 안내나 UI를 보여 주어야 합니다. 외부에서 데이터를 불러오는 화면이라면 최소한 "불러오는 중", "오류 발생", "결과 없음", "정상 출력"이라는 네 가지 상태를 모두 고려해 설계합니다.</p>
 <div class="codeblock"><pre><code>{loading &amp;&amp; &lt;p&gt;불러오는 중입니다.&lt;/p&gt;}
 {error &amp;&amp; &lt;p className=&quot;error&quot;&gt;{error.message}&lt;/p&gt;}
 {!loading &amp;&amp; books.length === 0 &amp;&amp; &lt;p&gt;도서가 없습니다.&lt;/p&gt;}</code></pre></div>
-<p>배열은 <code>map</code>으로 요소 배열을 만들어 그립니다. 이때 각 요소에는 형제 사이에서 고유한 <code>key</code>를 줘야 합니다. React는 <code>key</code>로 어떤 행이 추가, 삭제, 이동했는지 구분합니다. 데이터베이스 <code>id</code>처럼 변하지 않는 값을 쓰고, 배열의 순번(index)은 정렬이나 삭제가 있는 목록에서는 쓰지 않습니다.</p>
+<p>배열 데이터는 <code>map</code> 메서드로 JSX 요소 배열을 생성해 렌더링합니다. 이때 각 반복 요소에는 형제 요소 사이에서 고유하게 식별할 수 있는 <code>key</code> 속성을 지정해야 합니다. React는 <code>key</code>를 기준으로 어떤 항목이 추가, 삭제 또는 재배치되었는지 정확히 추적합니다. 따라서 데이터베이스의 <code>id</code>처럼 변하지 않는 고유 값을 <code>key</code>로 사용하고, 정렬이나 삭제가 일어나는 목록에서는 배열의 순번(index)을 <code>key</code>로 쓰지 않습니다.</p>
 <div class="codeblock"><pre><code>&lt;tbody&gt;
   {books.map((book) =&gt; (
     &lt;BookRow key={book.id} book={book} /&gt;
   ))}
 &lt;/tbody&gt;</code></pre></div>
-<p><code>&amp;&amp;</code>를 쓸 때 왼쪽 값이 숫자 0이면 화면에 <code>0</code>이 그대로 찍힙니다. <code>{books.length &amp;&amp; &lt;List /&gt;}</code> 대신 <code>{books.length &gt; 0 &amp;&amp; &lt;List /&gt;}</code>처럼 불리언으로 만들어 씁니다.</p>
+<p>조건부 렌더링에 논리 연산자(<code>&amp;&amp;</code>)를 사용할 때 왼쪽 피연산자가 숫자 <code>0</code>이면 React가 이를 무시하지 않고 화면에 <code>0</code>을 그대로 출력합니다. 이를 방지하려면 <code>{books.length &amp;&amp; &lt;List /&gt;}</code> 대신 <code>{books.length &gt; 0 &amp;&amp; &lt;List /&gt;}</code>처럼 조건식을 명확한 불리언(Boolean) 값으로 평가되도록 작성해야 합니다.</p>
 
 
 </main>
