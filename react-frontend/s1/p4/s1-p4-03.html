@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S1-P4-03</span></div>
 <h1>JSON 변환과 백엔드 응답 읽기</h1>
 
-<p class="lead">JavaScript는 두 함수로 JSON을 다룹니다. <code>JSON.stringify</code>는 값을 JSON 텍스트로 바꾸고(직렬화), <code>JSON.parse</code>는 JSON 텍스트를 값으로 바꿉니다(역직렬화).</p>
+<p class="lead">JavaScript는 내장 객체인 <code>JSON</code>의 두 메서드로 데이터를 변환합니다. <code>JSON.stringify</code>는 JavaScript 값을 JSON 문자열로 변환하고(직렬화), <code>JSON.parse</code>는 JSON 문자열을 다시 JavaScript 값으로 복원합니다(역직렬화).</p>
 <div class="codeblock"><pre><code>const book = { title: &#x27;파이썬 입문&#x27;, price: 18000, isbn: undefined, author: { id: 1, name: &#x27;홍길동&#x27; } };
 
 const text = JSON.stringify(book);
@@ -34,22 +34,22 @@ const parsed = JSON.parse(text);
 console.log(parsed.author.name); // 홍길동
 
 console.log(JSON.stringify(book, null, 2)); // 두 칸 들여쓰기로 보기 좋게 출력</code></pre></div>
-<p>나중에 사용할 axios와 Fetch API의 <code>response.json()</code>은 내부에서 이 변환을 대신 해 줍니다. 그래도 원리를 알아 두면 &quot;응답이 왜 문자열로 왔는지&quot;, &quot;보낸 필드가 왜 빠졌는지&quot; 같은 문제를 쉽게 진단할 수 있습니다.</p>
-<p>이제 실제 백엔드 응답을 다뤄 봅니다.</p>
+<p>앞으로 사용할 Fetch API의 <code>response.json()</code>이나 axios 라이브러리는 내부에서 이러한 직렬화·역직렬화 과정을 자동으로 처리해 줍니다. 하지만 기본 변환 원리를 정확히 이해해 두면 &quot;응답 본문이 객체가 아닌 문자열로 반환되는 이유&quot;나 &quot;요청 객체에 담은 특정 필드가 서버로 전송되지 않고 누락되는 이유&quot; 같은 문제를 훨씬 수월하게 진단할 수 있습니다.</p>
+<p>이제 실행 중인 백엔드 API 서버를 호출해 실제 응답 데이터를 직접 다뤄 봅니다.</p>
 <ol>
-<li>브라우저 주소창에 <code>http://127.0.0.1:8000/books?limit=3</code>을 입력합니다. 화면에 JSON 텍스트가 그대로 보입니다. 이것이 백엔드가 보내는 실제 응답입니다.</li>
-<li>같은 탭에서 개발자 도구의 Console 탭을 열고 다음 코드를 입력합니다. 지금은 페이지와 API의 주소가 같아서 문제없이 동작합니다. 주소가 다른 페이지에서 같은 코드를 실행하면 어떻게 되는지는 <a href="../../s5/index.html">S5</a>에서 확인합니다.</li>
+<li>브라우저 주소창에 <code>http://127.0.0.1:8000/books?limit=3</code>을 입력해 접속합니다. 화면에 JSON 형식의 텍스트가 그대로 출력됩니다. 이것이 백엔드 API 서버가 반환하는 원본 응답 데이터입니다.</li>
+<li>같은 브라우저 탭에서 개발자 도구(F12)의 Console 탭을 열고 다음 코드를 실행합니다. 현재는 열린 웹 페이지와 호출하는 API의 출처(Origin) 주소가 동일하므로 별도의 설정 없이 정상적으로 동작합니다. 출처가 서로 다른 페이지에서 동일한 코드를 실행할 때 발생하는 현상과 해결 방법은 <a href="../../s5/index.html">S5</a>에서 자세히 다룹니다.</li>
 </ol>
 <div class="codeblock"><pre><code>const response = await fetch(&#x27;/books?limit=3&#x27;);
 const page = await response.json();
 console.log(page.total, page.items.length);
 console.table(page.items.map((b) =&gt; ({ id: b.id, title: b.title, author: b.author.name, price: b.price })));</code></pre></div>
 <ol start="3">
-<li>다음 질문에 스스로 답해 봅니다.
+<li>실행 결과를 바탕으로 다음 질문에 스스로 답해 봅니다.
 <ul>
-<li><code>page.total</code>과 <code>page.items.length</code>가 다른 이유는 무엇입니까?</li>
-<li>전체 도서의 평균 가격을 구하려면 어떤 배열 메서드를 써야 합니까? 이 응답만으로 전체 평균을 구할 수 있습니까?</li>
-<li><code>JSON.stringify(page.items[0], null, 2)</code>의 결과에서 <code>author</code>는 어떤 모양입니까?</li>
+<li><code>page.total</code> 값과 <code>page.items.length</code> 값이 서로 다른 이유는 무엇입니까?</li>
+<li>등록된 전체 도서의 평균 가격을 계산하려면 어떤 배열 메서드를 사용해야 합니까? 또한 방금 받은 응답 데이터만으로 전체 도서의 평균 가격을 구할 수 있습니까?</li>
+<li><code>JSON.stringify(page.items[0], null, 2)</code>를 실행한 결과에서 <code>author</code> 속성은 어떤 데이터 구조로 표현되어 있습니까?</li>
 </ul>
 </li>
 </ol>

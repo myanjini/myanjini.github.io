@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>사용자가 보는 화면은 DOM이며, React는 상태에 따라 DOM을 자동으로 맞추는 도구입니다.</li>
-<li>SPA는 처음에 HTML과 JavaScript를 받고, 이후에는 JSON 데이터만 받아 필요한 부분을 다시 그립니다.</li>
-<li>개발자 도구의 Elements, Console, Network, Application 탭은 이 과정 내내 사용합니다.</li>
+<li>사용자가 보는 웹 화면은 브라우저 메모리의 DOM이며, React는 데이터(상태)에 맞춰 DOM을 자동으로 동기화하는 도구입니다.</li>
+<li>SPA는 최초 접속 시 HTML과 JavaScript 번들을 내려받고, 이후 페이지 이동 시에는 JSON 데이터만 받아 필요한 영역만 다시 그립니다.</li>
+<li>개발자 도구의 Elements, Console, Network, Application 탭은 프론트엔드 개발과 디버깅 과정 전반에서 핵심적으로 사용합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q">SPA에서 다른 화면으로 이동할 때 일반적으로 서버에서 받는 것은 무엇인가요?</p><label><input type="radio" name="s1-p2-04-q1" value="1"> <span>1. 화면에 필요한 JSON 데이터</span></label><label><input type="radio" name="s1-p2-04-q1" value="2"> <span>2. CSS 파일 전체</span></label><label><input type="radio" name="s1-p2-04-q1" value="3"> <span>3. 아무것도 받지 않는다.</span></label><label><input type="radio" name="s1-p2-04-q1" value="4"> <span>4. 완성된 새 HTML 문서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>SPA는 처음에만 HTML과 JS를 받고, 이후에는 API로 데이터만 받아 화면을 다시 그립니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">개발자 도구에서 API 요청의 상태 코드와 응답 본문을 확인하는 탭은 무엇인가요?</p><label><input type="radio" name="s1-p2-04-q2" value="1"> <span>1. Network</span></label><label><input type="radio" name="s1-p2-04-q2" value="2"> <span>2. Sources</span></label><label><input type="radio" name="s1-p2-04-q2" value="3"> <span>3. Elements</span></label><label><input type="radio" name="s1-p2-04-q2" value="4"> <span>4. Application</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>Network 탭에서 각 요청의 주소, 상태 코드, 헤더, 본문을 볼 수 있습니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">SPA에서 다른 화면으로 이동할 때 일반적으로 서버에서 받아 오는 것은 무엇인가요?</p><label><input type="radio" name="s1-p2-04-q1" value="1"> <span>1. 화면 구성에 필요한 JSON 데이터</span></label><label><input type="radio" name="s1-p2-04-q1" value="2"> <span>2. CSS 스타일시트 파일 전체</span></label><label><input type="radio" name="s1-p2-04-q1" value="3"> <span>3. 서버로부터 아무것도 받지 않는다.</span></label><label><input type="radio" name="s1-p2-04-q1" value="4"> <span>4. 완성된 새로운 HTML 문서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>SPA는 최초 접속 시에만 HTML과 JS 번들을 내려받고, 이후 화면 전환 시에는 API를 통해 JSON 데이터만 받아 화면을 다시 그립니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">브라우저 개발자 도구에서 API 요청의 상태 코드와 응답 본문을 확인하는 탭은 무엇인가요?</p><label><input type="radio" name="s1-p2-04-q2" value="1"> <span>1. Network</span></label><label><input type="radio" name="s1-p2-04-q2" value="2"> <span>2. Sources</span></label><label><input type="radio" name="s1-p2-04-q2" value="3"> <span>3. Elements</span></label><label><input type="radio" name="s1-p2-04-q2" value="4"> <span>4. Application</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>Network 탭에서 각 HTTP 요청의 URL, 상태 코드, 요청·응답 헤더 및 본문 데이터를 상세히 확인할 수 있습니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s1-p2-03.html"><span class="dir">이전</span>S1-P2-03 개발자 도구로 화면과 요청 관찰하기</a>

@@ -23,21 +23,21 @@
 <h1>백엔드 실행과 실습 데이터</h1>
 
 <p class="lead"><strong>3) 백엔드 준비</strong></p>
-<p>백엔드 과정의 프로젝트 폴더(이 교안에서는 <code>book-api</code>라고 부릅니다)에서 백엔드 <a href="../../../fastapi-rest-api/s8/p27/s8-p27-01.html">S8-P27</a>의 Docker Compose 구성으로 API와 PostgreSQL을 실행합니다.</p>
+<p>백엔드 과정의 프로젝트 폴더(이 교안에서는 <code>book-api</code>로 지칭합니다)로 이동해 백엔드 <a href="../../../fastapi-rest-api/s8/p27/s8-p27-01.html">S8-P27</a>에서 구성한 Docker Compose로 API 서버와 PostgreSQL 데이터베이스를 실행합니다.</p>
 <div class="codeblock term"><pre><code>cd book-api
 docker compose up -d --build
 docker compose ps          # db와 api가 모두 running(healthy)인지 확인
 curl http://127.0.0.1:8000/health</code></pre></div>
-<p><code>{&quot;status&quot;:&quot;ok&quot;,&quot;database&quot;:&quot;ok&quot;}</code>가 출력되면 준비가 끝났습니다. 브라우저에서 <code>http://127.0.0.1:8000/docs</code>를 열어 Swagger UI가 보이는지도 확인합니다.</p>
+<p>응답으로 <code>{&quot;status&quot;:&quot;ok&quot;,&quot;database&quot;:&quot;ok&quot;}</code>가 출력되면 서버 준비가 완료된 것입니다. 이어서 브라우저에서 <code>http://127.0.0.1:8000/docs</code>에 접속해 Swagger UI 문서 화면이 정상적으로 열리는지도 확인합니다.</p>
 <p><strong>4) 실습용 계정과 데이터</strong></p>
-<p>Swagger UI에서 다음 순서로 실습 데이터를 만들어 둡니다.</p>
+<p>Swagger UI 화면에서 다음 순서대로 실습에 사용할 계정과 초기 데이터를 생성합니다.</p>
 <ol>
-<li><code>POST /auth/signup</code>으로 일반 사용자 계정과 관리자로 쓸 계정을 하나씩 만듭니다.</li>
-<li>백엔드 과정 <a href="../../../fastapi-rest-api/s5/p17/s5-p17-03.html">S5-P17-03</a>에서 다룬 <code>app/make_admin.py</code>로 관리자로 쓸 계정의 <code>role</code>을 <code>&quot;admin&quot;</code>으로 바꿉니다.</li>
-<li>관리자 계정으로 로그인(Swagger UI 오른쪽 위 Authorize)한 뒤 <code>POST /authors</code>로 저자 두세 명을, <code>POST /books</code>로 도서 15권 이상을 등록합니다. 페이지 이동을 확인하려면 도서가 10권을 넘어야 합니다.</li>
+<li><code>POST /auth/signup</code> 엔드포인트를 호출해 일반 사용자 계정과 관리자용 계정을 각각 하나씩 생성합니다.</li>
+<li>백엔드 과정 <a href="../../../fastapi-rest-api/s5/p17/s5-p17-03.html">S5-P17-03</a>에서 다룬 <code>app/make_admin.py</code> 스크립트를 실행해 관리자용 계정의 <code>role</code> 값을 <code>&quot;admin&quot;</code>으로 변경합니다.</li>
+<li>관리자 계정으로 로그인(Swagger UI 오른쪽 상단의 Authorize 버튼 클릭)한 뒤, <code>POST /authors</code>로 저자 2~3명을 등록하고 <code>POST /books</code>로 도서 15권 이상을 등록합니다. 이후 구현할 페이지네이션(페이지 이동) 기능을 테스트하려면 도서가 10권을 초과해야 합니다.</li>
 </ol>
 <p><strong>5) 작업 폴더 배치</strong></p>
-<p>프론트엔드 프로젝트는 백엔드 폴더와 나란히 만듭니다. <a href="../../s15/index.html">S15</a>에서 백엔드의 Compose 파일이 상대 경로로 프론트엔드 폴더를 찾기 때문입니다.</p>
+<p>프론트엔드 프로젝트 폴더는 백엔드 폴더와 같은 상위 디렉터리 아래 나란히 생성합니다. <a href="../../s15/index.html">S15</a>에서 백엔드의 Docker Compose 설정 파일이 상대 경로를 사용해 프론트엔드 폴더를 참조하기 때문입니다.</p>
 <div class="codeblock"><pre><code>workspace/
 ├── book-api/          # 백엔드 과정 결과물
 └── react-frontend/    # 이 과정에서 만들 프론트엔드</code></pre></div>

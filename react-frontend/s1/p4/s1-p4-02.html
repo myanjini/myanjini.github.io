@@ -22,13 +22,13 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S1-P4-02</span></div>
 <h1>JSON</h1>
 
-<p class="lead">JSON(JavaScript Object Notation)은 데이터를 주고받기 위한 텍스트 형식입니다. 이름은 JavaScript에서 왔지만 Python, Java 등 거의 모든 언어가 지원합니다. 백엔드 과정에서 Pydantic 모델이 응답을 JSON으로 바꿔 보냈다면, 프론트엔드에서는 그 JSON 텍스트를 다시 JavaScript 값으로 바꿔 사용합니다.</p>
+<p class="lead">JSON(JavaScript Object Notation)은 시스템 간 데이터를 주고받기 위해 널리 쓰이는 경량 텍스트 형식입니다. 이름은 JavaScript 문법에서 유래했지만 Python, Java 등 거의 모든 프로그래밍 언어에서 표준으로 지원합니다. 백엔드 과정에서 Pydantic 모델이 응답 데이터를 JSON 문자열로 직렬화해 보냈다면, 프론트엔드에서는 수신한 JSON 텍스트를 다시 JavaScript 값으로 역직렬화해 활용합니다.</p>
 <p><strong>문법 규칙</strong></p>
 <ul>
-<li>값의 종류는 객체(<code>{}</code>), 배열(<code>[]</code>), 문자열, 숫자, 불리언(<code>true</code>, <code>false</code>), <code>null</code> 여섯 가지뿐입니다.</li>
-<li>객체의 키와 문자열은 반드시 큰따옴표(<code>&quot;</code>)로 감쌉니다. 작은따옴표는 허용되지 않습니다.</li>
-<li>마지막 항목 뒤에 쉼표를 붙일 수 없습니다.</li>
-<li>주석을 쓸 수 없습니다. (이 교안의 JSON 예시에 있는 <code>//</code> 주석은 설명을 위한 것이며 실제 JSON에는 넣을 수 없습니다.)</li>
+<li>표현할 수 있는 값의 자료형은 객체(<code>{}</code>), 배열(<code>[]</code>), 문자열, 숫자, 불리언(<code>true</code>, <code>false</code>), <code>null</code> 여섯 가지뿐입니다.</li>
+<li>객체의 속성 키와 문자열 값은 반드시 큰따옴표(<code>&quot;</code>)로 감싸야 하며, 작은따옴표는 허용되지 않습니다.</li>
+<li>배열이나 객체의 마지막 항목 뒤에는 후행 쉼표(trailing comma)를 붙일 수 없습니다.</li>
+<li>주석 문법을 지원하지 않습니다. (이 교안의 JSON 코드 예시에 포함된 <code>//</code> 주석은 학습자의 이해를 돕기 위한 설명이며, 실제 JSON 데이터에는 포함할 수 없습니다.)</li>
 </ul>
 <p><strong>언어별 자료형 대응</strong></p>
 <div class="table-wrap"><table>
@@ -73,11 +73,11 @@
 </tbody>
 </table></div>
 <p><strong>JSON에 없는 것들</strong></p>
-<p>JSON으로 데이터를 주고받을 때 자주 겪는 문제는 대부분 &quot;JSON에 없는 자료형&quot;에서 생깁니다.</p>
+<p>JSON으로 데이터를 직렬화하고 파싱할 때 자주 겪는 실수는 대부분 &quot;JSON 표준에 존재하지 않는 자료형&quot;을 다룰 때 발생합니다.</p>
 <ul>
-<li>날짜와 시각: JSON에는 날짜 자료형이 없어서 <code>&quot;2026-11-23T06:58:12&quot;</code> 같은 문자열로 보냅니다. 프론트엔드에서 <code>new Date()</code>로 바꿔야 날짜로 다룰 수 있습니다. 특히 시간대 표시(<code>Z</code>, <code>+09:00</code>)가 없는 문자열은 브라우저가 현지 시각으로 해석하므로, 백엔드가 UTC로 저장한 값을 표시할 때 9시간이 어긋날 수 있습니다. 이 문제는 <a href="../../s9/index.html">S9</a>의 대여 화면에서 해결합니다.</li>
-<li><code>undefined</code>: JavaScript의 <code>undefined</code>는 JSON에 없습니다. 객체를 JSON으로 바꿀 때 값이 <code>undefined</code>인 속성은 아예 빠집니다. PATCH 요청에서 &quot;보내지 않은 필드&quot;와 &quot;<code>null</code>로 지운 필드&quot;가 다르게 처리되는 이유가 여기에 있습니다.</li>
-<li>아주 큰 정수: JavaScript의 <code>number</code>는 2의 53제곱보다 큰 정수를 정확히 표현하지 못합니다. ISBN처럼 숫자로만 된 긴 식별자를 백엔드가 문자열로 다루는 이유이기도 합니다.</li>
+<li>날짜와 시각: JSON에는 별도의 날짜 자료형이 없으므로 <code>&quot;2026-11-23T06:58:12&quot;</code> 형태의 ISO 8601 문자열로 전달됩니다. 프론트엔드에서 날짜 연산이나 포맷팅을 하려면 <code>new Date()</code> 객체로 변환해야 합니다. 특히 시간대 오프셋 표시(<code>Z</code> 또는 <code>+09:00</code>)가 빠진 문자열은 브라우저가 사용자 기기의 현지 시각으로 해석하기 때문에, 백엔드가 UTC 기준으로 저장한 시각을 화면에 출력할 때 9시간 시차가 발생할 수 있습니다. 이 시차 처리 문제는 <a href="../../s9/index.html">S9</a>의 대여 화면 실습에서 해결합니다.</li>
+<li><code>undefined</code>: JavaScript의 <code>undefined</code> 값은 JSON에 존재하지 않습니다. 따라서 객체를 JSON 문자열로 변환할 때 값이 <code>undefined</code>인 속성은 직렬화 결과에서 완전히 제외됩니다. <code>PATCH</code> 요청을 보낼 때 &quot;아예 전송하지 않은 필드&quot;와 &quot;<code>null</code> 값을 담아 비운 필드&quot;가 백엔드에서 서로 다르게 처리되는 원리가 바로 여기에 있습니다.</li>
+<li>아주 큰 정수: JavaScript의 <code>number</code> 타입은 배정밀도 부동소수점 방식을 사용하므로 $2^{53}-1$보다 큰 정수를 정밀하게 표현하지 못합니다. ISBN처럼 숫자로만 이루어진 긴 식별자 코드를 백엔드와 프론트엔드 모두에서 숫자가 아닌 문자열로 다루는 이유도 이 때문입니다.</li>
 </ul>
 
 
