@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>JSX의 중괄호에는 값이 되는 식만 넣고, <code>className</code>, 닫는 태그, 하나의 최상위 요소 규칙을 지킵니다.</li>
-<li>컴포넌트는 props를 받아 화면을 반환하는 함수이며, 자식은 props를 읽기만 합니다.</li>
-<li>화면을 먼저 샘플 데이터로 만들면 API 연결 전에 화면 구성을 따로 연습할 수 있습니다.</li>
+<li>JSX의 중괄호(<code>{}</code>) 안에는 값을 반환하는 표현식만 작성하며, <code>className</code> 사용, 모든 태그 닫기, 단일 최상위 요소 반환 규칙을 지킵니다.</li>
+<li>컴포넌트는 props를 입력받아 화면 구조를 반환하는 함수이며, 자식 컴포넌트는 전달받은 props를 읽기 전용으로만 다룹니다.</li>
+<li>샘플 데이터로 화면을 먼저 구현해 보면 실제 백엔드 API를 연동하기 전에 UI 구성을 독립적으로 연습할 수 있습니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q">JSX에서 CSS 클래스를 지정하는 속성은 무엇인가요?</p><label><input type="radio" name="s3-p9-04-q1" value="1"> <span>1. className</span></label><label><input type="radio" name="s3-p9-04-q1" value="2"> <span>2. cssClass</span></label><label><input type="radio" name="s3-p9-04-q1" value="3"> <span>3. style</span></label><label><input type="radio" name="s3-p9-04-q1" value="4"> <span>4. class</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>JSX는 JavaScript 예약어인 class 대신 className을 씁니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">props에 대한 설명으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s3-p9-04-q2" value="1"> <span>1. 컴포넌트 안에서 useState로 만든다.</span></label><label><input type="radio" name="s3-p9-04-q2" value="2"> <span>2. 브라우저 저장소에 보관된다.</span></label><label><input type="radio" name="s3-p9-04-q2" value="3"> <span>3. 자식 컴포넌트가 자유롭게 고칠 수 있다.</span></label><label><input type="radio" name="s3-p9-04-q2" value="4"> <span>4. 부모가 자식에게 전달하며, 자식은 읽기만 한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>props는 부모에서 자식으로 흐르는 읽기 전용 값입니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">JSX에서 CSS 클래스를 지정하는 속성은 무엇인가요?</p><label><input type="radio" name="s3-p9-04-q1" value="1"> <span>1. className</span></label><label><input type="radio" name="s3-p9-04-q1" value="2"> <span>2. cssClass</span></label><label><input type="radio" name="s3-p9-04-q1" value="3"> <span>3. style</span></label><label><input type="radio" name="s3-p9-04-q1" value="4"> <span>4. class</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>JSX에서는 JavaScript의 예약어인 <code>class</code>와 충돌을 피하기 위해 <code>className</code> 속성을 사용합니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">props에 대한 설명으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s3-p9-04-q2" value="1"> <span>1. 컴포넌트 안에서 useState로 만든다.</span></label><label><input type="radio" name="s3-p9-04-q2" value="2"> <span>2. 브라우저 저장소에 보관된다.</span></label><label><input type="radio" name="s3-p9-04-q2" value="3"> <span>3. 자식 컴포넌트가 자유롭게 고칠 수 있다.</span></label><label><input type="radio" name="s3-p9-04-q2" value="4"> <span>4. 부모가 자식에게 전달하며, 자식은 읽기만 한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>props는 부모 컴포넌트에서 자식 컴포넌트로 전달되는 읽기 전용 데이터입니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s3-p9-03.html"><span class="dir">이전</span>S3-P9-03 샘플 데이터로 도서 표 만들기</a>

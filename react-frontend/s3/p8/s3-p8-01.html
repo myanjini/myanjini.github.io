@@ -21,14 +21,14 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S3-P8-01</span></div>
 <h1>Vite란</h1>
-<div class="goal"><p><strong>파트 목표</strong>Vite로 React 프로젝트를 만들어 실행하고, 화면이 그려지기까지의 흐름을 설명할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>Vite로 React 프로젝트를 생성해 실행하고, 화면이 렌더링되기까지의 전체 흐름을 설명할 수 있습니다.</p></div>
 
-<p class="lead">React 코드는 JSX 같은 브라우저가 바로 이해하지 못하는 문법을 쓰고, 수십 개의 파일과 외부 패키지로 나뉘어 있습니다. 이를 브라우저가 실행할 수 있는 형태로 바꾸고 묶는 도구가 필요합니다. Vite는 이 역할을 하는 빌드 도구로, 두 가지 모드로 동작합니다.</p>
+<p class="lead">React 프로젝트는 브라우저가 직접 해석하지 못하는 JSX 문법을 사용하며, 수십 개의 소스 파일과 외부 패키지로 구성됩니다. 따라서 브라우저가 실행할 수 있는 표준 웹 자원으로 변환하고 하나로 묶어 주는 도구가 필요합니다. Vite는 바로 이 역할을 수행하는 프론트엔드 빌드 도구로, 다음 두 가지 모드로 동작합니다.</p>
 <ul>
-<li>개발 서버(<code>npm run dev</code>): 파일을 미리 묶지 않고 브라우저가 요청하는 파일만 즉시 변환해 보냅니다. 파일을 저장하면 바뀐 부분만 화면에 바로 반영되는 HMR(Hot Module Replacement)을 지원합니다.</li>
-<li>운영 빌드(<code>npm run build</code>): 모든 코드를 최적화해 <code>dist</code> 폴더에 정적 파일(HTML, JS, CSS)로 만듭니다. 이 파일들은 Nginx 같은 웹 서버로 제공합니다(<a href="../../s15/index.html">S15</a>).</li>
+<li>개발 서버(<code>npm run dev</code>): 전체 파일을 미리 번들링하지 않고 브라우저가 요청하는 모듈만 즉시 변환해 전달합니다. 코드를 수정해 저장하면 전체 페이지를 새로고침하지 않고 변경된 부분만 화면에 바로 반영하는 HMR(Hot Module Replacement)을 지원합니다.</li>
+<li>운영 빌드(<code>npm run build</code>): 모든 소스 코드를 최적화해 <code>dist</code> 폴더 아래에 정적 파일(HTML, JS, CSS)로 생성합니다. 생성된 정적 파일은 Nginx 같은 웹 서버를 통해 배포합니다(<a href="../../s15/index.html">S15</a>).</li>
 </ul>
-<p>현재 Vite는 8 버전이며, Rust로 만든 번들러 Rolldown을 사용해 빌드 속도가 크게 빨라졌습니다. 이 교안의 코드는 Vite 8, React 19, React Router 8, axios 1, Recharts 3에서 확인했습니다.</p>
+<p>현재 Vite 8 버전에서는 Rust 기반 번들러인 Rolldown을 도입해 빌드 속도가 한층 빨라졌습니다. 이 교안의 모든 예제는 Vite 8, React 19, React Router 8, axios 1, Recharts 3 환경에서 동작을 검증했습니다.</p>
 
 
 </main>

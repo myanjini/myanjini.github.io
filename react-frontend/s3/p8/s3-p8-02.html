@@ -22,20 +22,20 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S3-P8-02</span></div>
 <h1>프로젝트 만들기와 Git 저장소 시작</h1>
 
-<p class="lead"><code>workspace</code> 폴더에서 다음 명령을 실행합니다. <code>--template react</code>는 TypeScript가 아닌 JavaScript 기반 React 템플릿을 뜻합니다.</p>
+<p class="lead"><code>workspace</code> 폴더로 이동해 다음 명령을 차례대로 실행합니다. 여기서 <code>--template react</code> 옵션은 TypeScript가 아닌 JavaScript 기반의 React 템플릿을 생성하겠다는 의미입니다.</p>
 <div class="codeblock term"><pre><code>cd workspace
 npm create vite@latest react-frontend -- --template react
 cd react-frontend
 npm install
 npm run dev</code></pre></div>
-<p>터미널에 <code>Local: http://localhost:5173/</code>이 나오면 브라우저로 접속합니다. Vite와 React 로고가 있는 기본 화면이 보이면 성공입니다. 개발 서버는 <code>Ctrl + C</code>로 종료합니다.</p>
-<div class="callout note"><p class="callout-title">참고</p><p>주소 표기에 주의합니다. 이 과정에서는 프론트엔드를 항상 <code>http://localhost:5173</code>으로 엽니다. 백엔드는 <code>http://127.0.0.1:8000</code>으로 부릅니다. 두 주소의 차이가 <a href="../../s5/index.html">S5</a>의 핵심 주제와 연결됩니다.</p></div>
-<p>이제 이 폴더를 Git 저장소로 만들고 첫 커밋을 남깁니다. Vite 템플릿에는 <code>node_modules</code>와 <code>dist</code>를 제외하는 <code>.gitignore</code>가 이미 들어 있습니다.</p>
+<p>터미널에 <code>Local: http://localhost:5173/</code> 주소가 출력되면 브라우저에서 해당 주소로 접속합니다. Vite와 React 로고가 함께 표시되는 기본 화면이 열리면 정상적으로 실행된 것입니다. 실행 중인 개발 서버는 <code>Ctrl + C</code>를 눌러 종료할 수 있습니다.</p>
+<div class="callout note"><p class="callout-title">참고</p><p>호스트 주소 표기에 유의하세요. 이 과정에서는 프론트엔드를 항상 <code>http://localhost:5173</code>으로 열고, 백엔드는 <code>http://127.0.0.1:8000</code>으로 호출합니다. 이 두 주소의 표기 차이가 <a href="../../s5/index.html">S5</a>에서 다룰 핵심 주제와 직접 연결됩니다.</p></div>
+<p>이제 생성한 프로젝트 폴더를 Git 저장소로 초기화하고 첫 커밋을 기록합니다. Vite 템플릿에는 <code>node_modules</code>와 <code>dist</code> 폴더를 추적 대상에서 제외하는 <code>.gitignore</code> 파일이 기본으로 포함되어 있습니다.</p>
 <div class="codeblock term"><pre><code>git init -b main
 git add .
 git commit -m &quot;Vite React 템플릿 생성&quot;</code></pre></div>
-<p>앞으로 파트를 하나 마칠 때마다 커밋합니다. 커밋 메시지에 파트 번호를 넣어 두면(<code>P9: 샘플 데이터와 컴포넌트</code>) 나중에 예제 저장소의 브랜치와 비교하기 쉽습니다.</p>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p8-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<p>앞으로 각 파트를 마칠 때마다 변경 사항을 커밋해 두세요. 커밋 메시지에 파트 번호를 함께 적어 두면(예: <code>P9: 샘플 데이터와 컴포넌트</code>) 나중에 예제 저장소의 단계별 브랜치와 대조하기 훨씬 수월합니다.</p>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p8-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>
