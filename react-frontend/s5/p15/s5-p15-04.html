@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>다른 출처의 백엔드로 보낸 요청은 서버에 도착해 처리되었지만, 브라우저가 응답을 JavaScript에 넘겨주지 않았습니다.</li>
-<li>출처는 스킴, 호스트, 포트의 조합이며 경로와 쿼리는 포함되지 않습니다.</li>
-<li><code>localhost</code>와 <code>127.0.0.1</code>은 같은 컴퓨터를 가리켜도 다른 출처입니다.</li>
+<li>다른 출처의 백엔드로 보낸 단순 요청은 서버에 도달해 정상 처리되었지만, 브라우저가 보안 정책에 따라 응답 데이터를 JavaScript 코드에 전달하지 않았습니다.</li>
+<li>출처(Origin)는 스킴, 호스트, 포트의 조합으로 결정되며, 경로와 쿼리 문자열은 출처에 포함되지 않습니다.</li>
+<li><code>localhost</code>와 <code>127.0.0.1</code>은 물리적으로 같은 컴퓨터를 가리키더라도 호스트 문자열이 다르므로 서로 다른 출처로 판별됩니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q"><code>http://localhost:5173</code>과 같은 출처인 주소는 무엇인가요?</p><label><input type="radio" name="s5-p15-04-q1" value="1"> <span>1. <code>http://localhost:5173/books/7</code></span></label><label><input type="radio" name="s5-p15-04-q1" value="2"> <span>2. <code>http://localhost:8000</code></span></label><label><input type="radio" name="s5-p15-04-q1" value="3"> <span>3. <code>http://127.0.0.1:5173</code></span></label><label><input type="radio" name="s5-p15-04-q1" value="4"> <span>4. <code>https://localhost:5173</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>출처는 스킴, 호스트, 포트의 조합이며 경로는 포함되지 않습니다.</p></div>
-<div class="quiz" data-answer="2"><p class="q"><a href="s5-p15-01.html">S5-P15-01</a>의 CORS 오류 상황에서 일어난 일로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s5-p15-04-q2" value="1"> <span>1. 서버가 403으로 거절했다.</span></label><label><input type="radio" name="s5-p15-04-q2" value="2"> <span>2. 서버는 200으로 응답했지만 브라우저가 JavaScript에 응답을 넘기지 않았다.</span></label><label><input type="radio" name="s5-p15-04-q2" value="3"> <span>3. 프론트엔드 코드의 문법 오류였다.</span></label><label><input type="radio" name="s5-p15-04-q2" value="4"> <span>4. 요청이 서버에 도착하지 않았다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>단순 요청은 서버에서 처리되며, 차단은 브라우저가 응답을 읽을 때 일어납니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q"><code>http://localhost:5173</code>과 같은 출처인 주소는 무엇인가요?</p><label><input type="radio" name="s5-p15-04-q1" value="1"> <span>1. <code>http://localhost:5173/books/7</code></span></label><label><input type="radio" name="s5-p15-04-q1" value="2"> <span>2. <code>http://localhost:8000</code></span></label><label><input type="radio" name="s5-p15-04-q1" value="3"> <span>3. <code>http://127.0.0.1:5173</code></span></label><label><input type="radio" name="s5-p15-04-q1" value="4"> <span>4. <code>https://localhost:5173</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>출처는 스킴, 호스트, 포트의 조합만으로 결정되며 뒤에 붙는 경로(<code>/books/7</code>)는 출처에 포함되지 않습니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q"><a href="s5-p15-01.html">S5-P15-01</a>의 CORS 오류 상황에서 일어난 일로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s5-p15-04-q2" value="1"> <span>1. 서버가 403으로 거절했다.</span></label><label><input type="radio" name="s5-p15-04-q2" value="2"> <span>2. 서버는 200으로 응답했지만 브라우저가 JavaScript에 응답을 넘기지 않았다.</span></label><label><input type="radio" name="s5-p15-04-q2" value="3"> <span>3. 프론트엔드 코드의 문법 오류였다.</span></label><label><input type="radio" name="s5-p15-04-q2" value="4"> <span>4. 요청이 서버에 도착하지 않았다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>단순 요청은 서버로 전송되어 정상 처리되며, 실제 차단은 브라우저가 응답 데이터를 스크립트에 노출하는 단계에서 일어납니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s5-p15-03.html"><span class="dir">이전</span>S5-P15-03 출처 비교 연습</a>

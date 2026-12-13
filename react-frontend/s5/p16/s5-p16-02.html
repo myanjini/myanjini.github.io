@@ -22,23 +22,23 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>25분</span><span>S5-P16-02</span></div>
 <h1>막는 것과 막지 않는 것 관찰하기</h1>
 
-<p class="lead"><code>http://localhost:5173</code>을 열고 Console 탭에서 하나씩 실행하며 Network 탭과 백엔드 로그(<code>docker compose logs -f api</code>)를 함께 봅니다.</p>
+<p class="lead">브라우저에서 <code>http://localhost:5173</code>을 열고 개발자 도구의 Console 탭에서 아래 예제 코드를 하나씩 실행하면서, Network 탭의 요청 상태와 백엔드 로그(<code>docker compose logs -f api</code>) 변화를 함께 관찰합니다.</p>
 <p><strong>1) 응답 읽기는 막힌다</strong></p>
 <div class="codeblock"><pre><code>await fetch(&#x27;http://127.0.0.1:8000/health&#x27;).then((r) =&gt; r.json());
 // TypeError: Failed to fetch  (Console에 CORS 오류)</code></pre></div>
 <p><strong>2) 요청 보내기는 막히지 않는다</strong></p>
-<p><code>no-cors</code> 모드는 &quot;응답을 읽지 않겠다&quot;고 약속하고 다른 출처로 요청을 보내는 방식입니다. 로그인 요청을 일부러 틀린 비밀번호로 보내 봅니다.</p>
+<p><code>fetch</code>의 <code>no-cors</code> 모드는 "응답 본문을 스크립트에서 읽지 않겠다"는 조건으로 다른 출처 서버에 단순 요청을 전송하는 방식입니다. 일부러 잘못된 비밀번호를 담아 로그인 요청을 전송해 보겠습니다.</p>
 <div class="codeblock"><pre><code>const form = new URLSearchParams({ username: &#x27;nobody@example.com&#x27;, password: &#x27;wrong&#x27; });
 const res = await fetch(&#x27;http://127.0.0.1:8000/auth/token&#x27;, { method: &#x27;POST&#x27;, body: form, mode: &#x27;no-cors&#x27; });
 console.log(res.type, res.status); // opaque 0 : 응답 내용은 볼 수 없습니다.</code></pre></div>
-<p>백엔드 로그에는 <code>POST /auth/token</code>이 401로 기록됩니다. 다른 출처의 페이지가 로그인 시도를 실제로 서버에 보낼 수 있다는 뜻입니다. 백엔드가 로그인 실패 횟수를 서버에서 제한하는 이유(백엔드 <a href="../../../fastapi-rest-api/s10/p34/s10-p34-01.html">S10-P34</a>)이자, <a href="../../s12/index.html">S12</a>에서 다룰 CSRF가 생기는 배경입니다.</p>
+<p>백엔드 로그를 확인해 보면 <code>POST /auth/token</code> 요청이 실제로 도달해 401 응답을 반환한 기록이 남습니다. 즉, 다른 출처의 웹 페이지에서도 백엔드 서버로 로그인 시도나 상태 변경 요청 자체는 얼마든지 보낼 수 있다는 의미입니다. 이 현상은 백엔드에서 계정별 로그인 실패 횟수를 제한해야 하는 이유(백엔드 <a href="../../../fastapi-rest-api/s10/p34/s10-p34-01.html">S10-P34</a>)인 동시에, <a href="../../s12/index.html">S12</a>에서 다룰 CSRF 공격이 성립하는 기술적 배경이기도 합니다.</p>
 <p><strong>3) 이미지 같은 자원 불러오기는 막히지 않는다</strong></p>
 <div class="codeblock"><pre><code>const img = new Image();
 img.src = &#x27;http://127.0.0.1:8000/health?from=img&#x27;;</code></pre></div>
-<p>Network 탭에 <code>health?from=img</code> 요청이 나타납니다. 응답이 이미지가 아니라 화면에 표시되지는 않지만, 요청 자체는 아무 제한 없이 나갑니다. <code>&lt;img&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;link&gt;</code>로 다른 출처의 자원을 쓰는 것은 웹의 기본 동작입니다.</p>
+<p>Network 탭을 보면 <code>health?from=img</code> 요청이 정상적으로 전송된 것을 확인할 수 있습니다. 응답 데이터가 실제 이미지 형식이 아니므로 화면에 그림이 렌더링되지는 않지만, 요청 전송 자체는 브라우저의 아무런 제지 없이 이루어집니다. 이처럼 <code>&lt;img&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;link&gt;</code> 요소를 통해 외부 출처의 정적 자원을 불러와 사용하는 것은 웹의 기본적인 동작 방식입니다.</p>
 <p><strong>4) 저장소는 출처마다 따로 있다</strong></p>
 <div class="codeblock"><pre><code>localStorage.setItem(&#x27;hello&#x27;, &#x27;localhost에서 저장&#x27;);</code></pre></div>
-<p>같은 개발 서버를 <code>http://127.0.0.1:5173</code>으로도 열어(앞 파트의 방법) Console에서 <code>localStorage.getItem('hello')</code>를 실행하면 <code>null</code>이 나옵니다. 출처가 다르면 저장소도 다릅니다. 확인 후 <code>localStorage.removeItem('hello')</code>로 지웁니다.</p>
+<p>이제 앞 파트에서 익힌 방법으로 같은 개발 서버를 <code>http://127.0.0.1:5173</code> 주소로도 열어 본 뒤, 해당 탭의 Console에서 <code>localStorage.getItem('hello')</code>를 실행해 보세요. 방금 저장한 값이 아닌 <code>null</code>이 반환됩니다. 출처가 다르면 브라우저가 관리하는 웹 스토리지 공간 역시 완전히 격리되기 때문입니다. 확인을 마친 뒤에는 원래 탭에서 <code>localStorage.removeItem('hello')</code>를 실행해 테스트 데이터를 삭제합니다.</p>
 
 
 </main>

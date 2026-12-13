@@ -21,9 +21,9 @@
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S5-P18-01</span></div>
 <h1>백엔드 CORS 설정 고치기</h1>
-<div class="goal"><p><strong>파트 목표</strong>백엔드 CORS 설정으로 오류를 해결하고, 프록시라는 다른 방법과 CORS에 대한 흔한 오해를 설명할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>백엔드 CORS 설정으로 오류를 해결하고, 프록시라는 다른 해결 방법과 CORS에 대한 흔한 오해를 설명할 수 있습니다.</p></div>
 
-<p class="lead">백엔드 과정 <a href="../../../fastapi-rest-api/s3/p9/s3-p9-04.html">S3-P9-04</a>에서 <code>app/main.py</code>에 다음 설정을 넣었습니다. 허용 출처는 설정값 <code>cors_origins</code>, 즉 환경 변수 <code>CORS_ORIGINS</code>에서 읽습니다.</p>
+<p class="lead">백엔드 과정 <a href="../../../fastapi-rest-api/s3/p9/s3-p9-04.html">S3-P9-04</a>에서 <code>app/main.py</code> 파일에 아래 미들웨어 설정을 등록했습니다. 이때 허용할 출처 목록은 설정 객체의 <code>cors_origins</code> 필드, 즉 환경 변수 <code>CORS_ORIGINS</code>에서 읽어 옵니다.</p>
 <div class="codeblock"><pre><code>app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -31,16 +31,16 @@
     allow_headers=[&quot;*&quot;],
 )</code></pre></div>
 <p><strong>1) 허용 출처 등록</strong></p>
-<p>백엔드 프로젝트의 <code>.env</code>에 프론트엔드 개발 서버의 출처를 넣습니다. 값의 형식은 백엔드 <a href="../../../fastapi-rest-api/s3/p9/s3-p9-02.html">S3-P9-02</a>에서 정의한 <code>Settings</code>를 따르며, <code>list[str]</code> 타입이라면 다음처럼 JSON 배열로 적습니다.</p>
+<p>백엔드 프로젝트의 <code>.env</code> 파일에 프론트엔드 개발 서버의 출처를 등록합니다. 값의 표기 형식은 백엔드 <a href="../../../fastapi-rest-api/s3/p9/s3-p9-02.html">S3-P9-02</a>에서 정의한 <code>Settings</code> 스키마를 따르며, 필드 타입이 <code>list[str]</code>인 경우 아래와 같이 JSON 배열 형태로 작성합니다.</p>
 <div class="codeblock"><pre><code>CORS_ORIGINS=[&quot;http://localhost:5173&quot;]</code></pre></div>
-<p>컨테이너가 이 값을 받을 수 있도록 <code>compose.yaml</code>의 <code>api</code> 서비스 <code>environment</code>에도 한 줄을 추가합니다. Compose는 같은 폴더의 <code>.env</code>에서 <code>${CORS_ORIGINS}</code> 값을 읽어 넣어 줍니다.</p>
+<p>Docker 컨테이너가 이 환경 변수를 전달받을 수 있도록 <code>compose.yaml</code> 파일의 <code>api</code> 서비스 <code>environment</code> 항목에도 한 줄을 추가합니다. Docker Compose는 같은 디렉터리의 <code>.env</code> 파일에서 <code>${CORS_ORIGINS}</code> 값을 읽어 컨테이너 환경 변수로 주입해 줍니다.</p>
 <div class="codeblock"><pre><code>  api:
     environment:
       DATABASE_URL: postgresql+psycopg://bookapi:${POSTGRES_PASSWORD}@db:5432/bookapi
       SECRET_KEY: ${SECRET_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}</code></pre></div>
 <p><strong>2) 노출할 응답 헤더 추가 (권장)</strong></p>
-<p>로그인 화면에서 잠금 시간을 안내하고 관제 화면에서 요청 ID를 활용할 수 있도록 <code>expose_headers</code>를 추가합니다. 이 설정이 없어도 이 교안의 화면은 동작하지만, <a href="../../s8/index.html">S8</a>의 로그인 잠금 안내가 기본값(15분)으로 표시됩니다.</p>
+<p>로그인 화면에서 계정 잠금 대기 시간을 정확히 안내하고 관제 화면에서 요청 추적 ID를 활용할 수 있도록 <code>expose_headers</code> 옵션을 추가합니다. 이 설정이 없어도 기본 화면 동작에는 문제가 없지만, <a href="../../s8/index.html">S8</a>의 로그인 잠금 안내가 서버 응답값 대신 기본값(15분)으로 표시됩니다.</p>
 <div class="codeblock"><pre><code>app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -51,14 +51,11 @@
 <p><strong>3) 적용과 확인</strong></p>
 <div class="codeblock term"><pre><code>cd book-api
 docker compose up -d --build api</code></pre></div>
-<p><code>curl</code>로 사전 요청을 흉내 내어 서버의 응답 헤더를 직접 확인합니다.</p>
-<div class="codeblock term"><pre><code>curl -i -X OPTIONS http://127.0.0.1:8000/books \
-  -H &quot;Origin: http://localhost:5173&quot; \
-  -H &quot;Access-Control-Request-Method: POST&quot; \
-  -H &quot;Access-Control-Request-Headers: authorization,content-type&quot;</code></pre></div>
-<p>응답이 <code>200 OK</code>이고 <code>access-control-allow-origin: http://localhost:5173</code>이 있으면 성공입니다. <code>Origin</code>을 <code>http://evil.example</code>로 바꿔 다시 보내면 <code>400 Bad Request</code>와 함께 <code>access-control-allow-origin</code> 헤더가 빠진 응답이 옵니다. 브라우저의 화면을 새로고침하면 이제 &quot;도서 N권을 받았습니다.&quot;가 표시됩니다.</p>
-<p><code>allow_origins=[&quot;*&quot;]</code>로 모든 출처를 허용하면 빠르게 오류를 없앨 수 있지만, 백엔드 과정 <a href="../../../fastapi-rest-api/s3/p9/s3-p9-03.html">S3-P9-03</a>에서 강조했듯이 피해야 합니다. 허용 출처는 실제로 사용하는 주소만 명시적으로 적습니다.</p>
-<p>설정을 고친 뒤 <a href="../p17/s5-p17-02.html">S5-P17-02</a> 실습의 1번과 3번을 다시 실행해 결과를 비교합니다. 확인이 끝나면 <code>src/App.jsx</code>에서 <code>FirstRequest</code>를 지우고 <code>StaticBookPage</code>만 남겨 둡니다.</p>
+<p><code>curl</code> 명령으로 사전 요청을 다시 보내 서버의 응답 헤더가 정상적으로 바뀌었는지 직접 검증합니다.</p>
+<div class="codeblock term"><pre><code>curl -i -X OPTIONS http://127.0.0.1:8000/books   -H &quot;Origin: http://localhost:5173&quot;   -H &quot;Access-Control-Request-Method: POST&quot;   -H &quot;Access-Control-Request-Headers: authorization,content-type&quot;</code></pre></div>
+<p>응답 상태가 <code>200 OK</code>이고 헤더에 <code>access-control-allow-origin: http://localhost:5173</code>이 포함되어 있다면 설정이 정상 적용된 것입니다. 반대로 <code>Origin</code> 값을 등록되지 않은 <code>http://evil.example</code>로 바꾸어 요청하면 <code>400 Bad Request</code>와 함께 <code>access-control-allow-origin</code> 헤더가 제외된 응답이 반환됩니다. 이제 브라우저 화면을 새로고침하면 CORS 오류 대신 &quot;도서 N권을 받았습니다.&quot; 문구가 정상 출력됩니다.</p>
+<p><code>allow_origins=[&quot;*&quot;]</code>처럼 와일드카드로 모든 출처를 열어 두면 당장 오류는 피할 수 있지만, 백엔드 과정 <a href="../../../fastapi-rest-api/s3/p9/s3-p9-03.html">S3-P9-03</a>에서 강조했듯이 보안상 피해야 합니다. 허용 출처 목록에는 실제로 연동할 프론트엔드 주소만 명시적으로 등록합니다.</p>
+<p>설정을 마친 뒤 <a href="../p17/s5-p17-02.html">S5-P17-02</a> 실습의 1번과 3번 단계를 다시 실행해 변경 전후의 결과를 비교해 보세요. 모든 확인이 끝나면 <code>src/App.jsx</code>에서 연습용 <code>FirstRequest</code> 컴포넌트를 제거하고 <code>StaticBookPage</code>만 남겨 둡니다.</p>
 
 
 </main>

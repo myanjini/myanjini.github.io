@@ -21,17 +21,17 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>20분</span><span>S5-P17-01</span></div>
 <h1>CORS</h1>
-<div class="goal"><p><strong>파트 목표</strong>CORS의 단순 요청과 사전 요청의 흐름, 관련 헤더의 의미를 설명하고 Network 탭에서 확인할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>CORS의 단순 요청과 사전 요청의 처리 흐름, 관련 HTTP 헤더의 의미를 설명하고 개발자 도구의 Network 탭에서 확인할 수 있습니다.</p></div>
 
-<p class="lead">동일 출처 정책은 안전하지만, 이 과정처럼 프론트엔드와 백엔드가 다른 출처에서 동작하는 정상적인 경우까지 막아 버립니다. CORS(Cross-Origin Resource Sharing, 교차 출처 자원 공유)는 <strong>서버가 응답 헤더로 &quot;이 출처는 내 응답을 읽어도 된다&quot;고 허락하는 방법</strong>입니다. 허락의 주체는 서버이고, 허락을 확인하고 집행하는 주체는 브라우저입니다.</p>
+<p class="lead">동일 출처 정책은 보안을 지켜주지만, 이 과정처럼 프론트엔드와 백엔드가 서로 다른 출처에서 동작하는 정상적인 개발 환경의 요청까지 차단합니다. CORS(Cross-Origin Resource Sharing, 교차 출처 자원 공유)는 <strong>서버가 응답 헤더를 통해 &quot;특정 출처는 내 응답을 읽어도 된다&quot;고 명시적으로 허락하는 표준 메커니즘</strong>입니다. 이때 접근 허락을 결정하는 주체는 서버이고, 그 허락 여부를 확인해 응답 전달을 통제하는 주체는 브라우저입니다.</p>
 <h2>단순 요청</h2>
-<p>다음 조건을 모두 만족하는 요청은 단순 요청(simple request)으로 취급되어 바로 전송됩니다.</p>
+<p>다음 세 가지 조건을 모두 만족하는 HTTP 요청은 단순 요청(simple request)으로 분류되어 별도의 사전 확인 절차 없이 곧바로 서버로 전송됩니다.</p>
 <ul>
-<li>메서드가 <code>GET</code>, <code>HEAD</code>, <code>POST</code> 중 하나입니다.</li>
-<li>직접 지정한 헤더가 <code>Accept</code>, <code>Accept-Language</code>, <code>Content-Language</code>, <code>Content-Type</code> 같은 안전 목록 헤더뿐입니다. <code>Authorization</code> 헤더가 있으면 단순 요청이 아닙니다.</li>
-<li><code>Content-Type</code>이 <code>application/x-www-form-urlencoded</code>, <code>multipart/form-data</code>, <code>text/plain</code> 중 하나입니다. <code>application/json</code>이면 단순 요청이 아닙니다.</li>
+<li>HTTP 메서드가 <code>GET</code>, <code>HEAD</code>, <code>POST</code> 중 하나입니다.</li>
+<li>개발자가 직접 추가한 헤더가 <code>Accept</code>, <code>Accept-Language</code>, <code>Content-Language</code>, <code>Content-Type</code> 같은 CORS 안전 목록 헤더로만 구성되어 있습니다. <code>Authorization</code> 헤더가 포함되면 단순 요청으로 취급되지 않습니다.</li>
+<li><code>Content-Type</code> 헤더 값이 <code>application/x-www-form-urlencoded</code>, <code>multipart/form-data</code>, <code>text/plain</code> 중 하나입니다. JSON 데이터를 보낼 때 쓰는 <code>application/json</code>은 단순 요청 조건에 해당하지 않습니다.</li>
 </ul>
-<p>단순 요청의 흐름은 다음과 같습니다.</p>
+<p>단순 요청의 처리 흐름은 다음과 같습니다.</p>
 <div class="codeblock"><pre><code>브라우저                                            서버(127.0.0.1:8000)
    │ GET /books?limit=3                                │
    │ Origin: http://localhost:5173  ─────────────────&gt; │ 요청 처리 (로그에 기록됨)
@@ -40,9 +40,9 @@
    │     Access-Control-Allow-Origin: http://localhost:5173  (허락한 경우에만 있음)
    │
    └ 브라우저 판단: 허락 헤더가 내 출처와 일치하면 JavaScript에 응답 전달, 없으면 차단</code></pre></div>
-<p>브라우저는 교차 출처 요청에 <code>Origin</code> 헤더를 자동으로 붙입니다. 서버가 응답에 <code>Access-Control-Allow-Origin</code> 헤더를 넣어 그 출처를 허락하면 JavaScript가 응답을 읽을 수 있고, 헤더가 없으면 <a href="../p15/s5-p15-01.html">S5-P15-01</a>처럼 차단됩니다.</p>
+<p>브라우저는 교차 출처 요청을 보낼 때 현재 페이지의 출처 정보를 담은 <code>Origin</code> 헤더를 자동으로 추가합니다. 서버가 응답 헤더에 <code>Access-Control-Allow-Origin</code>을 포함해 해당 출처를 허용하면 JavaScript 코드가 응답 데이터를 정상적으로 읽을 수 있고, 이 헤더가 없거나 출처가 일치하지 않으면 <a href="../p15/s5-p15-01.html">S5-P15-01</a>에서 본 것처럼 브라우저가 응답을 차단합니다.</p>
 <h2>사전 요청(preflight)</h2>
-<p>단순 요청이 아닌 요청은 본 요청을 보내기 전에 <code>OPTIONS</code> 메서드로 &quot;이런 요청을 보내도 되는가&quot;를 먼저 묻습니다. 이를 사전 요청이라고 합니다. 서버가 허락하지 않으면 본 요청은 아예 전송되지 않습니다.</p>
+<p>단순 요청 조건에서 하나라도 벗어나는 요청은 실제 본 요청을 전송하기 전에 브라우저가 <code>OPTIONS</code> 메서드로 &quot;이러한 메서드와 헤더를 포함한 요청을 보내도 되는가&quot;를 먼저 문의합니다. 이 예비 확인 과정을 사전 요청(preflight request)이라고 하며, 서버가 사전 요청을 허락하지 않으면 본 요청은 서버로 아예 전송되지 않습니다.</p>
 <div class="codeblock"><pre><code>브라우저                                            서버
    │ OPTIONS /books                                    │
    │ Origin: http://localhost:5173                     │
@@ -58,7 +58,7 @@
    │ POST /books  (본 요청)                            │
    │ Authorization: Bearer eyJ...                      │
    │ Content-Type: application/json  ────────────────&gt; │</code></pre></div>
-<p>이 과정에서 호출하는 API가 각각 어떤 요청에 해당하는지 정리하면 다음과 같습니다.</p>
+<p>이 과정에서 호출하는 주요 API 엔드포인트가 각각 단순 요청과 사전 요청 중 어디에 해당하는지 정리하면 다음과 같습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -71,40 +71,40 @@
 <tr>
 <td><code>GET /books</code></td>
 <td>단순 요청</td>
-<td>GET, 특별한 헤더 없음</td>
+<td><code>GET</code> 메서드이며 커스텀 헤더가 없음</td>
 </tr>
 <tr>
 <td><code>POST /auth/token</code> (로그인)</td>
 <td>단순 요청</td>
-<td>POST, 폼 형식, <code>Authorization</code> 없음</td>
+<td><code>POST</code> 메서드, 폼 전송 형식이며 <code>Authorization</code> 헤더가 없음</td>
 </tr>
 <tr>
 <td><code>GET /auth/me</code></td>
 <td>사전 요청</td>
-<td><code>Authorization</code> 헤더</td>
+<td><code>Authorization</code> 헤더 포함</td>
 </tr>
 <tr>
 <td><code>POST /books</code></td>
 <td>사전 요청</td>
-<td><code>application/json</code>, <code>Authorization</code></td>
+<td><code>application/json</code> 본문 형식 및 <code>Authorization</code> 헤더 포함</td>
 </tr>
 <tr>
 <td><code>POST /books/{id}/cover</code></td>
 <td>사전 요청</td>
-<td><code>Authorization</code> (멀티파트 자체는 단순 형식)</td>
+<td><code>Authorization</code> 헤더 포함 (멀티파트 형식 자체는 단순 요청 조건에 해당)</td>
 </tr>
 <tr>
 <td><code>DELETE /books/{id}</code></td>
 <td>사전 요청</td>
-<td>DELETE 메서드</td>
+<td><code>DELETE</code> 메서드 사용</td>
 </tr>
 </tbody>
 </table></div>
-<p>로그인 요청이 단순 요청이라는 점에 주목합니다. 허락하지 않은 출처에서 보낸 로그인 요청도 서버까지는 도달해 처리된다는 뜻입니다. 백엔드 과정 <a href="../../../fastapi-rest-api/s10/p34/s10-p34-01.html">S10-P34</a>에서 로그인 실패 횟수를 서버에서 제한한 이유 중 하나입니다.</p>
+<p>여기서 로그인 요청이 단순 요청으로 분류된다는 점에 주목해 보세요. 즉, 백엔드가 허용하지 않은 악성 출처에서 보낸 로그인 요청이라도 본 요청 자체가 서버까지 도달해 처리된다는 의미입니다. 백엔드 과정 <a href="../../../fastapi-rest-api/s10/p34/s10-p34-01.html">S10-P34</a>에서 계정별 로그인 실패 횟수를 서버 측에서 엄격히 제한했던 이유 중 하나가 바로 여기에 있습니다.</p>
 <h2>응답 헤더 노출</h2>
-<p>CORS가 허락된 응답이라도 JavaScript가 읽을 수 있는 응답 헤더는 기본적으로 <code>Cache-Control</code>, <code>Content-Language</code>, <code>Content-Length</code>, <code>Content-Type</code>, <code>Expires</code>, <code>Last-Modified</code>, <code>Pragma</code> 일곱 가지뿐입니다. 백엔드가 보내는 <code>Retry-After</code>(로그인 잠금 시간), <code>X-Request-ID</code>, <code>X-Process-Time</code>(백엔드 <a href="../../../fastapi-rest-api/s8/p28/s8-p28-01.html">S8-P28</a>)을 프론트엔드에서 읽으려면 서버가 <code>Access-Control-Expose-Headers</code>로 명시해야 합니다.</p>
+<p>CORS가 정상적으로 허락된 응답이라 하더라도 프론트엔드 JavaScript에서 읽을 수 있는 응답 헤더는 기본적으로 <code>Cache-Control</code>, <code>Content-Language</code>, <code>Content-Length</code>, <code>Content-Type</code>, <code>Expires</code>, <code>Last-Modified</code>, <code>Pragma</code> 일곱 가지 안전 목록 헤더로 제한됩니다. 따라서 백엔드가 반환하는 <code>Retry-After</code>(로그인 잠금 해제 대기 시간), <code>X-Request-ID</code>, <code>X-Process-Time</code>(백엔드 <a href="../../../fastapi-rest-api/s8/p28/s8-p28-01.html">S8-P28</a>) 같은 커스텀·추가 응답 헤더를 프론트엔드 코드에서 읽으려면 서버가 <code>Access-Control-Expose-Headers</code> 헤더에 해당 이름을 명시해 노출해야 합니다.</p>
 <h2>자격 증명이 포함된 요청</h2>
-<p>브라우저는 교차 출처 요청에 쿠키를 기본적으로 보내지 않습니다. 쿠키를 보내려면 프론트엔드에서 <code>fetch(url, { credentials: 'include' })</code>나 axios의 <code>withCredentials: true</code>를 지정하고, 서버는 <code>Access-Control-Allow-Credentials: true</code>를 보내야 합니다. 이때 <code>Access-Control-Allow-Origin</code>에 와일드카드 <code>*</code>를 쓸 수 없고 정확한 출처를 적어야 합니다. 이 과정의 백엔드는 토큰을 쿠키가 아니라 <code>Authorization</code> 헤더로 주고받으므로 자격 증명 설정이 필요하지 않습니다. 쿠키 방식과의 비교는 <a href="../../s12/index.html">S12</a>에서 다룹니다.</p>
+<p>브라우저는 교차 출처 요청을 보낼 때 보안상 쿠키나 HTTP 인증 정보를 기본적으로 함께 전송하지 않습니다. 교차 출처 요청에 쿠키를 포함하려면 프론트엔드에서 <code>fetch(url, { credentials: 'include' })</code> 또는 axios의 <code>withCredentials: true</code> 옵션을 설정하고, 서버 응답에는 <code>Access-Control-Allow-Credentials: true</code> 헤더가 포함되어야 합니다. 또한 자격 증명이 포함된 요청에서는 <code>Access-Control-Allow-Origin</code> 값으로 와일드카드(<code>*</code>)를 사용할 수 없으며 허용할 출처 주소를 정확히 명시해야 합니다. 이 과정의 백엔드 API는 인증 토큰을 쿠키가 아닌 <code>Authorization</code> 요청 헤더로 주고받으므로 별도의 자격 증명 포함 설정이 필요하지 않습니다. 쿠키 기반 인증 방식과의 상세한 비교는 <a href="../../s12/index.html">S12</a>에서 다룹니다.</p>
 
 
 </main>

@@ -21,11 +21,11 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>20분</span><span>S5-P16-01</span></div>
 <h1>동일 출처 정책(SOP)</h1>
-<div class="goal"><p><strong>파트 목표</strong>동일 출처 정책이 막는 것과 막지 않는 것을 구분하고, 실제 브라우저에서 관찰할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>동일 출처 정책(SOP)이 차단하는 동작과 허용하는 동작을 구분하고, 실제 브라우저에서 이를 관찰할 수 있습니다.</p></div>
 
-<p class="lead">동일 출처 정책(Same-Origin Policy)은 <strong>한 출처에서 실행되는 스크립트가 다른 출처의 자원을 함부로 읽지 못하게 하는</strong> 브라우저의 기본 보안 규칙입니다.</p>
-<p>이 규칙이 왜 필요한지 상황을 떠올려 봅니다. 사용자가 사내 관리 시스템에 로그인한 상태로 다른 탭에서 악성 사이트를 열었습니다. 동일 출처 정책이 없다면 악성 사이트의 스크립트가 사내 시스템에 요청을 보내고, 브라우저에 남아 있는 로그인 정보가 함께 전송되어, 돌아온 응답(직원 목록, 내부 문서)을 그대로 읽어 공격자 서버로 보낼 수 있습니다. 동일 출처 정책은 이 마지막 단계인 <strong>응답 읽기</strong>를 막습니다.</p>
-<p>동일 출처 정책이 막는 것과 막지 않는 것을 정확히 구분해야 합니다.</p>
+<p class="lead">동일 출처 정책(Same-Origin Policy, SOP)은 <strong>한 출처에서 실행 중인 문서나 스크립트가 다른 출처의 리소스 내용을 무단으로 읽어 들이지 못하도록 제한하는</strong> 브라우저의 핵심 보안 모델입니다.</p>
+<p>이 정책이 왜 필수적인지 실제 위협 시나리오를 통해 살펴보겠습니다. 사용자가 브라우저의 한 탭에서 사내 관리 시스템에 로그인해 인증 세션을 유지한 채, 다른 탭에서 악의적인 웹사이트를 열었다고 가정해 봅시다. 만약 동일 출처 정책이 없다면 악성 사이트의 스크립트가 사내 시스템 API로 몰래 요청을 보낼 때 브라우저가 보유한 로그인 쿠키나 인증 정보가 함께 전송되고, 그 결과 반환된 민감한 응답 데이터(직원 명부, 기밀 문서 등)를 스크립트가 그대로 읽어 공격자 서버로 유출할 수 있습니다. 동일 출처 정책은 바로 이 마지막 단계인 <strong>교차 출처 응답 읽기</strong>를 원천적으로 차단합니다.</p>
+<p>실무에서 보안 문제를 정확히 진단하려면 동일 출처 정책이 막는 동작과 막지 않는 동작을 명확히 구분할 수 있어야 합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -35,20 +35,20 @@
 </thead>
 <tbody>
 <tr>
-<td><code>fetch</code>, <code>XMLHttpRequest</code>로 받은 응답을 스크립트가 읽기</td>
-<td><code>&lt;img&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;link&gt;</code>, <code>&lt;video&gt;</code>로 다른 출처 자원을 불러와 표시하기</td>
+<td><code>fetch</code>, <code>XMLHttpRequest</code>로 수신한 응답 데이터를 JavaScript가 읽기</td>
+<td><code>&lt;img&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;link&gt;</code>, <code>&lt;video&gt;</code> 태그로 외부 출처 리소스를 불러와 화면에 삽입하거나 실행하기</td>
 </tr>
 <tr>
-<td>다른 출처 <code>&lt;iframe&gt;</code> 안의 DOM에 접근하기</td>
-<td><code>&lt;form&gt;</code>으로 다른 출처에 제출하기, 링크로 이동하기</td>
+<td>다른 출처의 <code>&lt;iframe&gt;</code> 내부 DOM 요소에 접근하기</td>
+<td><code>&lt;form&gt;</code> 태그로 다른 출처 서버에 데이터 제출하기, 하이퍼링크로 페이지 이동하기</td>
 </tr>
 <tr>
-<td>다른 출처의 <code>localStorage</code>, <code>sessionStorage</code> 읽기</td>
-<td>요청 자체를 서버로 보내기(단, <a href="../p17/s5-p17-01.html">S5-P17-01</a>의 사전 요청 대상은 예외)</td>
+<td>다른 출처에 저장된 <code>localStorage</code>, <code>sessionStorage</code> 데이터 읽기</td>
+<td>HTTP 요청 자체를 서버로 전송하기 (단, <a href="../p17/s5-p17-01.html">S5-P17-01</a>에서 다룰 사전 요청 대상은 예외)</td>
 </tr>
 </tbody>
 </table></div>
-<p>오른쪽 열이 중요합니다. 동일 출처 정책은 주로 &quot;읽기&quot;를 막을 뿐 &quot;보내기&quot;를 완전히 막지는 않습니다. <a href="../p15/s5-p15-01.html">S5-P15-01</a>에서 서버 로그에 요청이 남은 이유가 이것입니다. 그래서 동일 출처 정책만으로는 다른 사이트가 사용자 몰래 요청을 보내는 공격(CSRF)을 막을 수 없으며, <a href="../../s12/index.html">S12</a>에서 별도의 대책을 다룹니다.</p>
+<p>여기서 특히 오른쪽 열의 특성을 주의 깊게 보아야 합니다. 동일 출처 정책은 기본적으로 다른 출처의 응답을 "읽는" 행위를 차단할 뿐, 요청을 "보내는" 행위 자체를 모두 막지는 않습니다. 앞서 <a href="../p15/s5-p15-01.html">S5-P15-01</a> 실습에서 백엔드 서버 로그에 <code>GET /books</code> 요청 기록이 남았던 이유도 바로 이 때문입니다. 따라서 동일 출처 정책만으로는 악성 사이트가 사용자 권한을 도용해 다른 사이트로 위조 요청을 전송하는 공격(CSRF)을 방어할 수 없으며, 이에 대한 보안 대책은 <a href="../../s12/index.html">S12</a>에서 별도로 학습합니다.</p>
 
 
 </main>

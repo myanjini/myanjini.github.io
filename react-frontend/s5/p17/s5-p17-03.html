@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>CORS는 서버가 응답 헤더로 특정 출처의 읽기를 허락하는 방법이며, 허락은 서버가 하고 집행은 브라우저가 합니다.</li>
-<li><code>Authorization</code> 헤더나 <code>application/json</code> 본문, <code>DELETE</code> 같은 메서드는 사전 요청(<code>OPTIONS</code>)을 먼저 일으킵니다.</li>
-<li>기본으로 읽을 수 있는 응답 헤더는 몇 가지뿐이라 <code>Retry-After</code> 같은 헤더는 서버가 노출해야 합니다.</li>
+<li>CORS는 서버가 응답 헤더를 통해 특정 출처의 응답 읽기를 허락하는 표준 규칙이며, 허락 여부는 서버가 결정하고 실제 차단은 브라우저가 집행합니다.</li>
+<li><code>Authorization</code> 헤더나 <code>application/json</code> 본문, <code>DELETE</code> 같은 HTTP 메서드를 사용하면 본 요청 전에 <code>OPTIONS</code> 사전 요청이 먼저 발생합니다.</li>
+<li>기본적으로 JavaScript에서 읽을 수 있는 응답 헤더는 일부 안전 목록으로 제한되므로, <code>Retry-After</code> 같은 헤더를 활용하려면 서버가 노출 헤더로 명시해야 합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q">다음 중 사전 요청이 일어나는 요청은 무엇인가요?</p><label><input type="radio" name="s5-p17-03-q1" value="1"> <span>1. 폼 형식의 <code>POST /auth/token</code></span></label><label><input type="radio" name="s5-p17-03-q1" value="2"> <span>2. <code>Authorization</code> 헤더가 있는 <code>GET /auth/me</code></span></label><label><input type="radio" name="s5-p17-03-q1" value="3"> <span>3. <code>&lt;img&gt;</code>로 표지 불러오기</span></label><label><input type="radio" name="s5-p17-03-q1" value="4"> <span>4. 헤더 없는 <code>GET /books</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>Authorization 헤더는 안전 목록 헤더가 아니므로 사전 요청이 먼저 일어납니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">쿠키를 포함한 교차 출처 요청에서 서버 설정으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s5-p17-03-q2" value="1"> <span>1. 쿠키는 CORS와 관계없다.</span></label><label><input type="radio" name="s5-p17-03-q2" value="2"> <span>2. 사전 요청을 끈다.</span></label><label><input type="radio" name="s5-p17-03-q2" value="3"> <span>3. Access-Control-Allow-Origin에 *를 쓴다.</span></label><label><input type="radio" name="s5-p17-03-q2" value="4"> <span>4. 정확한 출처를 적고 Access-Control-Allow-Credentials: true를 보낸다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>자격 증명이 포함되면 와일드카드를 쓸 수 없고 출처를 정확히 지정해야 합니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">다음 중 사전 요청이 일어나는 요청은 무엇인가요?</p><label><input type="radio" name="s5-p17-03-q1" value="1"> <span>1. 폼 형식의 <code>POST /auth/token</code></span></label><label><input type="radio" name="s5-p17-03-q1" value="2"> <span>2. <code>Authorization</code> 헤더가 있는 <code>GET /auth/me</code></span></label><label><input type="radio" name="s5-p17-03-q1" value="3"> <span>3. <code>&lt;img&gt;</code>로 표지 불러오기</span></label><label><input type="radio" name="s5-p17-03-q1" value="4"> <span>4. 헤더 없는 <code>GET /books</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>Authorization</code> 헤더는 CORS 안전 목록 헤더에 포함되지 않으므로 본 요청 전에 <code>OPTIONS</code> 사전 요청이 먼저 발생합니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">쿠키를 포함한 교차 출처 요청에서 서버 설정으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s5-p17-03-q2" value="1"> <span>1. 쿠키는 CORS와 관계없다.</span></label><label><input type="radio" name="s5-p17-03-q2" value="2"> <span>2. 사전 요청을 끈다.</span></label><label><input type="radio" name="s5-p17-03-q2" value="3"> <span>3. Access-Control-Allow-Origin에 *를 쓴다.</span></label><label><input type="radio" name="s5-p17-03-q2" value="4"> <span>4. 정확한 출처를 적고 Access-Control-Allow-Credentials: true를 보낸다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>쿠키 같은 자격 증명이 포함된 요청에서는 <code>Access-Control-Allow-Origin</code>에 와일드카드(<code>*</code>)를 쓸 수 없으며, 허용할 출처를 정확히 지정해야 합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s5-p17-02.html"><span class="dir">이전</span>S5-P17-02 사전 요청 관찰하기</a>
