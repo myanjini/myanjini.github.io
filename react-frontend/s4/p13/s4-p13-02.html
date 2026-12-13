@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>25분</span><span>S4-P13-02</span></div>
 <h1>시간이 걸리는 데이터 불러오기</h1>
 
-<p class="lead">네트워크 요청 대신 시간이 걸리는 작업을 흉내 내는 함수로, 화면을 연 뒤 데이터를 불러오는 흐름을 연습합니다. <a href="../../s6/index.html">S6</a>에서 이 자리에 진짜 API 호출이 들어갑니다.</p>
+<p class="lead">실제 네트워크 요청 대신 일정 시간 지연 후 데이터를 반환하는 비동기 모의 함수를 사용해, 화면이 마운트된 뒤 데이터를 불러오는 흐름을 연습합니다. <a href="../../s6/index.html">S6</a>에서는 이 부분을 실제 백엔드 API 호출 코드로 교체합니다.</p>
 <div class="codeblock"><span class="file">src/practice/sampleBooks.js</span><pre><code>// 백엔드 GET /books 응답(BookPage)과 같은 모양의 샘플 데이터
 export const SAMPLE_PAGE = {
   items: [
@@ -107,15 +107,15 @@ export default function App() {
     &lt;/main&gt;
   );
 }</code></pre></div>
-<p>이펙트가 두 개입니다. 첫 번째는 처음 한 번 데이터를 불러오고(의존성 <code>[]</code>), 두 번째는 도서 수가 바뀔 때마다 브라우저 탭 제목을 맞춥니다(의존성 <code>[books.length]</code>). 첫 번째 이펙트의 정리 함수는 <code>ignore</code> 표시를 세워, 화면이 사라진 뒤 늦게 도착한 결과로 state를 바꾸지 않게 합니다.</p>
-<p>확인할 내용은 다음과 같습니다.</p>
+<p>위 코드에는 서로 다른 역할을 수행하는 두 개의 <code>useEffect</code>가 작성되어 있습니다. 첫 번째 이펙트는 컴포넌트가 처음 화면에 나타날 때 한 번만 도서 데이터를 불러오고(의존성 배열 <code>[]</code>), 두 번째 이펙트는 등록된 도서 권수가 변할 때마다 브라우저 탭 제목을 갱신합니다(의존성 배열 <code>[books.length]</code>). 이때 첫 번째 이펙트의 정리 함수는 <code>ignore</code> 플래그를 <code>true</code>로 설정해 컴포넌트가 언마운트된 뒤 뒤늦게 도착한 응답이 state를 변경하지 않도록 방지합니다.</p>
+<p>코드를 작성한 뒤 다음 항목들을 차례대로 점검해 보세요.</p>
 <ol>
-<li>화면을 열면 0.8초 동안 &quot;불러오는 중입니다.&quot;가 보인 뒤 목록이 나오는지 확인합니다.</li>
-<li>도서를 추가하면 브라우저 탭 제목의 권수가 바뀌는지 확인합니다.</li>
-<li><code>loadSampleBooks</code> 안에 <code>console.log('불러오기 시작')</code>을 넣고 새로고침합니다. 개발 모드에서 두 번 찍히는 이유를 <a href="../../s3/p8/s3-p8-01.html">S3-P8</a>에서 배운 <code>StrictMode</code>로 설명합니다.</li>
-<li>두 번째 이펙트의 의존성 배열을 지우면(배열 자체를 없애면) 언제 실행되는지 <code>console.log</code>로 확인합니다.</li>
+<li>페이지를 열었을 때 약 0.8초 동안 "불러오는 중입니다." 메시지가 표시된 후 도서 목록 표가 나타나는지 확인합니다.</li>
+<li>폼을 통해 새 도서를 추가하면 브라우저 탭 제목에 표시되는 전체 권수가 즉시 갱신되는지 확인합니다.</li>
+<li><code>loadSampleBooks</code> 함수 내부에 <code>console.log('불러오기 시작')</code>을 추가한 뒤 페이지를 새로고침합니다. 개발 모드 콘솔에 로그가 두 번 출력되는 원인을 <a href="../../s3/p8/s3-p8-01.html">S3-P8</a>에서 학습한 <code>StrictMode</code>의 동작과 연결해 설명해 봅니다.</li>
+<li>두 번째 <code>useEffect</code>에서 의존성 배열 자체를 제거하면 이펙트가 어떤 시점마다 실행되는지 <code>console.log</code>를 넣어 직접 확인합니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p13-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p13-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

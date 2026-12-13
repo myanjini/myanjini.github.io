@@ -21,9 +21,9 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>20분</span><span>S4-P13-01</span></div>
 <h1>useEffect</h1>
-<div class="goal"><p><strong>파트 목표</strong>useEffect로 데이터를 불러오고 브라우저와 동기화하며, 정리 함수의 역할을 설명할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>useEffect로 비동기 데이터를 불러오고 브라우저 환경과 동기화하며, 정리 함수의 역할을 설명할 수 있습니다.</p></div>
 
-<p class="lead">컴포넌트 함수는 화면을 계산하는 일만 해야 합니다. 네트워크 요청, 타이머, 브라우저 API 구독처럼 React 바깥과 연결하는 작업은 <code>useEffect</code> 안에서 합니다. 이런 작업을 부수 효과(side effect)라고 부릅니다.</p>
+<p class="lead">React 컴포넌트 함수는 본래 현재 props와 state를 바탕으로 화면 UI를 계산해 반환하는 순수한 역할에 집중해야 합니다. 네트워크 요청, 타이머 설정, 브라우저 API 구독처럼 React 렌더링 흐름 바깥의 외부 시스템과 상호작용하는 작업은 <code>useEffect</code> 훅 내부에서 처리하며, 이를 부수 효과(side effect)라고 부릅니다.</p>
 <div class="codeblock"><pre><code>useEffect(() =&gt; {
   // 1) 화면이 그려진 뒤 실행됩니다.
   const timer = setInterval(() =&gt; console.log(&#x27;10초마다 실행&#x27;), 10000);
@@ -31,9 +31,9 @@
   // 2) 정리 함수: 컴포넌트가 사라지거나, 의존성이 바뀌어 다시 실행되기 직전에 호출됩니다.
   return () =&gt; clearInterval(timer);
 }, []); // 3) 의존성 배열: 이 값들이 바뀔 때만 다시 실행합니다. 빈 배열이면 처음 한 번만.</code></pre></div>
-<p>의존성 배열에는 이펙트 안에서 사용하는 props와 state를 모두 넣는 것이 원칙입니다. 빠뜨리면 이펙트가 오래된 값을 쓰는 버그가 생깁니다.</p>
-<p>개발 모드의 <code>StrictMode</code>는 컴포넌트를 처음 그릴 때 이펙트를 &quot;실행, 정리, 다시 실행&quot; 순서로 한 번 더 돌립니다. 그래서 개발 중에는 Network 탭에 같은 요청이 두 번 보일 수 있습니다. 이는 정리 함수를 제대로 작성했는지 확인하기 위한 의도된 동작이며 운영 빌드에서는 일어나지 않습니다. <a href="../../s6/index.html">S6</a>에서는 정리 함수에서 이전 요청을 취소하는 방법으로 이 상황을 올바르게 처리합니다.</p>
-<p>이 과정에서 사용하는 훅을 미리 정리하면 다음과 같습니다. 각 훅은 처음 사용하는 장에서 설명합니다.</p>
+<p>의존성 배열에는 이펙트 콜백 내부에서 참조하는 모든 props와 state를 빠짐없이 나열하는 것이 원칙입니다. 의존성을 누락하면 이펙트가 갱신되지 않고 이전 렌더링 시점의 오래된 값을 참조하는 버그가 발생합니다.</p>
+<p>개발 모드의 <code>StrictMode</code>에서는 컴포넌트가 처음 마운트될 때 이펙트를 "실행 → 정리 → 다시 실행" 순서로 한 번 더 검증합니다. 이 때문에 개발 환경에서는 브라우저의 Network 탭에 동일한 API 요청이 두 번 기록될 수 있습니다. 이는 정리 함수가 누락되거나 잘못 작성되지 않았는지 점검하기 위한 의도된 동작이며 실제 운영 빌드에서는 발생하지 않습니다. <a href="../../s6/index.html">S6</a>에서는 정리 함수에서 진행 중인 이전 요청을 취소하는 방식으로 이 상황을 안전하게 처리합니다.</p>
+<p>이 과정에서 활용하는 주요 React 훅을 미리 정리하면 다음과 같습니다. 각 훅의 구체적인 사용법은 해당 장에서 자세히 다룹니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -45,32 +45,32 @@
 <tbody>
 <tr>
 <td><code>useState</code></td>
-<td>화면 상태</td>
+<td>컴포넌트 내부 화면 상태 관리</td>
 <td><a href="../../s3/index.html">S3</a></td>
 </tr>
 <tr>
 <td><code>useEffect</code></td>
-<td>외부와 동기화(요청, 타이머)</td>
+<td>외부 시스템과 동기화(API 요청, 타이머 등)</td>
 <td><a href="../../s3/index.html">S3</a>, <a href="../../s7/index.html">S7</a></td>
 </tr>
 <tr>
 <td><code>useContext</code></td>
-<td>여러 컴포넌트가 공유하는 값 읽기</td>
+<td>트리 전체에서 공유하는 전역 값 읽기</td>
 <td><a href="../../s8/index.html">S8</a></td>
 </tr>
 <tr>
 <td><code>useCallback</code>, <code>useMemo</code></td>
-<td>함수와 계산 결과 재사용</td>
+<td>함수 참조와 연산 결과 메모이제이션 재사용</td>
 <td><a href="../../s8/index.html">S8</a>, <a href="../../s13/index.html">S13</a></td>
 </tr>
 <tr>
 <td><code>useRef</code></td>
-<td>다시 그리지 않고 값 보관</td>
+<td>리렌더링을 유발하지 않고 값이나 DOM 참조 보관</td>
 <td><a href="../../s13/index.html">S13</a></td>
 </tr>
 <tr>
 <td><code>useSyncExternalStore</code></td>
-<td>React 밖의 저장소 구독</td>
+<td>React 외부 저장소 상태 구독</td>
 <td><a href="../../s13/index.html">S13</a></td>
 </tr>
 </tbody>

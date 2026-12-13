@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>네트워크 요청, 타이머, 브라우저 API처럼 React 밖과 연결하는 작업은 <code>useEffect</code>에서 합니다.</li>
-<li>의존성 배열은 다시 실행할 조건이며, 이펙트 안에서 쓰는 값은 모두 넣는 것이 원칙입니다.</li>
-<li>정리 함수는 다음 실행이나 화면이 사라지기 직전에 호출되어 타이머를 끄거나 늦은 결과를 무시하게 합니다.</li>
+<li>네트워크 요청, 타이머, 브라우저 API 구독처럼 React 렌더링 흐름 바깥의 외부 시스템과 동기화하는 작업은 <code>useEffect</code> 내부에서 수행합니다.</li>
+<li>의존성 배열은 이펙트를 재실행할 조건을 지정하며, 이펙트 콜백 안에서 참조하는 모든 props와 state를 빠짐없이 포함하는 것이 원칙입니다.</li>
+<li>정리 함수는 다음 이펙트가 실행되기 직전이나 컴포넌트가 화면에서 사라질 때 호출되어 타이머를 해제하거나 비동기 응답을 무시하는 등 뒷정리를 담당합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="4"><p class="q">의존성 배열이 빈 배열(<code>[]</code>)인 이펙트는 언제 실행되나요?</p><label><input type="radio" name="s4-p13-03-q1" value="1"> <span>1. 화면이 사라질 때만</span></label><label><input type="radio" name="s4-p13-03-q1" value="2"> <span>2. 실행되지 않는다.</span></label><label><input type="radio" name="s4-p13-03-q1" value="3"> <span>3. 화면이 다시 그려질 때마다</span></label><label><input type="radio" name="s4-p13-03-q1" value="4"> <span>4. 처음 화면에 나타난 뒤 한 번 (개발 모드의 StrictMode에서는 실행, 정리, 재실행)</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>빈 배열은 바뀔 값이 없다는 뜻이므로 처음 한 번 실행됩니다.</p></div>
-<div class="quiz" data-answer="2"><p class="q">이펙트의 정리 함수에서 하는 일로 알맞지 않은 것은 무엇인가요?</p><label><input type="radio" name="s4-p13-03-q2" value="1"> <span>1. 진행 중인 요청을 취소한다.</span></label><label><input type="radio" name="s4-p13-03-q2" value="2"> <span>2. 다음에 그릴 화면을 만들어 반환한다.</span></label><label><input type="radio" name="s4-p13-03-q2" value="3"> <span>3. 늦게 도착한 결과를 무시하도록 표시한다.</span></label><label><input type="radio" name="s4-p13-03-q2" value="4"> <span>4. 타이머를 끈다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>정리 함수는 뒷정리를 하며, 화면은 컴포넌트 함수가 반환합니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">의존성 배열이 빈 배열(<code>[]</code>)인 이펙트는 언제 실행되나요?</p><label><input type="radio" name="s4-p13-03-q1" value="1"> <span>1. 화면이 사라질 때만</span></label><label><input type="radio" name="s4-p13-03-q1" value="2"> <span>2. 실행되지 않는다.</span></label><label><input type="radio" name="s4-p13-03-q1" value="3"> <span>3. 화면이 다시 그려질 때마다</span></label><label><input type="radio" name="s4-p13-03-q1" value="4"> <span>4. 처음 화면에 나타난 뒤 한 번 (개발 모드의 StrictMode에서는 실행, 정리, 재실행)</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>빈 의존성 배열(<code>[]</code>)은 감시할 의존성 값이 없다는 의미이므로 컴포넌트가 처음 화면에 마운트된 직후 한 번만 실행됩니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">이펙트의 정리 함수에서 하는 일로 알맞지 않은 것은 무엇인가요?</p><label><input type="radio" name="s4-p13-03-q2" value="1"> <span>1. 진행 중인 요청을 취소한다.</span></label><label><input type="radio" name="s4-p13-03-q2" value="2"> <span>2. 다음에 그릴 화면을 만들어 반환한다.</span></label><label><input type="radio" name="s4-p13-03-q2" value="3"> <span>3. 늦게 도착한 결과를 무시하도록 표시한다.</span></label><label><input type="radio" name="s4-p13-03-q2" value="4"> <span>4. 타이머를 끈다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>정리 함수는 부수 효과를 해제하거나 비동기 작업을 취소하는 뒷정리만 담당하며, 렌더링할 화면 UI는 컴포넌트 함수 자체가 반환합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s4-p13-02.html"><span class="dir">이전</span>S4-P13-02 시간이 걸리는 데이터 불러오기</a>

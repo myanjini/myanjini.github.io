@@ -21,9 +21,9 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>15분</span><span>S4-P12-01</span></div>
 <h1>폼과 제어 컴포넌트</h1>
-<div class="goal"><p><strong>파트 목표</strong>입력 칸을 state와 연결한 제어 컴포넌트로 폼을 만들고, 입력값을 검증하고 변환할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>입력 요소를 state와 연결한 제어 컴포넌트로 폼을 구현하고, 입력값을 검증해 적절한 자료형으로 변환할 수 있습니다.</p></div>
 
-<p class="lead">입력 칸의 값을 state와 연결해 React가 항상 값을 쥐고 있게 만든 것을 제어 컴포넌트라고 합니다. 입력값을 검증하거나, 서버에 보낼 값으로 변환하거나, 오류 메시지를 칸마다 보여 줄 때 이 방식이 편리합니다.</p>
+<p class="lead">입력 요소의 값을 state와 동기화해 React가 항상 최신 입력값을 관리하도록 만든 컴포넌트를 제어 컴포넌트(controlled component)라고 합니다. 실시간 입력값 검증, 서버 전송용 자료형 변환, 각 입력 필드별 오류 메시지 표시 등을 구현할 때 매우 유용합니다.</p>
 <div class="codeblock"><pre><code>function SearchBox({ onSearch }) {
   const [keyword, setKeyword] = useState(&#x27;&#x27;);
 
@@ -39,7 +39,7 @@
     &lt;/form&gt;
   );
 }</code></pre></div>
-<p>입력 칸의 값은 항상 문자열이라는 점을 기억합니다. <code>type=&quot;number&quot;</code>인 칸도 <code>e.target.value</code>는 <code>&quot;18000&quot;</code> 같은 문자열입니다. API로 보낼 때 <code>Number()</code>로 바꿔야 백엔드가 정수로 받습니다. <a href="../../s9/index.html">S9</a>의 도서 등록 폼에서 이 변환을 함수로 분리합니다.</p>
+<p>HTML 입력 요소에서 읽어 온 값은 <code>type</code> 속성과 관계없이 항상 문자열(string)이라는 점에 유의해야 합니다. 예를 들어 <code>type=&quot;number&quot;</code>를 지정한 입력창이라도 <code>e.target.value</code>는 <code>&quot;18000&quot;</code>과 같은 문자열로 반환됩니다. 따라서 백엔드 API로 데이터를 전송할 때는 <code>Number()</code> 함수 등을 사용해 정수형으로 변환해야 서버가 올바르게 처리합니다. <a href="../../s9/index.html">S9</a>에서 구현할 도서 등록 폼에서는 이러한 입력값 변환 로직을 별도 함수로 분리해 관리합니다.</p>
 
 
 </main>

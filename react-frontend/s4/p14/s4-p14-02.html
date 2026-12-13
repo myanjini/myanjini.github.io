@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>30분</span><span>S4-P14-02</span></div>
 <h1>화면 컴포넌트로 정리하고 삭제 기능 추가하기</h1>
 
-<p class="lead">목록 화면 전체를 <code>StaticBookPage</code>로 옮기고, 검색과 정렬 입력을 <code>BookToolbar</code>로 묶고, 행마다 삭제 버튼을 추가합니다.</p>
+<p class="lead">도서 목록 화면 전체를 독립된 <code>StaticBookPage</code> 컴포넌트로 분리하고, 검색창과 정렬 선택 상자를 <code>BookToolbar</code>로 묶은 뒤 각 도서 행에 삭제 버튼을 추가합니다.</p>
 <div class="codeblock"><span class="file">src/practice/BookToolbar.jsx</span><pre><code>import SearchBox from &#x27;./SearchBox&#x27;;
 
 // 검색과 정렬 입력을 한곳에 모은 컴포넌트입니다. 값은 부모가 가지고, 바뀐 값만 알려 줍니다.
@@ -147,15 +147,15 @@ export default function StaticBookPage() {
 export default function App() {
   return &lt;StaticBookPage /&gt;;
 }</code></pre></div>
-<p>삭제 버튼은 <code>BookRow</code>에 있지만 도서 배열은 <code>StaticBookPage</code>에 있습니다. 그래서 <code>onDelete</code>가 <code>StaticBookPage → BookTable → BookRow</code>로 내려가고, 버튼을 누르면 <code>BookRow</code>가 <code>onDelete(book.id)</code>를 불러 부모에게 알립니다. 중간의 <code>BookTable</code>은 받은 함수를 전달만 합니다.</p>
-<p>확인할 내용은 다음과 같습니다.</p>
+<p>사용자 이벤트를 처리하는 삭제 버튼은 가장 하위 컴포넌트인 <code>BookRow</code>에 배치되어 있지만, 실제 도서 목록 배열 state는 최상위 페이지인 <code>StaticBookPage</code>가 소유하고 있습니다. 따라서 삭제 처리 함수인 <code>onDelete</code>가 <code>StaticBookPage → BookTable → BookRow</code> 순서로 props를 통해 전달되고, 사용자가 버튼을 클릭하면 <code>BookRow</code>가 <code>onDelete(book.id)</code>를 호출해 부모 컴포넌트에 삭제 요청을 알립니다. 중간 계층인 <code>BookTable</code>은 전달받은 콜백 함수를 하위 행으로 중계하는 역할만 수행합니다.</p>
+<p>코드를 작성한 뒤 다음 항목들을 차례대로 점검해 보세요.</p>
 <ol>
-<li>검색, 정렬, 추가, 삭제가 모두 이전처럼 동작하는지 확인합니다.</li>
-<li>도서를 삭제하면 탭 제목의 권수가 줄어드는지 확인합니다.</li>
-<li>검색어를 입력한 상태에서 삭제해도 남은 결과가 올바른지 확인합니다.</li>
-<li><code>App.jsx</code>가 세 줄로 줄었습니다. 다음 섹션에서 백엔드 연결 실습 컴포넌트를 <code>App</code>에 추가할 때 이 구조가 어떤 점에서 편한지 생각해 봅니다.</li>
+<li>검색, 정렬, 도서 추가 및 삭제 기능이 모두 의도대로 정상 동작하는지 확인합니다.</li>
+<li>특정 도서를 삭제하면 브라우저 탭 제목에 표시되는 전체 권수가 즉시 줄어드는지 확인합니다.</li>
+<li>검색어를 입력해 목록을 필터링한 상태에서 도서를 삭제하더라도 남은 검색 결과가 올바르게 유지되는지 확인합니다.</li>
+<li><code>App.jsx</code>의 코드가 단 세 줄로 간결해졌습니다. 다음 섹션에서 백엔드 연동 실습용 컴포넌트를 <code>App</code>에 추가할 때 이러한 컴포넌트 분리가 어떤 이점을 주는지 생각해 봅니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p14-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p14-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

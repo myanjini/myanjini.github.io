@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>제어 컴포넌트는 입력 칸의 값을 state와 연결해 React가 항상 값을 쥐고 있게 합니다.</li>
-<li>입력값은 항상 문자열이므로 API로 보낼 값은 숫자나 <code>null</code>로 변환합니다.</li>
-<li>폼은 결과를 콜백으로 부모에게 알리고, 상태를 가진 쪽에서만 상태를 바꿉니다.</li>
+<li>제어 컴포넌트는 입력 요소의 값을 state와 동기화해 React가 항상 최신 입력값을 제어하도록 만듭니다.</li>
+<li>입력 요소에서 읽어 온 값은 항상 문자열이므로 백엔드 API로 전송하기 전에 숫자나 <code>null</code> 등 알맞은 자료형으로 변환해야 합니다.</li>
+<li>자식 폼 컴포넌트는 입력 결과를 콜백 함수로 부모에게 전달하고, 해당 state를 소유한 부모 컴포넌트에서만 상태를 갱신합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q"><code>&lt;input type=&quot;number&quot;&gt;</code>에서 <code>event.target.value</code>의 자료형은 무엇인가요?</p><label><input type="radio" name="s4-p12-03-q1" value="1"> <span>1. string</span></label><label><input type="radio" name="s4-p12-03-q1" value="2"> <span>2. bigint</span></label><label><input type="radio" name="s4-p12-03-q1" value="3"> <span>3. 브라우저마다 다르다.</span></label><label><input type="radio" name="s4-p12-03-q1" value="4"> <span>4. number</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>입력 칸의 값은 type과 관계없이 항상 문자열입니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">폼 제출 시 페이지가 새로고침되는 것을 막는 코드는 무엇인가요?</p><label><input type="radio" name="s4-p12-03-q2" value="1"> <span>1. <code>return false</code></span></label><label><input type="radio" name="s4-p12-03-q2" value="2"> <span>2. <code>form.reset()</code></span></label><label><input type="radio" name="s4-p12-03-q2" value="3"> <span>3. <code>event.stopPropagation()</code></span></label><label><input type="radio" name="s4-p12-03-q2" value="4"> <span>4. <code>event.preventDefault()</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>preventDefault는 브라우저의 기본 동작(폼 제출로 인한 페이지 이동)을 막습니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q"><code>&lt;input type=&quot;number&quot;&gt;</code>에서 <code>event.target.value</code>의 자료형은 무엇인가요?</p><label><input type="radio" name="s4-p12-03-q1" value="1"> <span>1. string</span></label><label><input type="radio" name="s4-p12-03-q1" value="2"> <span>2. bigint</span></label><label><input type="radio" name="s4-p12-03-q1" value="3"> <span>3. 브라우저마다 다르다.</span></label><label><input type="radio" name="s4-p12-03-q1" value="4"> <span>4. number</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>HTML 입력 요소의 <code>value</code> 속성은 <code>type</code> 지정 여부와 관계없이 항상 문자열(<code>string</code>)로 반환됩니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">폼 제출 시 페이지가 새로고침되는 것을 막는 코드는 무엇인가요?</p><label><input type="radio" name="s4-p12-03-q2" value="1"> <span>1. <code>return false</code></span></label><label><input type="radio" name="s4-p12-03-q2" value="2"> <span>2. <code>form.reset()</code></span></label><label><input type="radio" name="s4-p12-03-q2" value="3"> <span>3. <code>event.stopPropagation()</code></span></label><label><input type="radio" name="s4-p12-03-q2" value="4"> <span>4. <code>event.preventDefault()</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>event.preventDefault()</code>는 폼 제출 시 페이지가 새로고침되거나 다른 주소로 이동하는 브라우저의 기본 동작을 차단합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s4-p12-02.html"><span class="dir">이전</span>S4-P12-02 도서 추가 폼 만들기</a>
