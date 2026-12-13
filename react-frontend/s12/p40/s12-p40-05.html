@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>프론트엔드 코드는 공개되고 조작될 수 있으므로 보안 결정은 백엔드가 하고, 프론트엔드는 사용자의 브라우저를 보호합니다.</li>
-<li>React의 JSX 출력은 XSS를 기본으로 막지만, <code>dangerouslySetInnerHTML</code>, <code>innerHTML</code>, 사용자 입력 주소로의 이동은 직접 관리해야 합니다.</li>
-<li>토큰 저장 위치는 피해 범위를 줄이는 수단이며, 헤더 기반 토큰 전송은 CSRF에 강합니다.</li>
+<li>프론트엔드 코드는 사용자 브라우저에 공개되고 변조될 수 있으므로 핵심 보안 검증과 권한 통제는 백엔드가 담당하고, 프론트엔드는 사용자 브라우저 환경을 보호합니다.</li>
+<li>React의 JSX 출력은 XSS를 기본적으로 방어하지만, <code>dangerouslySetInnerHTML</code>이나 <code>innerHTML</code> 사용, 또는 검증되지 않은 외부 URL로의 이동 코드는 직접 통제해야 합니다.</li>
+<li>인증 토큰 저장 위치 선정은 침해 시 피해 범위를 제한하는 보조 수단이며, <code>Authorization</code> 헤더 기반 토큰 전송 구조는 CSRF 공격으로부터 안전합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="4"><p class="q">React 화면에서 XSS가 일어날 수 있는 코드는 무엇인가요?</p><label><input type="radio" name="s12-p40-05-q1" value="1"> <span>1. <code>&lt;img alt={book.title} /&gt;</code></span></label><label><input type="radio" name="s12-p40-05-q1" value="2"> <span>2. <code>{book.price.toLocaleString()}</code></span></label><label><input type="radio" name="s12-p40-05-q1" value="3"> <span>3. <code>&lt;p&gt;{book.title}&lt;/p&gt;</code></span></label><label><input type="radio" name="s12-p40-05-q1" value="4"> <span>4. <code>&lt;div dangerouslySetInnerHTML={{ __html: book.title }} /&gt;</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>JSX 중괄호 출력은 이스케이프되지만 dangerouslySetInnerHTML은 문자열을 HTML로 해석합니다.</p></div>
-<div class="quiz" data-answer="3"><p class="q">토큰을 Authorization 헤더로 보내는 구조가 CSRF에 강한 이유는 무엇인가요?</p><label><input type="radio" name="s12-p40-05-q2" value="1"> <span>1. 토큰이 짧아서</span></label><label><input type="radio" name="s12-p40-05-q2" value="2"> <span>2. 헤더가 암호화되어서</span></label><label><input type="radio" name="s12-p40-05-q2" value="3"> <span>3. 브라우저가 이 헤더를 자동으로 붙이지 않아서</span></label><label><input type="radio" name="s12-p40-05-q2" value="4"> <span>4. CORS가 막아 줘서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>쿠키와 달리 Authorization 헤더는 자동 전송되지 않으므로 다른 사이트가 사용자 토큰으로 요청할 수 없습니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">React 화면에서 XSS가 일어날 수 있는 코드는 무엇인가요?</p><label><input type="radio" name="s12-p40-05-q1" value="1"> <span>1. <code>&lt;img alt={book.title} /&gt;</code></span></label><label><input type="radio" name="s12-p40-05-q1" value="2"> <span>2. <code>{book.price.toLocaleString()}</code></span></label><label><input type="radio" name="s12-p40-05-q1" value="3"> <span>3. <code>&lt;p&gt;{book.title}&lt;/p&gt;</code></span></label><label><input type="radio" name="s12-p40-05-q1" value="4"> <span>4. <code>&lt;div dangerouslySetInnerHTML={{ __html: book.title }} /&gt;</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>일반 JSX 중괄호 출력은 안전한 텍스트로 자동 이스케이프되지만, <code>dangerouslySetInnerHTML</code>은 문자열을 정화 없이 원시 HTML 마크업으로 해석해 삽입합니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">토큰을 Authorization 헤더로 보내는 구조가 CSRF에 강한 이유는 무엇인가요?</p><label><input type="radio" name="s12-p40-05-q2" value="1"> <span>1. 토큰이 짧아서</span></label><label><input type="radio" name="s12-p40-05-q2" value="2"> <span>2. 헤더가 암호화되어서</span></label><label><input type="radio" name="s12-p40-05-q2" value="3"> <span>3. 브라우저가 이 헤더를 자동으로 붙이지 않아서</span></label><label><input type="radio" name="s12-p40-05-q2" value="4"> <span>4. CORS가 막아 줘서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>쿠키와 달리 <code>Authorization</code> 헤더는 브라우저가 요청 시 자동으로 첨부하지 않으므로 외부 악성 사이트가 피해자의 인증 토큰을 실어 요청을 위조할 수 없습니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s12-p40-04.html"><span class="dir">이전</span>S12-P40-04 CSRF와 클릭재킹</a>

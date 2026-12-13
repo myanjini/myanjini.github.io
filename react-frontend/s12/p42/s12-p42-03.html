@@ -26,19 +26,18 @@
 <div class="codeblock term"><pre><code>npm audit
 npm audit --omit=dev
 npm audit signatures</code></pre></div>
-<p>발견된 취약점이 있으면 <code>npm audit fix</code>로 호환되는 범위에서 고치고, 메이저 버전 변경이 필요하면 영향 범위를 확인한 뒤 갱신합니다.</p>
+<p>취약점이 발견되면 <code>npm audit fix</code>로 호환성이 유지되는 범위 내에서 패치를 적용하고, 메이저 버전 업그레이드가 필요한 경우에는 변경 사항과 영향 범위를 먼저 검토한 뒤 갱신합니다.</p>
 <p><strong>3) 빌드 결과물 확인</strong></p>
-<p><a href="../../s6/index.html">S6</a>에서 만든 개발용 API 주소를 넣어 빌드한 뒤 결과물을 확인합니다. 운영용 설정 파일(<code>.env.production</code>)은 <a href="../../s15/index.html">S15</a>에서 만들므로 여기서는 값을 명령에 직접 넣습니다.</p>
+<p><a href="../../s6/index.html">S6</a>에서 사용한 개발용 API 주소를 환경 변수로 전달해 프로덕션 빌드를 생성한 뒤 출력 결과물을 직접 점검합니다. 운영 배포용 설정 파일(<code>.env.production</code>)은 <a href="../../s15/index.html">S15</a>에서 작성하므로 여기서는 실행 명령 앞에 환경 변수를 직접 지정합니다.</p>
 <div class="codeblock term"><pre><code>VITE_API_BASE_URL=http://127.0.0.1:8000 npm run build
 ls dist/assets                             # .map 파일이 없어야 합니다.
 grep -o &quot;127.0.0.1:8000&quot; dist/assets/*.js  # 환경 변수 값이 코드에 새겨진 것을 확인합니다.</code></pre></div>
-<p>API 주소가 빌드 결과물에 문자열로 들어 있는 것을 확인했다면, 비밀정보를 <code>VITE_</code> 변수에 넣으면 안 되는 이유를 직접 본 것입니다. Windows의 PowerShell에서는 <code>$env:VITE_API_BASE_URL=&quot;http://127.0.0.1:8000&quot;; npm run build</code>로 실행합니다.</p>
+<p>빌드된 자바스크립트 파일 내부에 API 주소 문자열이 그대로 포함되어 있는 것을 확인했다면, 외부에 노출되면 안 되는 비밀정보를 <code>VITE_</code> 환경 변수에 저장하면 안 되는 이유를 명확히 이해할 수 있습니다. Windows PowerShell 환경에서는 <code>$env:VITE_API_BASE_URL=&quot;http://127.0.0.1:8000&quot;; npm run build</code> 명령으로 동일하게 실행합니다.</p>
 <p><strong>4) 코드 검색</strong></p>
 <div class="codeblock term"><pre><code>grep -rn &quot;dangerouslySetInnerHTML\|innerHTML\|eval(\|localStorage&quot; src
 grep -rn &quot;console.log&quot; src</code></pre></div>
-<p>결과가 없거나 의도한 곳뿐인지 확인합니다.</p>
-<p>마지막으로 백엔드 과정의 보안약점 분류에 맞춘 점검표로 지금까지의 코드를 확인합니다. <a href="../../s18/p61/s18-p61-01.html">S18-P61</a>의 미니 프로젝트 보안 점검에서도 이 표를 씁니다.</p>
-<p>백엔드 과정에서 사용한 KISA 보안약점 분류에 맞춰 이 과정의 프론트엔드 대책을 정리합니다. <a href="../../s18/index.html">S18</a>의 종합 점검에서 이 표로 자기 코드를 확인합니다.</p>
+<p>검색 결과가 전혀 나오지 않거나 의도적으로 허용한 위치만 포함되는지 확인합니다.</p>
+<p>마지막으로 백엔드 과정에서 다룬 KISA 소프트웨어 개발보안 약점 분류 기준에 맞춰 지금까지 구현한 프론트엔드 코드 전반을 점검합니다. 이 점검표는 <a href="../../s18/p61/s18-p61-01.html">S18-P61</a>의 미니 프로젝트 종합 보안 점검에서도 동일하게 활용합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -117,7 +116,7 @@ grep -rn &quot;console.log&quot; src</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p42-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p42-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

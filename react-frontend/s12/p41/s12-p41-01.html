@@ -23,7 +23,7 @@
 <h1>보안 헤더와 CSP</h1>
 <div class="goal"><p><strong>파트 목표</strong>보안 헤더와 CSP의 의미를 설명하고, 비밀정보 관리, 정보 노출 방지, 열린 리디렉션 대책을 적용할 수 있습니다.</p></div>
 
-<p class="lead">보안 헤더는 서버가 응답에 붙여 &quot;이 페이지를 다룰 때 이런 제약을 지켜라&quot;라고 브라우저에 지시하는 방법입니다. 프론트엔드 파일을 제공하는 서버(<a href="../../s15/index.html">S15</a>의 Nginx)에서 설정합니다.</p>
+<p class="lead">HTTP 보안 헤더는 웹 서버가 응답에 포함해 브라우저에 특정 보안 제약을 강제하도록 지시하는 설정입니다. 프론트엔드 정적 파일을 서빙하는 웹 서버(<a href="../../s15/index.html">S15</a>의 Nginx)에서 응답 헤더로 설정합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -36,36 +36,36 @@
 <tr>
 <td><code>Content-Security-Policy</code></td>
 <td>아래 설명</td>
-<td>스크립트, 스타일, 이미지, 연결 대상의 출처를 제한합니다. XSS의 피해를 크게 줄입니다.</td>
+<td>스크립트, 스타일, 이미지, 네트워크 연결 대상의 허용 출처를 제한해 XSS 발생 시 피해를 크게 줄입니다.</td>
 </tr>
 <tr>
 <td><code>X-Content-Type-Options</code></td>
 <td><code>nosniff</code></td>
-<td>브라우저가 파일 형식을 멋대로 추측하지 않게 합니다.</td>
+<td>브라우저가 응답의 콘텐츠 타입을 임의로 추측(MIME 스니핑)해 실행하지 못하도록 차단합니다.</td>
 </tr>
 <tr>
 <td><code>X-Frame-Options</code></td>
 <td><code>DENY</code></td>
-<td>다른 사이트의 프레임에 들어가지 않게 합니다(클릭재킹 방지).</td>
+<td>다른 사이트의 프레임(<code>&lt;iframe&gt;</code>) 내부에 페이지가 삽입되는 것을 차단해 클릭재킹을 방지합니다.</td>
 </tr>
 <tr>
 <td><code>Referrer-Policy</code></td>
 <td><code>strict-origin-when-cross-origin</code></td>
-<td>다른 사이트로 이동할 때 전체 주소 대신 출처만 전달해, 주소의 검색어 같은 정보가 새지 않게 합니다.</td>
+<td>외부 출처로 이동할 때 전체 URL 대신 출처(origin) 정보만 전달해 경로와 쿼리스트링에 담긴 민감한 검색어 등이 유출되지 않게 보호합니다.</td>
 </tr>
 <tr>
 <td><code>Permissions-Policy</code></td>
 <td><code>camera=(), microphone=(), geolocation=()</code></td>
-<td>쓰지 않는 브라우저 기능을 꺼 둡니다.</td>
+<td>애플리케이션에서 사용하지 않는 카메라, 마이크, 위치 정보 등 민감한 브라우저 API 권한을 원천 차단합니다.</td>
 </tr>
 <tr>
 <td><code>Strict-Transport-Security</code></td>
 <td>HTTPS 구간에서 설정</td>
-<td>이후 접속을 항상 HTTPS로 하게 합니다. 백엔드 과정 <a href="../../../fastapi-rest-api/s15/p52/s15-p52-01.html">S15-P52</a>의 ALB HTTPS 구성에서 적용합니다.</td>
+<td>이후 접속 시 브라우저가 항상 HTTPS 암호화 연결만 사용하도록 강제합니다. 백엔드 과정(<a href="../../../fastapi-rest-api/s15/p52/s15-p52-01.html">S15-P52</a>)의 ALB HTTPS 구성에서 적용합니다.</td>
 </tr>
 </tbody>
 </table></div>
-<p>**CSP(Content Security Policy)**는 페이지가 불러오고 실행할 수 있는 자원의 출처를 목록으로 정합니다. 이 과정은 다음 정책을 사용합니다.</p>
+<p><strong>CSP(Content Security Policy)</strong>는 웹 페이지가 불러오고 실행할 수 있는 리소스의 출처를 화이트리스트 방식으로 지정하는 보안 정책입니다. 이 과정에서는 다음과 같은 엄격한 정책을 적용합니다.</p>
 <div class="codeblock"><pre><code>default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data: blob:;
 connect-src &#x27;self&#x27;; font-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;;
 form-action &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;</code></pre></div>
@@ -79,35 +79,35 @@ form-action &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;</code></pre></div
 <tbody>
 <tr>
 <td><code>default-src 'self'</code></td>
-<td>따로 정하지 않은 자원은 같은 출처에서만 불러옵니다.</td>
+<td>개별 지시어로 명시하지 않은 모든 리소스 유형은 동일 출처에서만 불러옵니다.</td>
 </tr>
 <tr>
 <td><code>script-src 'self'</code></td>
-<td>같은 출처의 스크립트 파일만 실행합니다. HTML에 직접 쓴 <code>&lt;script&gt;</code>, <code>onerror=</code> 같은 인라인 코드, <code>eval</code>이 모두 차단되므로 XSS로 주입된 코드가 실행되지 않습니다.</td>
+<td>동일 출처의 외부 스크립트 파일만 실행을 허용합니다. HTML 내부에 직접 삽입된 인라인 <code>&lt;script&gt;</code> 태그, <code>onerror=</code> 같은 인라인 이벤트 핸들러, <code>eval()</code> 동적 코드 실행이 모두 차단되므로 XSS로 악성 스크립트가 주입되더라도 실행되지 않습니다.</td>
 </tr>
 <tr>
 <td><code>style-src 'self'</code></td>
-<td>같은 출처의 CSS 파일만 허용합니다. React의 <code>style</code> 속성은 DOM API로 적용되므로 이 정책에서도 동작합니다.</td>
+<td>동일 출처의 외부 CSS 파일만 허용합니다. React의 인라인 <code>style</code> 속성은 브라우저 DOM API를 통해 직접 스타일 속성을 설정하므로 이 정책하에서도 정상 동작합니다.</td>
 </tr>
 <tr>
 <td><code>img-src 'self' data: blob:</code></td>
-<td>같은 출처 이미지와 데이터 주소 이미지를 허용합니다. 표지는 <code>/api/covers/...</code>로 같은 출처입니다.</td>
+<td>동일 출처 이미지와 <code>data:</code>, <code>blob:</code> URL 형식의 이미지를 허용합니다. 도서 표지 역시 <code>/api/covers/...</code> 경로를 통해 동일 출처로 제공됩니다.</td>
 </tr>
 <tr>
 <td><code>connect-src 'self'</code></td>
-<td><code>fetch</code>, axios가 같은 출처(<code>/api/...</code>)로만 요청하게 합니다. 공격 코드가 실행되더라도 토큰을 외부 서버로 보내기 어렵게 만듭니다.</td>
+<td><code>fetch</code>와 <code>axios</code>가 동일 출처(<code>/api/...</code>)로만 네트워크 요청을 전송하도록 제한합니다. 설령 공격 스크립트가 실행되더라도 탈취한 토큰을 외부 공격자 서버로 전송하기 어렵게 만듭니다.</td>
 </tr>
 <tr>
 <td><code>object-src 'none'</code>, <code>base-uri 'self'</code>, <code>form-action 'self'</code></td>
-<td>플러그인, <code>&lt;base&gt;</code> 태그 변조, 외부로의 폼 제출을 막습니다.</td>
+<td>레거시 플러그인 실행, <code>&lt;base&gt;</code> 태그를 악용한 상대 경로 변조, 외부 도메인으로의 폼 데이터 전송을 차단합니다.</td>
 </tr>
 <tr>
 <td><code>frame-ancestors 'none'</code></td>
-<td>다른 페이지의 프레임에 들어가지 못하게 합니다.</td>
+<td>다른 웹 페이지의 프레임 안에 현재 페이지가 포함되는 것을 금지합니다.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Vite로 빌드한 결과물은 모든 스크립트와 스타일을 별도 파일로 만들기 때문에 이렇게 엄격한 정책을 그대로 적용할 수 있습니다. 운영 환경에서는 API가 Nginx 프록시를 통해 같은 출처가 되므로 <code>connect-src 'self'</code>로 충분합니다. 이 정책은 <a href="../../s15/index.html">S15</a>의 <code>nginx/security-headers.conf</code>에서 적용하고 실제 응답으로 확인합니다.</p>
+<p>Vite로 빌드한 프로덕션 결과물은 모든 자바스크립트와 스타일시트를 별도의 정적 파일로 분리해 생성하므로, 인라인 스크립트 허용 없이도 이러한 엄격한 CSP 정책을 그대로 적용할 수 있습니다. 운영 환경에서는 백엔드 API가 Nginx 리버스 프록시를 통해 동일 출처로 연결되므로 <code>connect-src 'self'</code> 설정만으로 충분합니다. 이 보안 정책은 <a href="../../s15/index.html">S15</a>의 <code>nginx/security-headers.conf</code> 파일에 반영하고 실제 HTTP 응답 헤더로 검증합니다.</p>
 
 
 </main>

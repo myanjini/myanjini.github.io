@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S12-P42-02</span></div>
 <h1>보안 린트 규칙 추가</h1>
 
-<p class="lead">위험한 코드를 사람이 매번 찾는 대신 린트 규칙으로 막습니다. Vite 템플릿에 포함된 oxlint 설정(<code>.oxlintrc.json</code>)에 보안 규칙을 추가합니다. <code>error</code> 규칙에 걸리면 <code>npm run lint</code>가 실패하고, <a href="../../s16/index.html">S16</a>의 CI에서 병합을 막습니다.</p>
+<p class="lead">위험한 코드 패턴을 개발자가 수동으로 일일이 찾아내는 대신 정적 분석 린트 규칙을 통해 자동으로 차단합니다. Vite 프로젝트에 구성된 oxlint 설정 파일(<code>.oxlintrc.json</code>)에 보안 관련 규칙을 추가합니다. 수준이 <code>error</code>로 지정된 규칙을 위반하면 <code>npm run lint</code> 명령이 실패하며, <a href="../../s16/index.html">S16</a>에서 구성할 CI 파이프라인에서도 코드 병합이 자동으로 차단됩니다.</p>
 <div class="codeblock"><span class="file">.oxlintrc.json</span><pre><code>{
   &quot;$schema&quot;: &quot;./node_modules/oxlint/configuration_schema.json&quot;,
   &quot;plugins&quot;: [&quot;react&quot;, &quot;oxc&quot;],
@@ -48,26 +48,26 @@
 <tbody>
 <tr>
 <td><code>react/no-danger</code></td>
-<td><code>dangerouslySetInnerHTML</code></td>
+<td><code>dangerouslySetInnerHTML</code> 속성 사용</td>
 </tr>
 <tr>
 <td><code>react/jsx-no-script-url</code></td>
-<td><code>href=&quot;javascript:...&quot;</code></td>
+<td><code>href=&quot;javascript:...&quot;</code> 형태의 스크립트 실행 URL</td>
 </tr>
 <tr>
 <td><code>react/jsx-no-target-blank</code></td>
-<td><code>rel</code> 없는 <code>target=&quot;_blank&quot;</code> (새 창이 원래 창을 조작하는 문제)</td>
+<td><code>rel=&quot;noreferrer&quot;</code> 없이 <code>target=&quot;_blank&quot;</code>를 사용해 새 창이 원래 창(<code>window.opener</code>)을 조작할 수 있는 위험</td>
 </tr>
 <tr>
 <td><code>no-eval</code>, <code>no-new-func</code>, <code>no-implied-eval</code></td>
-<td>문자열을 코드로 실행하는 함수</td>
+<td>문자열 인자를 동적 자바스크립트 코드로 컴파일해 실행하는 함수 호출</td>
 </tr>
 </tbody>
 </table></div>
-<p>규칙이 동작하는지 확인합니다. 아래 내용으로 <code>src/tmp.jsx</code>를 만들고 <code>npm run lint</code>를 실행하면 두 개의 오류가 나와야 합니다. 확인 후 파일을 지웁니다.</p>
+<p>추가한 린트 규칙이 정상적으로 탐지하는지 검증합니다. 아래 내용으로 임시 파일(<code>src/tmp.jsx</code>)을 생성한 뒤 <code>npm run lint</code>를 실행하면 두 건의 보안 규칙 위반 오류가 출력됩니다. 확인을 마친 후에는 임시 파일을 삭제합니다.</p>
 <div class="codeblock"><pre><code>export const X = () =&gt; &lt;div dangerouslySetInnerHTML={{ __html: &#x27;a&#x27; }} /&gt;;
 eval(&#x27;1&#x27;);</code></pre></div>
-<p>린트를 실행하면 <code>BookDetailPage.jsx</code>에 &quot;컴포넌트만 내보내는 파일이어야 한다&quot;는 경고도 보입니다. <a href="../../s10/p35/s10-p35-01.html">S10-P35</a>에서 표지 검사 함수를 컴포넌트 파일에서 내보냈기 때문입니다. 이 함수를 <code>src/utils/cover.js</code>로 옮기고 테스트를 붙입니다. 마지막 테스트는 이 검사가 보안 장치가 아니라는 점을 테스트 이름으로 남깁니다.</p>
+<p>린트 실행 결과를 보면 <code>BookDetailPage.jsx</code> 파일에 &quot;React 컴포넌트만 내보내는 파일이어야 한다&quot;는 경고 메시지가 함께 표시됩니다. 이는 <a href="../../s10/p35/s10-p35-01.html">S10-P35</a>에서 작성한 표지 이미지 사전 검사 유틸리티 함수를 컴포넌트 파일에서 함께 내보냈기 때문입니다. 해당 함수를 별도의 유틸리티 모듈(<code>src/utils/cover.js</code>)로 분리하고 단위 테스트를 작성합니다. 특히 마지막 테스트 케이스에서는 프론트엔드 사전 검사가 어디까지나 사용자 편의를 위한 기능일 뿐 실질적인 보안 방어 장치가 아니라는 점을 테스트 이름으로 명확히 남깁니다.</p>
 <div class="codeblock"><span class="file">src/utils/cover.js</span><pre><code>const ALLOWED_EXT = [&#x27;.jpg&#x27;, &#x27;.jpeg&#x27;, &#x27;.png&#x27;];
 const MAX_BYTES = 2 * 1024 * 1024;
 

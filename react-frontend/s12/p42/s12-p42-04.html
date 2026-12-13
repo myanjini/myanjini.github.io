@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li><code>npm audit</code>, <code>npm ci</code>, 잠금 파일 관리로 의존성의 위험을 줄이고, 처리 중 버튼 비활성화와 요청 취소로 불필요한 요청을 막습니다.</li>
-<li>위험한 코드는 린트 규칙(<code>react/no-danger</code>, <code>no-eval</code> 등)으로 자동으로 막습니다.</li>
-<li>KISA 보안약점 분류에 맞춘 점검표로 코드를 정기적으로 확인합니다.</li>
+<li><code>npm audit</code>, <code>npm ci</code>, <code>package-lock.json</code> 잠금 파일 관리를 통해 외부 의존성의 공급망 위험을 줄이고, 요청 처리 중 제출 버튼 비활성화와 요청 취소로 불필요한 중복 호출을 방지합니다.</li>
+<li>위험한 DOM 조작과 동적 코드 실행 패턴은 <code>react/no-danger</code>, <code>no-eval</code> 등의 정적 분석 린트 규칙을 적용해 빌드 및 CI 단계에서 자동으로 차단합니다.</li>
+<li>KISA 소프트웨어 개발보안 약점 분류에 맞춘 프론트엔드 점검표를 바탕으로 코드와 빌드 결과물을 정기적으로 점검합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="4"><p class="q">공급망 보안을 위해 CI와 Docker 빌드에서 <code>npm install</code> 대신 <code>npm ci</code>를 쓰는 이유는 무엇인가요?</p><label><input type="radio" name="s12-p42-04-q1" value="1"> <span>1. 취약점을 자동으로 고쳐서</span></label><label><input type="radio" name="s12-p42-04-q1" value="2"> <span>2. node_modules를 만들지 않아서</span></label><label><input type="radio" name="s12-p42-04-q1" value="3"> <span>3. 더 최신 버전을 설치해서</span></label><label><input type="radio" name="s12-p42-04-q1" value="4"> <span>4. package-lock.json에 적힌 버전 그대로 설치해 언제 빌드해도 같은 의존성이 들어가서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>npm ci는 잠금 파일과 package.json이 맞지 않으면 실패하며, 재현 가능한 설치를 보장합니다.</p></div>
-<div class="quiz" data-answer="2"><p class="q"><code>react/no-danger</code> 린트 규칙이 막는 것은 무엇인가요?</p><label><input type="radio" name="s12-p42-04-q2" value="1"> <span>1. eval 호출</span></label><label><input type="radio" name="s12-p42-04-q2" value="2"> <span>2. dangerouslySetInnerHTML 사용</span></label><label><input type="radio" name="s12-p42-04-q2" value="3"> <span>3. target=&quot;_blank&quot; 링크</span></label><label><input type="radio" name="s12-p42-04-q2" value="4"> <span>4. console.log</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>dangerouslySetInnerHTML은 XSS의 대표적인 통로라 린트로 사용을 막습니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">공급망 보안을 위해 CI와 Docker 빌드에서 <code>npm install</code> 대신 <code>npm ci</code>를 쓰는 이유는 무엇인가요?</p><label><input type="radio" name="s12-p42-04-q1" value="1"> <span>1. 취약점을 자동으로 고쳐서</span></label><label><input type="radio" name="s12-p42-04-q1" value="2"> <span>2. node_modules를 만들지 않아서</span></label><label><input type="radio" name="s12-p42-04-q1" value="3"> <span>3. 더 최신 버전을 설치해서</span></label><label><input type="radio" name="s12-p42-04-q1" value="4"> <span>4. package-lock.json에 적힌 버전 그대로 설치해 언제 빌드해도 같은 의존성이 들어가서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>npm ci</code>는 <code>package-lock.json</code>과 <code>package.json</code>의 명세가 일치하지 않으면 설치를 중단하며, 잠금 파일에 기록된 정확한 패키지 트리를 그대로 재현해 빌드 일관성과 공급망 보안을 보장합니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q"><code>react/no-danger</code> 린트 규칙이 막는 것은 무엇인가요?</p><label><input type="radio" name="s12-p42-04-q2" value="1"> <span>1. eval 호출</span></label><label><input type="radio" name="s12-p42-04-q2" value="2"> <span>2. dangerouslySetInnerHTML 사용</span></label><label><input type="radio" name="s12-p42-04-q2" value="3"> <span>3. target=&quot;_blank&quot; 링크</span></label><label><input type="radio" name="s12-p42-04-q2" value="4"> <span>4. console.log</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>dangerouslySetInnerHTML</code>은 정화되지 않은 문자열을 원시 HTML로 DOM에 삽입해 XSS 취약점을 유발하는 대표적인 경로이므로 린트 규칙으로 사용을 금지합니다.</p></div>
 <h2>다음 섹션</h2>
 <p><a href="../../s13/index.html">S13. 관제 대시보드</a>로 이어집니다. 관제 환경에 맞는 대시보드를 설계하고, 폴링과 요청 기록, 지표 계산을 거쳐 Recharts로 상태와 추세를 시각화합니다.</p>
 </main>
