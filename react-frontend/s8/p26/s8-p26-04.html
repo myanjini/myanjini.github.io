@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>액세스 토큰은 API 호출에, 리프레시 토큰은 재발급에만 쓰며, 재발급 때 리프레시 토큰도 새로 받습니다.</li>
-<li>화면 코드는 토큰을 직접 다루지 않고 <code>tokenStore</code>를 통해서만 접근합니다.</li>
-<li>토큰을 보관하는 것만으로는 부족하며, 요청마다 <code>Authorization</code> 헤더로 보내야 합니다.</li>
+<li>액세스 토큰은 일반 API 호출 인증에, 리프레시 토큰은 만료된 토큰 재발급에만 사용하며, 재발급 시 서버로부터 새 리프레시 토큰도 함께 발급받습니다.</li>
+<li>화면이나 API 모듈은 저장소 구현을 직접 알지 못하고 <code>tokenStore</code> 인터페이스를 통해서만 토큰에 접근합니다.</li>
+<li>토큰을 저장소에 보관하는 것만으로는 인증이 완료되지 않으며, 이후 모든 API 요청 헤더에 <code>Authorization</code> 값을 실어 보내야 합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="4"><p class="q">리프레시 토큰의 용도로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s8-p26-04-q1" value="1"> <span>1. 비밀번호 대신 로그인 화면에 입력한다.</span></label><label><input type="radio" name="s8-p26-04-q1" value="2"> <span>2. 화면에 사용자 이름을 표시하는 데 쓴다.</span></label><label><input type="radio" name="s8-p26-04-q1" value="3"> <span>3. 모든 API 요청의 Authorization 헤더에 붙인다.</span></label><label><input type="radio" name="s8-p26-04-q1" value="4"> <span>4. 액세스 토큰이 만료되었을 때 새 토큰을 받는 데만 쓴다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>리프레시 토큰은 /auth/refresh에만 보내며, 노출 범위를 줄이기 위해 다른 요청에는 쓰지 않습니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">토큰을 tokenStore로만 다루게 한 이유는 무엇인가요?</p><label><input type="radio" name="s8-p26-04-q2" value="1"> <span>1. 저장 위치를 바꿔도 한 파일만 고치면 되어서</span></label><label><input type="radio" name="s8-p26-04-q2" value="2"> <span>2. 토큰이 자동으로 암호화되어서</span></label><label><input type="radio" name="s8-p26-04-q2" value="3"> <span>3. CORS 오류를 피하려고</span></label><label><input type="radio" name="s8-p26-04-q2" value="4"> <span>4. 브라우저가 강제해서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>보관 방식을 한곳에 모으면 변경과 점검이 쉬워집니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">리프레시 토큰의 용도로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s8-p26-04-q1" value="1"> <span>1. 비밀번호 대신 로그인 화면에 입력한다.</span></label><label><input type="radio" name="s8-p26-04-q1" value="2"> <span>2. 화면에 사용자 이름을 표시하는 데 쓴다.</span></label><label><input type="radio" name="s8-p26-04-q1" value="3"> <span>3. 모든 API 요청의 Authorization 헤더에 붙인다.</span></label><label><input type="radio" name="s8-p26-04-q1" value="4"> <span>4. 액세스 토큰이 만료되었을 때 새 토큰을 받는 데만 쓴다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>리프레시 토큰은 <code>/auth/refresh</code> 재발급 요청에만 전송하며, 네트워크 노출 범위를 최소화하기 위해 일반 API 요청에는 사용하지 않습니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">토큰을 tokenStore로만 다루게 한 이유는 무엇인가요?</p><label><input type="radio" name="s8-p26-04-q2" value="1"> <span>1. 저장 위치를 바꿔도 한 파일만 고치면 되어서</span></label><label><input type="radio" name="s8-p26-04-q2" value="2"> <span>2. 토큰이 자동으로 암호화되어서</span></label><label><input type="radio" name="s8-p26-04-q2" value="3"> <span>3. CORS 오류를 피하려고</span></label><label><input type="radio" name="s8-p26-04-q2" value="4"> <span>4. 브라우저가 강제해서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>토큰 보관과 접근 로직을 한 모듈에 캡슐화해 두면 보안 정책 변경 시 수정 범위를 한 파일로 제한할 수 있습니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s8-p26-03.html"><span class="dir">이전</span>S8-P26-03 Console로 로그인 API 확인하기</a>

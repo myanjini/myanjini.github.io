@@ -23,7 +23,7 @@
 <h1>접근 제어와 인증 흐름 점검</h1>
 
 <p class="lead"><strong>보호 라우트: <code>src/auth/RequireAuth.jsx</code></strong></p>
-<p>로그인이 필요한 화면을 감싸는 컴포넌트입니다. 로그인하지 않았으면 현재 주소를 <code>state.from</code>에 담아 로그인 화면으로 보냅니다. <code>adminOnly</code>가 지정된 화면은 관리자만 볼 수 있습니다.</p>
+<p>로그인이 필요한 보호된 화면을 감싸는 래퍼 컴포넌트입니다. 미로그인 사용자가 접근하면 현재 요청 경로를 <code>state.from</code>에 담아 로그인 페이지로 이동시키고, <code>adminOnly</code> 속성이 설정된 경로는 관리자 역할을 가진 사용자에게만 렌더링을 허용합니다.</p>
 <div class="codeblock"><span class="file">src/auth/RequireAuth.jsx</span><pre><code>import { Navigate, useLocation } from &#x27;react-router&#x27;;
 import { useAuth } from &#x27;./useAuth&#x27;;
 
@@ -39,7 +39,7 @@ export default function RequireAuth({ children, adminOnly = false }) {
   return children;
 }</code></pre></div>
 <p><strong>레이아웃 완성: <code>src/components/Layout.jsx</code></strong></p>
-<p><a href="../../s7/index.html">S7</a>의 레이아웃에 로그인 상태에 따른 메뉴와 계정 영역을 추가합니다. &quot;도서 등록&quot;과 &quot;내 대여&quot;는 로그인한 사용자에게, &quot;관제 대시보드&quot;는 관리자에게만 보입니다. 해당 화면은 <a href="../../s9/index.html">S9</a>과 <a href="../../s13/index.html">S13</a>에서 만들며, 그 전까지는 메뉴를 누르면 404 화면이 나옵니다.</p>
+<p><a href="../../s7/index.html">S7</a>에서 만든 기본 레이아웃에 로그인 상태와 사용자 역할에 따라 동적으로 바뀌는 메뉴 및 계정 영역을 추가합니다. &quot;도서 등록&quot;과 &quot;내 대여&quot; 메뉴는 로그인한 사용자에게, &quot;관제 대시보드&quot; 메뉴는 관리자 계정에만 표시됩니다. 해당 페이지 컴포넌트들은 <a href="../../s9/index.html">S9</a>과 <a href="../../s13/index.html">S13</a>에서 차례로 구현하므로 그전까지는 메뉴를 클릭하면 404 안내 화면이 나타납니다.</p>
 <div class="codeblock"><span class="file">src/components/Layout.jsx</span><pre><code>import { NavLink, Outlet, useNavigate } from &#x27;react-router&#x27;;
 import { useAuth } from &#x27;../auth/useAuth&#x27;;
 
@@ -82,9 +82,9 @@ export default function Layout() {
     &lt;/div&gt;
   );
 }</code></pre></div>
-<p>여기서 반드시 기억해야 할 원칙이 있습니다. <strong>메뉴를 숨기고 화면을 막는 것은 사용자 경험을 위한 장치일 뿐 보안 장치가 아닙니다.</strong> 프론트엔드 코드는 사용자의 브라우저에서 실행되므로 누구나 고칠 수 있습니다. 개발자 도구로 <code>isAdmin</code>을 <code>true</code>로 바꾸면 관리자 메뉴가 보이게 할 수도 있습니다. 그래도 안전한 이유는 백엔드가 모든 요청에서 토큰을 검증하고 권한을 다시 확인하기 때문입니다(백엔드 <a href="../../../fastapi-rest-api/s5/p17/s5-p17-01.html">S5-P17</a>의 권한 표). 프론트엔드의 권한 처리는 &quot;어차피 거절될 동작을 미리 숨겨 혼란을 줄이는 것&quot;이 목적입니다.</p>
+<p>여기서 반드시 기억해야 할 보안 원칙이 있습니다. <strong>프론트엔드에서 메뉴를 숨기거나 보호 라우트로 화면 진입을 막는 것은 사용자 경험을 위한 편의 장치일 뿐, 실제 보안 통제 수단이 아닙니다.</strong> 브라우저에서 실행되는 프론트엔드 JavaScript 코드는 사용자가 개발자 도구로 얼마든지 변조할 수 있습니다. 예를 들어 <code>isAdmin</code> 값을 강제로 <code>true</code>로 바꾸면 일반 사용자 화면에서도 관리자 메뉴를 노출할 수 있습니다. 그럼에도 시스템이 안전하게 보호되는 이유는 백엔드 API 서버가 모든 요청마다 전달된 JWT 토큰을 검증하고 사용자 권한을 다시 확인하기 때문입니다(백엔드 <a href="../../../fastapi-rest-api/s5/p17/s5-p17-01.html">S5-P17</a> 권한 설계 표 참조). 즉, 프론트엔드의 접근 제어는 백엔드에서 어차피 권한 오류로 거절될 기능을 화면에서 미리 가려 사용자의 혼란을 줄이는 데 목적이 있습니다.</p>
 <p><strong>라우트 추가: <code>src/App.jsx</code></strong></p>
-<p>로그인과 회원가입 경로를 추가합니다.</p>
+<p><code>src/App.jsx</code>에 로그인(<code>/login</code>)과 회원가입(<code>/signup</code>) 경로를 등록합니다.</p>
 <div class="codeblock"><span class="file">src/App.jsx</span><pre><code>import { Route, Routes } from &#x27;react-router&#x27;;
 import Layout from &#x27;./components/Layout&#x27;;
 import BookDetailPage from &#x27;./pages/BookDetailPage&#x27;;
@@ -106,7 +106,7 @@ export default function App() {
     &lt;/Routes&gt;
   );
 }</code></pre></div>
-<p>다음 시나리오를 Network 탭과 Application 탭(Session Storage)을 함께 보며 확인합니다.</p>
+<p>브라우저 개발자 도구의 Network 탭과 Application 탭(Session Storage)을 함께 열어 두고 아래 시나리오를 순서대로 점검합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -118,60 +118,60 @@ export default function App() {
 <tbody>
 <tr>
 <td>1</td>
-<td>회원가입 후 로그인</td>
-<td>상단에 이메일과 <code>(user)</code> 표시, Session Storage에 <code>book-admin.refresh</code> 저장</td>
+<td>회원가입 후 로그인 실행</td>
+<td>상단 우측에 이메일과 <code>(user)</code> 권한이 표시되고, Session Storage에 <code>book-admin.refresh</code> 항목이 저장됨</td>
 </tr>
 <tr>
 <td>2</td>
-<td>로그인 요청 확인</td>
-<td><code>token</code> 요청의 Content-Type이 <code>application/x-www-form-urlencoded</code>, 사전 요청(OPTIONS) 없음</td>
+<td>로그인 요청(<code>token</code>) 상세 확인</td>
+<td>Request Headers의 <code>Content-Type</code>이 <code>application/x-www-form-urlencoded</code>로 전송되며, 단순 요청이므로 CORS 사전 요청(<code>OPTIONS</code>)이 발생하지 않음</td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>me</code> 요청 확인</td>
-<td>요청 헤더에 <code>Authorization: Bearer ...</code>, 사전 요청 있음 (같은 요청의 사전 요청 결과는 <code>Access-Control-Max-Age</code> 동안 재사용되어 이후에는 생략될 수 있음)</td>
+<td>사용자 정보 조회(<code>me</code>) 요청 확인</td>
+<td>Request Headers에 <code>Authorization: Bearer ...</code> 헤더가 포함되며, 커스텀 헤더로 인해 사전 요청(<code>OPTIONS</code>)이 먼저 실행됨(동일 경로의 사전 요청 결과는 <code>Access-Control-Max-Age</code> 유효 시간 동안 브라우저에 캐싱되어 이후 생략될 수 있음)</td>
 </tr>
 <tr>
 <td>4</td>
-<td>새로고침</td>
-<td><code>me</code>(401), <code>refresh</code>(200), <code>me</code>(200) 순서로 요청 후 로그인 상태 유지</td>
+<td>로그인 상태에서 페이지 새로고침</td>
+<td><code>me</code>(<code>401</code>) → <code>refresh</code>(<code>200</code>) → <code>me</code>(<code>200</code>) 순서로 자동 요청이 실행된 뒤 로그인 상태가 그대로 유지됨</td>
 </tr>
 <tr>
 <td>5</td>
-<td>틀린 비밀번호</td>
-<td>&quot;이메일 또는 비밀번호가 올바르지 않습니다.&quot;</td>
+<td>잘못된 비밀번호로 로그인 시도</td>
+<td>&quot;이메일 또는 비밀번호가 올바르지 않습니다.&quot; 오류 메시지 표시</td>
 </tr>
 <tr>
 <td>6</td>
-<td>같은 이메일로 6번 이상 틀림</td>
-<td>로그인 잠금 안내(429)</td>
+<td>동일 이메일로 6회 이상 연속 로그인 실패</td>
+<td>로그인 시도 횟수 초과로 인한 계정 잠금 안내(<code>429</code>) 표시</td>
 </tr>
 <tr>
 <td>7</td>
-<td>관리자 계정으로 로그인</td>
-<td>&quot;관제 대시보드&quot; 메뉴 표시, 이메일 옆에 <code>(admin)</code></td>
+<td>관리자(<code>admin</code>) 계정으로 로그인</td>
+<td>상단 내비게이션에 &quot;관제 대시보드&quot; 메뉴가 나타나고 이메일 옆에 <code>(admin)</code> 표시</td>
 </tr>
 <tr>
 <td>8</td>
-<td>로그아웃</td>
-<td><code>logout</code> 요청(204), Session Storage의 값 삭제</td>
+<td>로그아웃 버튼 클릭</td>
+<td><code>logout</code> 요청(<code>204</code>)이 전송되고 Session Storage에서 리프레시 토큰 항목이 삭제됨</td>
 </tr>
 <tr>
 <td>9</td>
-<td>Session Storage의 값을 아무 문자열로 바꾸고 새로고침</td>
-<td>재발급 실패 후 로그아웃 상태</td>
+<td>Session Storage의 리프레시 토큰 값을 임의의 문자열로 변조한 뒤 새로고침</td>
+<td>토큰 재발급 요청이 실패하면서 저장소가 정리되고 비로그인 상태로 전환됨</td>
 </tr>
 <tr>
 <td>10</td>
-<td>새 탭에서 같은 주소 열기</td>
-<td>로그인되지 않은 상태 (sessionStorage는 탭마다 분리)</td>
+<td>새 브라우저 탭에서 동일한 서비스 주소 열기</td>
+<td><code>sessionStorage</code>는 탭 단위로 독립 격리되므로 비로그인 상태로 열림</td>
 </tr>
 </tbody>
 </table></div>
 <ol start="3">
-<li>토큰 만료를 직접 확인하려면 백엔드의 액세스 토큰 유효 시간 설정(백엔드 <a href="../../../fastapi-rest-api/s5/p16/s5-p16-01.html">S5-P16</a>에서 정의한 설정값)을 1분으로 줄여 API를 다시 실행합니다. 로그인 후 1분 넘게 기다린 뒤 도서 상세 화면을 열면, Network 탭에서 401과 재발급, 재요청이 순서대로 일어나고 화면은 아무 일 없다는 듯이 정상적으로 표시됩니다. 확인 후 설정을 원래대로 돌립니다.</li>
+<li>실제 액세스 토큰 만료 시나리오를 검증하려면 백엔드의 액세스 토큰 유효 시간 설정(백엔드 <a href="../../../fastapi-rest-api/s5/p16/s5-p16-01.html">S5-P16</a>에서 정의한 설정값)을 1분으로 짧게 조정해 API 서버를 다시 실행합니다. 로그인한 뒤 1분이 지나 액세스 토큰이 만료된 상태에서 도서 상세 화면으로 이동하면, Network 탭에서 <code>401</code> 응답 → 토큰 재발급 → 원래 요청 재시도가 차례로 일어나고 화면은 끊김 없이 정상 표시됩니다. 확인을 마친 뒤에는 백엔드 토큰 유효 시간 설정을 원래 값으로 되돌립니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p28-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p28-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>
