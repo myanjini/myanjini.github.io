@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>검색, 정렬, 페이지 조건은 URL 쿼리 문자열에 두어 새로고침, 뒤로 가기, 주소 공유에도 유지되게 합니다.</li>
-<li>입력 중인 검색어는 state로 두고, 검색할 때만 URL에 반영해 요청 수를 줄입니다.</li>
-<li>백엔드의 <code>skip</code>, <code>limit</code>, <code>total</code>로 화면의 현재 페이지와 마지막 페이지를 계산합니다.</li>
+<li>검색어, 정렬 기준, 페이지 위치 조건을 URL 쿼리 문자열에 저장하면 새로고침, 뒤로 가기, 주소 공유 시에도 동일한 화면 상태가 유지됩니다.</li>
+<li>입력 중인 검색어는 컴포넌트의 로컬 state로 관리하고, 검색을 실행할 때만 URL에 반영해 불필요한 API 요청을 줄입니다.</li>
+<li>백엔드가 반환하는 <code>skip</code>, <code>limit</code>, <code>total</code> 값을 바탕으로 화면에 표시할 현재 페이지와 마지막 페이지 번호를 계산합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q"><code>total</code>이 23, <code>limit</code>이 10일 때 3쪽의 <code>skip</code> 값은 무엇인가요?</p><label><input type="radio" name="s7-p23-04-q1" value="1"> <span>1. 10</span></label><label><input type="radio" name="s7-p23-04-q1" value="2"> <span>2. 20</span></label><label><input type="radio" name="s7-p23-04-q1" value="3"> <span>3. 30</span></label><label><input type="radio" name="s7-p23-04-q1" value="4"> <span>4. 3</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>skip은 (페이지 - 1) x limit이므로 3쪽은 20입니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">검색 조건을 URL에 두는 이유로 알맞지 않은 것은 무엇인가요?</p><label><input type="radio" name="s7-p23-04-q2" value="1"> <span>1. 백엔드 검증이 필요 없어진다.</span></label><label><input type="radio" name="s7-p23-04-q2" value="2"> <span>2. 새로고침해도 조건이 유지된다.</span></label><label><input type="radio" name="s7-p23-04-q2" value="3"> <span>3. 주소를 공유할 수 있다.</span></label><label><input type="radio" name="s7-p23-04-q2" value="4"> <span>4. 뒤로 가기에도 결과가 유지된다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>URL에 두는 것은 화면 상태 관리 방법일 뿐이며 백엔드 검증은 여전히 필요합니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q"><code>total</code>이 23, <code>limit</code>이 10일 때 3쪽의 <code>skip</code> 값은 무엇인가요?</p><label><input type="radio" name="s7-p23-04-q1" value="1"> <span>1. 10</span></label><label><input type="radio" name="s7-p23-04-q1" value="2"> <span>2. 20</span></label><label><input type="radio" name="s7-p23-04-q1" value="3"> <span>3. 30</span></label><label><input type="radio" name="s7-p23-04-q1" value="4"> <span>4. 3</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>건너뛸 항목 수인 <code>skip</code>은 <code>(페이지 번호 - 1) × limit</code>으로 계산하므로, 3페이지의 <code>skip</code> 값은 <code>(3 - 1) × 10 = 20</code>입니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">검색 조건을 URL에 두는 이유로 알맞지 않은 것은 무엇인가요?</p><label><input type="radio" name="s7-p23-04-q2" value="1"> <span>1. 백엔드 검증이 필요 없어진다.</span></label><label><input type="radio" name="s7-p23-04-q2" value="2"> <span>2. 새로고침해도 조건이 유지된다.</span></label><label><input type="radio" name="s7-p23-04-q2" value="3"> <span>3. 주소를 공유할 수 있다.</span></label><label><input type="radio" name="s7-p23-04-q2" value="4"> <span>4. 뒤로 가기에도 결과가 유지된다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>조회 조건을 URL 쿼리 문자열로 관리하는 것은 프론트엔드 화면 상태를 유지하기 위한 기법이며, 사용자가 주소창을 직접 수정할 수 있으므로 백엔드의 입력값 검증은 여전히 필수입니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s7-p23-03.html"><span class="dir">이전</span>S7-P23-03 목록 화면 완성</a>

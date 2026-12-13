@@ -23,8 +23,8 @@
 <h1>조회 화면 종합 점검</h1>
 
 <ol>
-<li>목록, 상세, 404 화면이 모두 동작하는 상태인지 확인합니다.</li>
-<li>개발 서버와 백엔드를 켠 상태에서 아래 시나리오를 차례로 확인합니다.</li>
+<li>도서 목록 화면, 도서 상세 화면, 404 안내 화면이 모두 정상적으로 연결되어 동작하는지 확인합니다.</li>
+<li>프론트엔드 개발 서버와 백엔드 API 서버를 모두 실행한 상태에서 아래 시나리오를 순서대로 점검합니다.</li>
 </ol>
 <div class="table-wrap"><table>
 <thead>
@@ -37,52 +37,52 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>첫 화면 접속</td>
-<td>10권과 &quot;1 / N 페이지 (전체 M권)&quot; 표시</td>
+<td>첫 화면(<code>/</code>) 접속</td>
+<td>도서 10권 목록과 함께 &quot;1 / N 페이지 (전체 M권)&quot; 페이지네이션 표시</td>
 </tr>
 <tr>
 <td>2</td>
-<td>&quot;다음&quot; 클릭</td>
-<td>주소에 <code>?skip=10</code>이 붙고 다음 10권 표시</td>
+<td>&quot;다음&quot; 버튼 클릭</td>
+<td>URL 주소에 <code>?skip=10</code>이 추가되고 다음 10권 목록 표시</td>
 </tr>
 <tr>
 <td>3</td>
-<td>정렬을 &quot;가격 높은 순&quot;으로 변경</td>
-<td>주소에 <code>sort=-price</code>, <code>skip</code> 제거, 첫 페이지부터 표시</td>
+<td>정렬 기준을 &quot;가격 높은 순&quot;으로 변경</td>
+<td>URL 주소에 <code>sort=-price</code>가 반영되고 <code>skip</code>이 제거되어 첫 페이지부터 다시 표시</td>
 </tr>
 <tr>
 <td>4</td>
-<td>검색어 입력 후 Enter</td>
-<td>주소에 <code>q=...</code>가 붙고 결과 표시</td>
+<td>검색어 입력 후 Enter 실행</td>
+<td>URL 주소에 <code>q=...</code>가 추가되고 일치하는 검색 결과 표시</td>
 </tr>
 <tr>
 <td>5</td>
-<td>결과가 없는 검색어</td>
-<td>&quot;조건에 맞는 도서가 없습니다.&quot; 표시</td>
+<td>일치하는 도서가 없는 검색어 입력</td>
+<td>&quot;조건에 맞는 도서가 없습니다.&quot; 안내 문구 표시</td>
 </tr>
 <tr>
 <td>6</td>
-<td>도서 제목 클릭 후 브라우저 뒤로 가기</td>
-<td>검색 조건과 페이지가 그대로 유지</td>
+<td>도서 제목을 눌러 상세 화면 이동 후 브라우저 뒤로 가기 실행</td>
+<td>이전에 설정한 검색 조건과 페이지 위치가 그대로 유지</td>
 </tr>
 <tr>
 <td>7</td>
-<td>주소창에 <code>/books/999999</code> 입력</td>
-<td>404 오류 메시지와 <code>BOOK_NOT_FOUND</code> 같은 오류 코드 표시</td>
+<td>주소창에 <code>/books/999999</code> 직접 입력</td>
+<td><code>404</code> 오류 메시지와 <code>BOOK_NOT_FOUND</code> 같은 백엔드 오류 코드 표시</td>
 </tr>
 <tr>
 <td>8</td>
-<td>주소창에 <code>/abc</code> 입력</td>
-<td>404 화면 표시</td>
+<td>주소창에 <code>/abc</code> 직접 입력</td>
+<td>404 안내 화면 표시</td>
 </tr>
 <tr>
 <td>9</td>
-<td>주소창에 <code>/?sort=title</code> 입력</td>
-<td>422 검증 오류 메시지 표시</td>
+<td>주소창에 <code>/?sort=title</code> 직접 입력</td>
+<td><code>422</code> 입력값 검증 오류 메시지 표시</td>
 </tr>
 </tbody>
 </table></div>
-<p>추가로 다음을 확인합니다.</p>
+<p>이어서 새로 추가한 저자별 필터링 기능을 아래 항목으로 추가 점검합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -94,26 +94,26 @@
 <tbody>
 <tr>
 <td>10</td>
-<td>저자 선택</td>
-<td>주소에 <code>author_id=...</code>가 붙고 그 저자의 도서만 표시, 전체 권수도 바뀜</td>
+<td>드롭다운에서 특정 저자 선택</td>
+<td>URL 주소에 <code>author_id=...</code>가 추가되고 해당 저자의 도서만 필터링되어 표시되며 전체 권수도 함께 갱신됨</td>
 </tr>
 <tr>
 <td>11</td>
-<td>저자 선택 후 검색</td>
-<td>두 조건이 함께 적용됨</td>
+<td>특정 저자를 선택한 상태에서 제목 검색 실행</td>
+<td>저자 필터 조건과 제목 검색어 조건이 동시에 결합되어 적용됨</td>
 </tr>
 <tr>
 <td>12</td>
-<td>백엔드에서 저자 목록만 실패하도록 <code>GET /authors</code>를 잘못된 주소로 바꿔 본다</td>
-<td>선택 상자에 &quot;모든 저자&quot;만 있고 목록은 정상</td>
+<td>저자 목록 요청만 실패하도록 <code>src/api/authors.js</code>의 <code>/authors</code> 경로를 일시적으로 잘못 수정해 테스트</td>
+<td>드롭다운에는 &quot;모든 저자&quot; 기본 옵션만 표시되지만 도서 목록 화면 자체는 오류 없이 정상 동작함</td>
 </tr>
 </tbody>
 </table></div>
 <ol start="3">
-<li>Network 탭에서 검색어를 입력하는 동안에는 요청이 나가지 않고, 검색 버튼(Enter)을 누를 때만 나가는지 확인합니다.</li>
-<li>모두 확인했으면 <code>P25: 조회 화면 통합 실습</code>으로 커밋합니다.</li>
+<li>브라우저 개발자 도구의 Network 탭을 열고 검색 입력창에 글자를 타이핑하는 동안에는 API 요청이 발생하지 않다가, 검색 버튼을 클릭하거나 Enter 키를 눌렀을 때만 요청이 전송되는지 확인합니다.</li>
+<li>모든 시나리오 점검을 마쳤다면 변경 사항을 <code>P25: 조회 화면 통합 실습</code> 메시지로 커밋합니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p25-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p25-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

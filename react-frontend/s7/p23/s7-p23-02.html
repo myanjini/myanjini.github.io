@@ -22,11 +22,11 @@
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S7-P23-02</span></div>
 <h1>백엔드 페이지네이션과 화면 페이지</h1>
 
-<p class="lead">백엔드는 <code>skip</code>(건너뛸 개수)과 <code>limit</code>(가져올 개수)으로 목록을 나누고, 응답에 전체 개수 <code>total</code>을 함께 보냅니다. 화면에서 쓰는 &quot;몇 쪽&quot;이라는 개념은 이 값으로 계산합니다.</p>
+<p class="lead">백엔드 API는 앞에서부터 건너뛸 항목 수인 <code>skip</code>과 한 번에 가져올 최대 항목 수인 <code>limit</code>을 기준으로 데이터를 분할하고, 응답 본문에 전체 데이터 건수인 <code>total</code>을 함께 반환합니다. 사용자 화면에 표시할 &quot;현재 페이지 번호&quot;와 &quot;마지막 페이지 번호&quot;는 이 세 값을 이용해 다음과 같이 계산합니다.</p>
 <div class="codeblock"><pre><code>현재 페이지 = floor(skip / limit) + 1
 마지막 페이지 = max(1, ceil(total / limit))
 다음 페이지의 skip = skip + limit</code></pre></div>
-<p>예를 들어 <code>total</code>이 23이고 <code>limit</code>이 10이면 마지막 페이지는 3이며, 3쪽의 <code>skip</code>은 20입니다.</p>
+<p>예를 들어 전체 도서 수(<code>total</code>)가 23권이고 페이지당 표시 수(<code>limit</code>)가 10권이면 마지막 페이지는 3페이지가 되며, 3페이지를 조회할 때 전달해야 할 <code>skip</code> 값은 20이 됩니다.</p>
 <div class="codeblock"><span class="file">src/components/Pagination.jsx</span><pre><code>export default function Pagination({ total, skip, limit, onChange }) {
   const page = Math.floor(skip / limit) + 1;
   const lastPage = Math.max(1, Math.ceil(total / limit));

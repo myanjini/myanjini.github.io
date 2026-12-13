@@ -21,9 +21,9 @@
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S7-P24-01</span></div>
 <h1>도서 상세 화면</h1>
-<div class="goal"><p><strong>파트 목표</strong>주소의 매개변수로 데이터를 불러오는 상세 화면을 만들고, 상황별 로딩과 오류 표시를 설계할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>경로 매개변수로 개별 도서 데이터를 조회하는 상세 화면을 만들고, 상황별 로딩과 오류 및 빈 상태 화면을 체계적으로 설계할 수 있습니다.</p></div>
 
-<p class="lead">상세 화면은 주소의 <code>:bookId</code>로 도서를 조회해 보여 줍니다. <a href="../../s9/index.html">S9</a>에서 대여, 수정, 삭제, 표지 업로드 버튼을 추가하므로 지금은 조회만 구현합니다.</p>
+<p class="lead">도서 상세 화면은 URL 경로의 동적 매개변수(<code>:bookId</code>)를 읽어 해당 도서의 상세 정보를 백엔드에서 조회해 보여 줍니다. 대여, 수정, 삭제, 표지 업로드 기능 버튼은 <a href="../../s9/index.html">S9</a>에서 추가하므로 이번 단계에서는 조회 기능만 먼저 구현합니다.</p>
 <div class="codeblock"><span class="file">src/pages/BookDetailPage.jsx</span><pre><code>import { useEffect, useState } from &#x27;react&#x27;;
 import { useParams } from &#x27;react-router&#x27;;
 import { getBook } from &#x27;../api/books&#x27;;
@@ -71,8 +71,8 @@ export default function BookDetailPage() {
     &lt;/section&gt;
   );
 }</code></pre></div>
-<p><code>bookId</code>가 바뀌면(예: 다른 도서의 링크를 누르면) 이펙트가 다시 실행되도록 의존성 배열에 넣었습니다. 없는 번호로 접근하면 백엔드의 404 응답이 <code>ErrorMessage</code>로 표시됩니다. 표지가 있으면 <a href="../../s6/index.html">S6</a>에서 만든 <code>toAssetUrl</code>로 전체 주소를 만들어 표시하고, <code>alt</code> 속성으로 이미지의 의미를 글로 남깁니다.</p>
-<p>상세 화면의 라우트를 등록합니다.</p>
+<p>다른 도서 링크를 클릭해 경로의 <code>bookId</code> 값이 바뀌면 <code>useEffect</code>가 다시 실행되어 새 도서 정보를 불러오도록 의존성 배열에 <code>bookId</code>를 포함했습니다. 존재하지 않는 도서 번호로 접근하면 백엔드가 반환한 <code>404</code> 오류 응답이 <code>ErrorMessage</code> 컴포넌트를 통해 표시됩니다. 또한 표지 이미지 경로(<code>cover_url</code>)가 존재하면 <a href="../../s6/index.html">S6</a>에서 작성한 <code>toAssetUrl</code> 함수로 전체 이미지 주소를 조합해 렌더링하고, <code>alt</code> 속성으로 시각장애인 사용자와 보조 기기를 위한 대체 텍스트를 제공합니다.</p>
+<p>작성한 상세 화면 컴포넌트를 <code>src/App.jsx</code>의 라우트 설정에 등록합니다.</p>
 <div class="codeblock"><span class="file">src/App.jsx</span><pre><code>import { Route, Routes } from &#x27;react-router&#x27;;
 import Layout from &#x27;./components/Layout&#x27;;
 import BookDetailPage from &#x27;./pages/BookDetailPage&#x27;;

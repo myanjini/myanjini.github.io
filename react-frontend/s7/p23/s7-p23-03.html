@@ -140,17 +140,17 @@ export default function BookListPage() {
     &lt;/section&gt;
   );
 }</code></pre></div>
-<p>코드의 흐름을 정리하면 다음과 같습니다.</p>
+<p>코드의 전체 동작 흐름을 정리하면 다음과 같습니다.</p>
 <ol>
-<li><code>useSearchParams</code>로 URL에서 <code>q</code>, <code>sort</code>, <code>skip</code>을 읽습니다. 값이 없으면 기본값을 씁니다.</li>
-<li><code>updateParams</code>는 현재 쿼리 문자열을 복사한 뒤 바꿀 값만 고치고, 빈 값은 지워서 주소를 깔끔하게 유지합니다.</li>
-<li>검색어나 정렬을 바꾸면 <code>skip</code>을 지워 첫 페이지로 돌아갑니다. 검색 결과가 5건인데 3쪽에 머물러 있으면 빈 화면이 나오기 때문입니다.</li>
-<li><code>q</code>, <code>sort</code>, <code>skip</code>이 바뀔 때마다 이펙트가 실행되어 목록을 불러오고, 이전 요청은 정리 함수에서 취소합니다.</li>
-<li>화면은 오류, 로딩, 빈 결과, 목록을 각각 다르게 보여 줍니다.</li>
+<li><code>useSearchParams</code> 훅으로 현재 URL에서 <code>q</code>, <code>sort</code>, <code>skip</code> 값을 읽어 오며, 쿼리 매개변수가 없는 경우 지정한 기본값을 사용합니다.</li>
+<li><code>updateParams</code> 헬퍼 함수는 기존 쿼리 문자열을 복제한 뒤 변경할 키만 덮어쓰고, 빈 문자열이나 <code>null</code>인 항목은 제거해 URL을 깔끔하게 유지합니다.</li>
+<li>검색어나 정렬 기준을 변경할 때는 <code>skip</code> 매개변수를 함께 비워 항상 첫 페이지부터 조회하도록 초기화합니다. 검색 결과가 5건뿐인데 이전에 보던 3페이지(<code>skip=20</code>) 위치에 그대로 머물러 있으면 빈 목록이 출력되기 때문입니다.</li>
+<li><code>q</code>, <code>sort</code>, <code>skip</code> 값이 바뀔 때마다 <code>useEffect</code>가 실행되어 새 목록을 요청하며, 이전 요청이 아직 진행 중이라면 정리 함수에서 <code>abort()</code>로 취소합니다.</li>
+<li>조회 상태에 따라 오류 안내, 로딩 메시지, 검색 결과 없음 안내, 도서 목록 표를 각각 구분해 렌더링합니다.</li>
 </ol>
-<p>가격은 <code>toLocaleString('ko-KR')</code>로 천 단위 쉼표를 넣고, 숫자 열은 <code>num</code> 클래스로 오른쪽 정렬합니다. 숫자를 오른쪽에 맞추면 자릿수를 한눈에 비교할 수 있습니다.</p>
-<p><code>sort</code>의 선택지는 백엔드가 허용하는 <code>id</code>, <code>price</code>, <code>-price</code> 세 가지만 제공합니다. 사용자가 주소창에 <code>?sort=title</code>처럼 직접 입력하면 백엔드가 422를 돌려주고, 화면은 <code>ErrorMessage</code>로 &quot;입력값을 확인해 주세요.&quot;를 표시합니다. 프론트엔드가 허용 값을 제한하더라도 최종 검증은 백엔드가 한다는 점을 확인할 수 있습니다.</p>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p23-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<p>도서 가격은 <code>toLocaleString('ko-KR')</code> 메서드로 천 단위 구분 쉼표를 추가하고, 숫자가 표시되는 열에는 <code>num</code> 클래스를 적용해 오른쪽 정렬합니다. 숫자를 오른쪽에 맞추면 자릿수 차이를 한눈에 비교하기 쉽습니다.</p>
+<p>정렬 드롭다운(<code>sort</code>)의 선택지는 백엔드 API가 허용하는 <code>id</code>, <code>price</code>, <code>-price</code> 세 가지로만 제한합니다. 만약 사용자가 브라우저 주소창에 직접 <code>?sort=title</code>처럼 허용되지 않은 값을 입력하면 백엔드가 <code>422</code> 검증 오류를 반환하고, 화면은 <code>ErrorMessage</code> 컴포넌트를 통해 &quot;입력값을 확인해 주세요.&quot;라는 안내를 표시합니다. 프론트엔드 UI에서 입력값을 제한하더라도 최종적인 유효성 검증은 백엔드가 책임진다는 점을 확인할 수 있습니다.</p>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p23-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

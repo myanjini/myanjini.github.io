@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>React Router의 선언형 모드로 주소와 화면을 연결하고, 레이아웃 라우트와 <code>&lt;Outlet&gt;</code>으로 공통 틀을 만듭니다.</li>
-<li>앱 안의 이동은 <code>&lt;Link&gt;</code>로 해야 새로고침 없이 이동하고 메모리의 상태가 유지됩니다.</li>
-<li>화면은 <code>pages</code>, 공통 표시는 <code>components</code>에 두며, 연습용 코드는 정리합니다.</li>
+<li>React Router의 선언형 모드로 URL 경로와 컴포넌트를 연결하고, 레이아웃 라우트와 <code>&lt;Outlet&gt;</code>으로 공통 화면 틀을 구성합니다.</li>
+<li>애플리케이션 내부 이동에는 <code>&lt;Link&gt;</code>를 사용해야 전체 페이지 새로고침 없이 화면만 전환되어 메모리 상의 상태가 보존됩니다.</li>
+<li>전체 화면 단위는 <code>pages</code> 폴더에, 재사용 가능한 UI 조각은 <code>components</code> 폴더에 배치하며 기존 연습용 코드는 정리합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q">앱 안에서 다른 화면으로 이동할 때 <code>&lt;a href&gt;</code> 대신 <code>&lt;Link to&gt;</code>를 쓰는 이유는 무엇인가요?</p><label><input type="radio" name="s7-p22-04-q1" value="1"> <span>1. a는 서버에 새 페이지를 요청해 앱이 다시 시작되고 메모리의 상태가 사라져서</span></label><label><input type="radio" name="s7-p22-04-q1" value="2"> <span>2. a는 React에서 쓸 수 없어서</span></label><label><input type="radio" name="s7-p22-04-q1" value="3"> <span>3. Link만 CSS를 적용할 수 있어서</span></label><label><input type="radio" name="s7-p22-04-q1" value="4"> <span>4. Link가 더 빨리 그려져서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>Link는 History API로 주소만 바꾸고 화면을 교체합니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">레이아웃 라우트에서 자식 화면이 그려지는 자리를 표시하는 컴포넌트는 무엇인가요?</p><label><input type="radio" name="s7-p22-04-q2" value="1"> <span>1. <code>&lt;Outlet&gt;</code></span></label><label><input type="radio" name="s7-p22-04-q2" value="2"> <span>2. <code>&lt;Suspense&gt;</code></span></label><label><input type="radio" name="s7-p22-04-q2" value="3"> <span>3. <code>&lt;Routes&gt;</code></span></label><label><input type="radio" name="s7-p22-04-q2" value="4"> <span>4. <code>&lt;Navigate&gt;</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>부모 라우트의 element 안에 Outlet을 두면 그 자리에 일치하는 자식 화면이 그려집니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">앱 안에서 다른 화면으로 이동할 때 <code>&lt;a href&gt;</code> 대신 <code>&lt;Link to&gt;</code>를 쓰는 이유는 무엇인가요?</p><label><input type="radio" name="s7-p22-04-q1" value="1"> <span>1. a는 서버에 새 페이지를 요청해 앱이 다시 시작되고 메모리의 상태가 사라져서</span></label><label><input type="radio" name="s7-p22-04-q1" value="2"> <span>2. a는 React에서 쓸 수 없어서</span></label><label><input type="radio" name="s7-p22-04-q1" value="3"> <span>3. Link만 CSS를 적용할 수 있어서</span></label><label><input type="radio" name="s7-p22-04-q1" value="4"> <span>4. Link가 더 빨리 그려져서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>&lt;Link&gt;</code>는 브라우저의 History API를 이용해 서버에 새 페이지를 요청하지 않고 주소만 바꾼 뒤 해당 컴포넌트로 화면을 교체합니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">레이아웃 라우트에서 자식 화면이 그려지는 자리를 표시하는 컴포넌트는 무엇인가요?</p><label><input type="radio" name="s7-p22-04-q2" value="1"> <span>1. <code>&lt;Outlet&gt;</code></span></label><label><input type="radio" name="s7-p22-04-q2" value="2"> <span>2. <code>&lt;Suspense&gt;</code></span></label><label><input type="radio" name="s7-p22-04-q2" value="3"> <span>3. <code>&lt;Routes&gt;</code></span></label><label><input type="radio" name="s7-p22-04-q2" value="4"> <span>4. <code>&lt;Navigate&gt;</code></span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>부모 레이아웃 라우트의 <code>element</code> 내부에 <code>&lt;Outlet&gt;</code>을 배치하면 현재 경로와 일치하는 자식 라우트의 화면이 그 위치에 렌더링됩니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s7-p22-03.html"><span class="dir">이전</span>S7-P22-03 앱 뼈대 만들기</a>
