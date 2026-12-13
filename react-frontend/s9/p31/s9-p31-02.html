@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S9-P31-02</span></div>
 <h1>상세 화면에 대여 버튼 추가</h1>
 
-<p class="lead">상세 화면에 &quot;대여하기&quot; 버튼을 추가합니다. 바뀌는 곳은 <code>borrowBook</code>을 가져오는 줄, <code>handleBorrow</code> 함수, 버튼 한 줄입니다. 파일 전체는 다음과 같습니다.</p>
+<p class="lead">도서 상세 화면에 &quot;대여하기&quot; 버튼을 추가합니다. 기존 코드에서 변경되는 부분은 <code>borrowBook</code> 함수를 불러오는 구문, <code>handleBorrow</code> 핸들러 함수, 그리고 버튼 요소 한 줄입니다. 전체 코드는 다음과 같습니다.</p>
 <div class="codeblock"><span class="file">src/pages/BookDetailPage.jsx</span><pre><code>import { useEffect, useState } from &#x27;react&#x27;;
 import { Link, useNavigate, useParams } from &#x27;react-router&#x27;;
 import { deleteBook, getBook, uploadCover } from &#x27;../api/books&#x27;;
@@ -144,7 +144,7 @@ export default function BookDetailPage() {
     &lt;/section&gt;
   );
 }</code></pre></div>
-<p><strong>대여.</strong> 성공하면 안내 문구를 보여 줍니다. 실패하면 백엔드의 오류 코드가 그대로 표시됩니다. 대여에서 만날 수 있는 409 오류는 다음과 같습니다.</p>
+<p><strong>도서 대여 요청 및 예외 처리:</strong> 대여가 정상 처리되면 화면 상단에 완료 알림 문구를 표시합니다. 반면 업무 규칙에 걸려 실패하면 백엔드가 반환한 오류 메시지와 오류 코드가 <code>ErrorMessage</code> 컴포넌트를 통해 그대로 출력됩니다. 대여 과정에서 발생할 수 있는 대표적인 <code>409</code> 충돌 오류 코드는 다음과 같습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -156,18 +156,18 @@ export default function BookDetailPage() {
 <tbody>
 <tr>
 <td><code>ALREADY_LOANED</code></td>
-<td>이미 빌린 도서</td>
-<td>내 대여 화면 확인</td>
+<td>현재 이미 대여 중인 도서임</td>
+<td>내 대여 화면에서 대출 현황 확인</td>
 </tr>
 <tr>
 <td><code>LOAN_LIMIT_EXCEEDED</code></td>
-<td>동시에 빌릴 수 있는 3권 초과</td>
-<td>다른 도서 반납 후 다시 시도</td>
+<td>동시 대여 한도인 3권을 초과함</td>
+<td>기존에 빌린 다른 도서를 반납한 뒤 다시 시도</td>
 </tr>
 <tr>
 <td><code>OUT_OF_STOCK</code></td>
-<td>재고 없음</td>
-<td>나중에 다시 시도</td>
+<td>대여 가능한 도서 재고가 없음</td>
+<td>재고가 확보된 뒤 나중에 다시 시도</td>
 </tr>
 </tbody>
 </table></div>

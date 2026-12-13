@@ -21,7 +21,7 @@
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>10분</span><span>S9-P31-01</span></div>
 <h1>대여와 반납 API</h1>
-<div class="goal"><p><strong>파트 목표</strong>대여와 반납을 구현해 업무 규칙 오류를 안내하고, 백엔드가 보낸 UTC 시각을 사용자의 시간대로 표시할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>도서 대여와 반납 기능을 구현해 업무 규칙 오류를 안내하고, 백엔드가 보낸 UTC 시각을 사용자의 현지 시간대로 변환해 표시할 수 있습니다.</p></div>
 
 <div class="codeblock"><span class="file">src/api/loans.js</span><pre><code>import { api } from &#x27;./client&#x27;;
 
@@ -39,7 +39,7 @@ export async function listMyLoans(signal) {
   const { data } = await api.get(&#x27;/loans/me&#x27;, { signal });
   return data;
 }</code></pre></div>
-<p>대여 요청 본문에는 <code>book_id</code>만 있습니다. 빌리는 사람은 백엔드가 토큰에서 알아냅니다. 백엔드 과정 <a href="../../../fastapi-rest-api/s6/p21/s6-p21-01.html">S6-P21</a>의 &quot;흔한 실수&quot; 가운데 하나가 본문으로 <code>user_id</code>를 받는 것이었는데, 프론트엔드도 같은 원칙을 따릅니다. 사용자를 식별하는 값을 요청 본문으로 보내지 않습니다.</p>
+<p>도서 대여 요청 본문에는 대여할 도서의 식별자인 <code>book_id</code>만 포함합니다. 대출자 정보는 백엔드가 요청 헤더의 인증 토큰을 검증해 직접 식별합니다. 백엔드 과정 <a href="../../../fastapi-rest-api/s6/p21/s6-p21-01.html">S6-P21</a>에서 다룬 대표적인 설계 실수 중 하나가 요청 본문으로 <code>user_id</code>를 전달받는 것이었는데, 프론트엔드 역시 동일한 보안 원칙을 따릅니다. 클라이언트가 임의로 변조할 수 있는 사용자 식별 값을 요청 본문에 실어 보내지 않습니다.</p>
 
 
 </main>

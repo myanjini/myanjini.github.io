@@ -23,13 +23,13 @@
 <h1>삭제와 업로드 확인</h1>
 
 <ol>
-<li>내가 등록한 도서를 삭제하면 확인 창이 뜨고, 확인을 누르면 목록으로 이동합니다. 브라우저 뒤로 가기를 눌러도 삭제한 도서의 상세 화면으로 돌아가지 않는지 확인합니다.</li>
-<li>3MB 이미지나 <code>.gif</code> 파일을 표지로 고르면 요청 없이 안내 문구가 나옵니다.</li>
-<li>2MB 이하 PNG를 표지로 올리면 상세 화면에 새 표지가 바로 나타납니다.</li>
-<li>표지 업로드 요청을 Network 탭에서 열어 Request Headers의 <code>Content-Type</code>에 <code>boundary=</code>가 포함되어 있는지, Payload에 <code>file</code> 필드가 있는지 확인합니다.</li>
-<li>확장자를 <code>.png</code>로 바꾼 텍스트 파일을 올려 봅니다. 프론트엔드 검사는 통과하지만 백엔드가 거절하는지(백엔드 <a href="../../../fastapi-rest-api/s9/p31/s9-p31-01.html">S9-P31</a>의 파일 형식 검사) 확인합니다.</li>
+<li>본인이 등록한 도서의 삭제 버튼을 누르면 확인 대화상자가 나타나고, 확인을 선택하면 도서 목록 화면으로 이동합니다. 이후 브라우저 뒤로 가기 버튼을 눌러도 삭제된 도서의 상세 화면으로 되돌아가지 않는지 확인합니다.</li>
+<li>용량이 3MB를 초과하는 이미지나 <code>.gif</code> 확장자 파일을 표지로 선택하면 서버로 업로드 요청을 보내지 않고 즉시 안내 문구가 표시됩니다.</li>
+<li>2MB 이하의 유효한 PNG 이미지를 표지로 선택하면 업로드 완료 후 상세 화면에 새 표지가 바로 나타납니다.</li>
+<li>개발자 도구의 Network 탭에서 표지 업로드 요청을 선택해 Request Headers의 <code>Content-Type</code>에 멀티파트 경계값(<code>boundary=</code>)이 자동으로 포함되어 있는지, Payload 탭에 <code>file</code> 필드가 담겨 있는지 확인합니다.</li>
+<li>일반 텍스트 파일의 확장자만 <code>.png</code>로 변경해 업로드를 시도합니다. 브라우저의 확장자 기반 사전 검사는 통과하지만 백엔드의 실제 파일 내용 검증(백엔드 <a href="../../../fastapi-rest-api/s9/p31/s9-p31-01.html">S9-P31</a>)에서 거절되는지 확인합니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p30-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p30-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

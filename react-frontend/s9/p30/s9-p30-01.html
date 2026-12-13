@@ -21,9 +21,9 @@
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>30분</span><span>S9-P30-01</span></div>
 <h1>상세 화면에 삭제와 표지 업로드 추가</h1>
-<div class="goal"><p><strong>파트 목표</strong>되돌릴 수 없는 삭제를 안전하게 처리하고, 표지 파일을 미리 검사해 멀티파트로 업로드할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>되돌릴 수 없는 삭제 동작을 안전하게 처리하고, 표지 이미지 파일을 사전에 검사해 멀티파트 형식으로 업로드할 수 있습니다.</p></div>
 
-<p class="lead"><a href="../../s7/p24/s7-p24-01.html">S7-P24</a>의 상세 화면에 로그인한 사용자를 위한 동작 버튼(수정, 표지 올리기, 삭제)을 추가합니다. 파일 전체를 다음과 같이 바꿉니다.</p>
+<p class="lead"><a href="../../s7/p24/s7-p24-01.html">S7-P24</a>에서 작성한 도서 상세 화면에 로그인한 사용자를 위한 관리 버튼(수정, 표지 올리기, 삭제)을 추가합니다. <code>src/pages/BookDetailPage.jsx</code> 파일 전체를 다음과 같이 수정합니다.</p>
 <div class="codeblock"><span class="file">src/pages/BookDetailPage.jsx</span><pre><code>import { useEffect, useState } from &#x27;react&#x27;;
 import { Link, useNavigate, useParams } from &#x27;react-router&#x27;;
 import { deleteBook, getBook, uploadCover } from &#x27;../api/books&#x27;;
@@ -139,9 +139,9 @@ export default function BookDetailPage() {
     &lt;/section&gt;
   );
 }</code></pre></div>
-<p><strong>공통 실행 함수 <code>run</code>.</strong> 네 가지 동작 모두 &quot;처리 중 표시, 이전 메시지 지우기, 실행, 오류 표시, 처리 중 해제&quot;라는 같은 틀을 가지므로 하나의 함수로 묶었습니다.</p>
-<p><strong>삭제.</strong> 되돌릴 수 없는 동작이므로 <code>window.confirm</code>으로 한 번 더 확인합니다. 성공하면 204가 오며 본문이 없으므로, <code>deleteBook</code>은 응답 본문을 읽지 않습니다. 삭제 후에는 <code>navigate('/', { replace: true })</code>로 목록으로 이동합니다. <code>replace</code>를 쓰면 방문 기록에서 삭제된 도서의 상세 화면이 사라져, 뒤로 가기를 눌러 없는 도서를 다시 여는 일이 없습니다. 대여 기록이 있는 도서는 409 <code>BOOK_HAS_LOANS</code>로 거절됩니다.</p>
-<p><strong>표지 업로드.</strong> 파일 선택 칸은 <code>&lt;label&gt;</code> 안에 숨겨 버튼처럼 보이게 했습니다. 파일을 고르면 <code>precheckCover</code>가 백엔드와 같은 기준(확장자 <code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, 크기 2MB 이하, 빈 파일 금지)으로 먼저 검사합니다. 2MB 파일을 다 올린 뒤에 413을 받는 것보다 미리 알려 주는 편이 사용자와 서버 모두에게 낫습니다. 다만 확장자는 파일 이름일 뿐이라 얼마든지 속일 수 있으므로, 실제 파일 형식 검사는 백엔드의 몫입니다(백엔드 <a href="../../../fastapi-rest-api/s9/p31/s9-p31-01.html">S9-P31</a>). 업로드가 성공하면 응답으로 받은 도서 정보로 상태를 바꿔 새 표지가 바로 보이게 합니다. 처리가 끝나면 파일 칸의 값을 비워 같은 파일을 다시 고를 수 있게 합니다.</p>
+<p><strong>공통 비동기 실행 함수 <code>run</code>:</strong> 삭제나 표지 업로드 같은 비동기 작업은 모두 &quot;진행 상태 활성화 → 이전 안내 및 오류 메시지 초기화 → API 요청 실행 → 성공 알림 표시 또는 오류 기록 → 진행 상태 해제&quot;라는 동일한 흐름을 따르므로 <code>run</code> 헬퍼 함수로 추출해 중복을 없앴습니다.</p>
+<p><strong>안전한 도서 삭제 처리:</strong> 삭제는 한 번 실행하면 되돌릴 수 없으므로 <code>window.confirm</code> 대화상자로 사용자 의사를 다시 확인합니다. 삭제 API가 성공하면 응답 본문 없이 <code>204 No Content</code> 상태 코드가 반환되므로 <code>deleteBook</code> 함수는 본문을 파싱하지 않습니다. 삭제 완료 후에는 <code>navigate('/', { replace: true })</code>를 호출해 브라우저 히스토리의 현재 항목을 도서 목록 경로로 대체합니다. 이렇게 하면 사용자가 뒤로 가기 버튼을 눌러 이미 삭제된 도서의 상세 페이지로 되돌아가는 상황을 방지할 수 있습니다. 한편 대여 이력이 남아 있는 도서는 백엔드의 업무 규칙에 따라 <code>409</code>(<code>BOOK_HAS_LOANS</code>) 오류로 삭제가 거절됩니다.</p>
+<p><strong>사전 검증을 적용한 표지 이미지 업로드:</strong> 실제 <code>&lt;input type=&quot;file&quot;&gt;</code> 요소는 화면에서 숨기고 부모 <code>&lt;label&gt;</code>에 버튼 스타일을 입혀 일관된 UI를 구성했습니다. 사용자가 파일을 선택하면 <code>precheckCover</code> 함수가 백엔드와 동일한 기준(확장자 <code>.jpg</code>·<code>.jpeg</code>·<code>.png</code>, 최대 용량 2MB 이하, 0바이트 빈 파일 제외)으로 먼저 검사합니다. 대용량 파일을 네트워크로 전부 전송한 뒤 서버로부터 <code>413</code> 오류를 받는 것보다 브라우저에서 즉시 안내하는 편이 사용자 경험과 서버 자원 모두에 유리하기 때문입니다. 다만 파일 확장자는 사용자가 언제든 바꿀 수 있으므로 실제 파일 바이너리 형식 검증은 백엔드가 수행합니다(백엔드 <a href="../../../fastapi-rest-api/s9/p31/s9-p31-01.html">S9-P31</a>). 업로드가 완료되면 서버가 돌려준 최신 도서 객체로 <code>book</code> 상태를 갱신해 새 표지 이미지가 즉시 반영되도록 하며, 선택 직후 <code>event.target.value</code>를 비워 두어 동일한 파일을 다시 선택하더라도 <code>onChange</code> 이벤트가 정상적으로 발생하게 합니다.</p>
 
 
 </main>

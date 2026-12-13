@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>대여 요청에는 <code>book_id</code>만 보내고, 빌리는 사람은 백엔드가 토큰에서 알아냅니다.</li>
-<li>409 오류 코드마다 사용자가 할 일을 안내합니다.</li>
-<li>시간대 표시가 없는 UTC 시각은 <code>Z</code>를 붙여 해석해야 사용자의 시간대로 올바르게 표시됩니다.</li>
+<li>대여 요청 본문에는 <code>book_id</code>만 포함하며, 대여 요청자는 백엔드가 인증 토큰을 통해 직접 식별합니다.</li>
+<li>중복 대여나 권수 초과 같은 <code>409</code> 비즈니스 규칙 오류는 오류 코드별 원인에 맞춰 사용자가 취해야 할 후속 행동을 안내합니다.</li>
+<li>시간대 오프셋이 생략된 UTC 시각 문자열은 끝에 <code>Z</code>를 붙여 파싱해야 사용자의 현지 시간대로 정확히 변환해 표시할 수 있습니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="4"><p class="q">백엔드가 <code>&quot;2026-11-23T06:58:12&quot;</code>처럼 시간대 없는 UTC 시각을 보냈습니다. 그대로 <code>new Date()</code>로 표시하면 한국에서는 어떻게 되나요?</p><label><input type="radio" name="s9-p31-04-q1" value="1"> <span>1. 9시간 늦은 시각으로 표시된다.</span></label><label><input type="radio" name="s9-p31-04-q1" value="2"> <span>2. 오류가 난다.</span></label><label><input type="radio" name="s9-p31-04-q1" value="3"> <span>3. 정확히 표시된다.</span></label><label><input type="radio" name="s9-p31-04-q1" value="4"> <span>4. 9시간 이른 시각으로 표시된다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>시간대 표시가 없으면 현지 시각으로 해석되므로 실제(UTC+9)보다 9시간 이른 시각이 표시됩니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">대여 요청 본문에 <code>user_id</code>를 넣지 않는 이유는 무엇인가요?</p><label><input type="radio" name="s9-p31-04-q2" value="1"> <span>1. 사용자는 토큰으로 식별해야 하며, 본문의 값은 위조할 수 있어서</span></label><label><input type="radio" name="s9-p31-04-q2" value="2"> <span>2. user_id가 비밀번호라서</span></label><label><input type="radio" name="s9-p31-04-q2" value="3"> <span>3. CORS 사전 요청을 피하려고</span></label><label><input type="radio" name="s9-p31-04-q2" value="4"> <span>4. 백엔드가 숫자를 받지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>사용자를 식별하는 값을 요청 본문으로 받으면 다른 사람 이름으로 대여할 수 있습니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">백엔드가 <code>&quot;2026-11-23T06:58:12&quot;</code>처럼 시간대 없는 UTC 시각을 보냈습니다. 그대로 <code>new Date()</code>로 표시하면 한국에서는 어떻게 되나요?</p><label><input type="radio" name="s9-p31-04-q1" value="1"> <span>1. 9시간 늦은 시각으로 표시된다.</span></label><label><input type="radio" name="s9-p31-04-q1" value="2"> <span>2. 오류가 난다.</span></label><label><input type="radio" name="s9-p31-04-q1" value="3"> <span>3. 정확히 표시된다.</span></label><label><input type="radio" name="s9-p31-04-q1" value="4"> <span>4. 9시간 이른 시각으로 표시된다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>ISO 문자열에 시간대 표기가 없으면 브라우저가 현지 시각(KST)으로 그대로 해석하므로, 실제 시각(UTC+9)보다 9시간 이른 시각으로 잘못 표시됩니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">대여 요청 본문에 <code>user_id</code>를 넣지 않는 이유는 무엇인가요?</p><label><input type="radio" name="s9-p31-04-q2" value="1"> <span>1. 사용자는 토큰으로 식별해야 하며, 본문의 값은 위조할 수 있어서</span></label><label><input type="radio" name="s9-p31-04-q2" value="2"> <span>2. user_id가 비밀번호라서</span></label><label><input type="radio" name="s9-p31-04-q2" value="3"> <span>3. CORS 사전 요청을 피하려고</span></label><label><input type="radio" name="s9-p31-04-q2" value="4"> <span>4. 백엔드가 숫자를 받지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>클라이언트가 전송하는 요청 본문은 사용자가 임의로 변조할 수 있으므로, 사용자 식별은 반드시 서버가 검증한 인증 토큰을 기준으로 처리해야 합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s9-p31-03.html"><span class="dir">이전</span>S9-P31-03 내 대여 화면</a>
