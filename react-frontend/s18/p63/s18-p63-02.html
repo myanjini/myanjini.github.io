@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S18-P63-02</span></div>
 <h1>AWS 자원 정리</h1>
 
-<p class="lead">실습이 끝나면 비용과 보안 위험을 줄이기 위해 만든 자원을 지웁니다. 계속 운영할 계획이라면 이 단계를 건너뛰되, 공개 버킷은 CloudFront와 OAC 구성으로 바꾸는 것을 권합니다.</p>
+<p class="lead">실습을 모두 마쳤다면 불필요한 클라우드 비용과 보안 노출 위험을 없애기 위해 생성한 AWS 자원을 삭제합니다. 서비스를 계속 운영할 계획이라면 삭제 단계를 건너뛰되, 퍼블릭 S3 버킷은 비공개로 전환한 뒤 CloudFront와 OAC 구성을 적용해 운영하는 것을 권장합니다.</p>
 <div class="codeblock term"><pre><code>export BUCKET=react-frontend-hong-1234
 
 # 1) 버킷의 파일과 버킷 삭제 (되돌릴 수 없습니다)
@@ -32,14 +32,14 @@ aws s3 rb &quot;s3://$BUCKET&quot;
 # 2) 배포 역할 삭제
 aws iam delete-role-policy --role-name react-frontend-deploy --policy-name s3-deploy
 aws iam delete-role --role-name react-frontend-deploy</code></pre></div>
-<p>OIDC 공급자는 다른 저장소에서도 쓸 수 있으므로, 더 이상 GitHub Actions로 AWS를 쓰지 않을 때만 지웁니다.</p>
+<p>GitHub OIDC ID 공급자는 AWS 계정 단위로 공유되어 다른 저장소의 배포 파이프라인에서도 함께 사용할 수 있으므로, 앞으로 GitHub Actions를 통해 AWS에 연동할 계획이 전혀 없을 때만 삭제합니다.</p>
 <div class="codeblock term"><pre><code>aws iam list-open-id-connect-providers
 aws iam delete-open-id-connect-provider --open-id-connect-provider-arn &lt;위에서 확인한 ARN&gt;</code></pre></div>
-<p>마지막으로 다음을 정리합니다.</p>
+<p>AWS 자원 삭제를 마친 뒤에는 연동된 설정과 로컬 환경도 함께 정리합니다.</p>
 <ol>
-<li>백엔드 <code>CORS_ORIGINS</code>에서 S3 웹사이트 주소를 지웁니다. 지운 주소는 다른 사람이 같은 이름의 버킷을 만들어 쓸 수 있으므로, 남겨 두면 그 사이트가 내 API를 교차 출처로 부를 수 있게 됩니다.</li>
-<li>GitHub 저장소의 <code>production</code> 환경 변수를 지우거나 Deploy 워크플로를 비활성화합니다(Actions &gt; Deploy &gt; &quot;Disable workflow&quot;).</li>
-<li>로컬의 Compose 환경은 <code>docker compose down</code>으로 정리합니다. 데이터까지 지우려면 <code>-v</code>를 붙입니다.</li>
+<li>백엔드 <code>CORS_ORIGINS</code> 설정에서 삭제한 S3 웹사이트 주소를 제거합니다. S3 버킷 이름은 전역 고유 네임스페이스를 사용하므로 버킷을 삭제하면 다른 사용자가 동일한 이름으로 버킷을 생성할 수 있으며, 허용 목록에 주소를 남겨 두면 해당 외부 사이트가 내 백엔드 API를 교차 출처로 호출할 위험이 생깁니다.</li>
+<li>GitHub 저장소의 Settings &gt; Environments에서 <code>production</code> 환경 변수를 삭제하거나, Actions &gt; Deploy 메뉴에서 &quot;Disable workflow&quot;를 눌러 자동 배포 워크플로를 비활성화합니다.</li>
+<li>로컬 개발 환경에서 실행 중이던 Docker Compose 컨테이너는 <code>docker compose down</code> 명령으로 종료합니다. 생성된 데이터베이스 볼륨 데이터까지 모두 초기화하려면 <code>-v</code> 옵션을 함께 지정합니다.</li>
 </ol>
 
 

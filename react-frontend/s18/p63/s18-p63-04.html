@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>회고로 설계와 구현의 차이, 배운 점, 다음 학습 주제를 기록합니다.</li>
-<li>실습이 끝나면 S3 버킷, IAM 역할, 필요하면 OIDC 공급자를 지우고, 백엔드 CORS 허용 목록에서 S3 주소를 뺍니다.</li>
-<li>단계별 완성 코드는 <code>pN-done</code> 브랜치로 남아 있어 언제든 돌아가 비교할 수 있습니다.</li>
+<li>회고를 통해 초기 설계와 실제 구현의 차이, 가장 도움이 된 학습 내용, 다음 확장 과제를 문서로 기록합니다.</li>
+<li>실습을 마친 뒤에는 S3 버킷과 배포용 IAM 역할을 삭제하고, 필요에 따라 OIDC 공급자를 정리하며 백엔드 CORS 허용 목록에서 S3 주소를 제거합니다.</li>
+<li>단계별 완성 코드는 저장소의 <code>pN-done</code> 브랜치로 보존되어 있으므로 언제든 돌아가 비교하며 복습할 수 있습니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="1"><p class="q">버킷을 지운 뒤 백엔드 <code>CORS_ORIGINS</code>에서 S3 주소도 지워야 하는 이유는 무엇인가요?</p><label><input type="radio" name="s18-p63-04-q1" value="1"> <span>1. 다른 사람이 같은 이름의 버킷을 만들면 그 사이트가 내 API를 교차 출처로 호출할 수 있어서</span></label><label><input type="radio" name="s18-p63-04-q1" value="2"> <span>2. S3 요금이 계속 나와서</span></label><label><input type="radio" name="s18-p63-04-q1" value="3"> <span>3. CI가 실패해서</span></label><label><input type="radio" name="s18-p63-04-q1" value="4"> <span>4. 백엔드가 시작하지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>CORS 허용 목록에는 지금 실제로 쓰는 출처만 남깁니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">OIDC 공급자를 배포 역할과 함께 바로 지우지 않아도 되는 이유는 무엇인가요?</p><label><input type="radio" name="s18-p63-04-q2" value="1"> <span>1. 비용이 가장 적어서</span></label><label><input type="radio" name="s18-p63-04-q2" value="2"> <span>2. 버킷 정책에 포함되어서</span></label><label><input type="radio" name="s18-p63-04-q2" value="3"> <span>3. 지울 수 없는 자원이라서</span></label><label><input type="radio" name="s18-p63-04-q2" value="4"> <span>4. 계정에 하나만 두고 여러 저장소의 역할이 함께 쓰기 때문에</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>공급자는 신뢰 관계일 뿐이고, 어떤 저장소가 무엇을 할지는 역할의 신뢰 정책이 정합니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">버킷을 지운 뒤 백엔드 <code>CORS_ORIGINS</code>에서 S3 주소도 지워야 하는 이유는 무엇인가요?</p><label><input type="radio" name="s18-p63-04-q1" value="1"> <span>1. 다른 사람이 같은 이름의 버킷을 만들면 그 사이트가 내 API를 교차 출처로 호출할 수 있어서</span></label><label><input type="radio" name="s18-p63-04-q1" value="2"> <span>2. S3 요금이 계속 나와서</span></label><label><input type="radio" name="s18-p63-04-q1" value="3"> <span>3. CI가 실패해서</span></label><label><input type="radio" name="s18-p63-04-q1" value="4"> <span>4. 백엔드가 시작하지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>더 이상 사용하지 않는 버킷 주소를 허용 목록에 남겨 두면 제삼자가 동일한 이름의 버킷을 선점해 API에 접근할 수 있으므로 현재 운영 중인 출처만 남깁니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">OIDC 공급자를 배포 역할과 함께 바로 지우지 않아도 되는 이유는 무엇인가요?</p><label><input type="radio" name="s18-p63-04-q2" value="1"> <span>1. 비용이 가장 적어서</span></label><label><input type="radio" name="s18-p63-04-q2" value="2"> <span>2. 버킷 정책에 포함되어서</span></label><label><input type="radio" name="s18-p63-04-q2" value="3"> <span>3. 지울 수 없는 자원이라서</span></label><label><input type="radio" name="s18-p63-04-q2" value="4"> <span>4. 계정에 하나만 두고 여러 저장소의 역할이 함께 쓰기 때문에</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>OIDC 공급자는 AWS 계정과 GitHub 간의 기본 신뢰 관계만 정의하며, 실제 권한 위임 여부는 각 IAM 역할의 신뢰 정책이 엄격하게 통제합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s18-p63-03.html"><span class="dir">이전</span>S18-P63-03 과정을 마치며</a>

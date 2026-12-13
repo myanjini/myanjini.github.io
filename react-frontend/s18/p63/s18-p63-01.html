@@ -21,22 +21,22 @@
 <main class="page">
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S18-P63-01</span></div>
 <h1>회고</h1>
-<div class="goal"><p><strong>파트 목표</strong>과정 전체를 돌아보고 확장 과제를 정하며, 실습에 만든 AWS 자원을 안전하게 정리할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>과정 전체를 돌아보고 다음 확장 과제를 정하며, 실습에 사용한 AWS 자원을 안전하게 정리할 수 있습니다.</p></div>
 
-<p class="lead">다음 질문에 답을 적어 <code>docs/mini-project.md</code>의 마지막에 &quot;회고&quot; 절로 추가합니다.</p>
+<p class="lead">프로젝트를 마무리하며 아래 네 가지 회고 질문에 대한 답변을 작성해 <code>docs/mini-project.md</code> 파일 끝에 &quot;회고&quot; 섹션으로 추가합니다.</p>
 <ol>
-<li>설계 문서와 실제 구현이 달라진 부분은 무엇이며, 왜 달라졌습니까?</li>
-<li>이 과정에서 배운 내용 중 미니 프로젝트에서 가장 도움이 된 것은 무엇입니까?</li>
-<li>다시 한다면 처음부터 다르게 할 것은 무엇입니까?</li>
-<li>다음으로 공부할 주제를 아래 확장 과제나 스스로 정한 주제에서 하나 고릅니다.</li>
+<li>초기 설계 문서와 실제 구현 결과 사이에서 달라진 부분은 무엇이며, 어떤 이유로 변경했습니까?</li>
+<li>이 과정에서 학습한 개념과 패턴 가운데 미니 프로젝트를 구현할 때 가장 큰 도움이 된 것은 무엇입니까?</li>
+<li>같은 프로젝트를 처음부터 다시 시작한다면 어떤 부분을 다르게 설계하거나 구현하겠습니까?</li>
+<li>앞으로 이어서 학습하고 구현할 주제를 아래 확장 과제 후보 또는 직접 정한 목표 중에서 하나 선택합니다.</li>
 </ol>
-<p>확장 과제 후보는 다음과 같습니다. 미니 프로젝트에서 고르지 않은 <a href="../../s17/p57/s17-p57-02.html">S17-P57-02</a>의 주제도 좋은 과제입니다.</p>
+<p>과정 이후 심화 학습으로 도전해 볼 만한 확장 과제 후보는 다음과 같습니다. 미니 프로젝트에서 선택하지 않았던 <a href="../../s17/p57/s17-p57-02.html">S17-P57-02</a>의 나머지 주제들도 좋은 연습 과제입니다.</p>
 <ol>
-<li><strong>HttpOnly 쿠키 기반 리프레시 토큰.</strong> 백엔드가 리프레시 토큰을 <code>HttpOnly; Secure; SameSite=Strict</code> 쿠키로 발급하고, <code>/auth/refresh</code>가 쿠키에서 토큰을 읽도록 바꿉니다. 프론트엔드는 <code>withCredentials</code>를 설정하고 <code>sessionStorage</code> 저장을 제거합니다. 백엔드 CORS의 <code>allow_credentials</code> 설정과 CSRF 대책을 함께 설계합니다(<a href="../../s12/p40/s12-p40-04.html">S12-P40-04</a>).</li>
-<li><strong>CloudFront로 운영 배포.</strong> S3 버킷을 비공개로 바꾸고 OAC로 CloudFront만 읽게 한 뒤, 인증서를 연결해 HTTPS로 서비스합니다. 응답 헤더 정책으로 <a href="../../s15/index.html">S15</a>의 보안 헤더를 적용하고, 배포 워크플로에 무효화 단계를 추가합니다(<a href="../../s16/p55/s16-p55-02.html">S16-P55-02</a>).</li>
-<li><strong>같은 출처 운영 구성.</strong> CloudFront에 <code>/api/*</code> 동작을 추가해 백엔드로 전달하고, <code>VITE_API_BASE_URL</code>을 <code>/api</code>로 되돌려 CORS 없이 동작하게 합니다.</li>
-<li><strong>통계 API와 Grafana.</strong> 백엔드에 도서, 대여 현황 통계 API를 추가해 대시보드에 업무 지표를 늘리고, 같은 데이터를 Grafana의 PostgreSQL 데이터 소스로 연결해 직접 만든 대시보드와 비교합니다.</li>
-<li><strong>미리보기 배포.</strong> 풀 리퀘스트마다 별도 경로나 버킷에 미리보기를 배포하고, 풀 리퀘스트에 주소를 남기는 워크플로를 만듭니다.</li>
+<li><strong>HttpOnly 쿠키 기반 리프레시 토큰 전환:</strong> 백엔드가 리프레시 토큰을 <code>HttpOnly; Secure; SameSite=Strict</code> 속성의 쿠키로 발급하고, <code>/auth/refresh</code> 엔드포인트가 요청 쿠키에서 토큰을 읽도록 수정합니다. 프론트엔드는 axios에 <code>withCredentials</code> 옵션을 활성화하고 <code>sessionStorage</code> 저장 코드를 제거하며, 백엔드 CORS의 <code>allow_credentials</code> 설정과 CSRF 방어 대책을 함께 설계합니다(<a href="../../s12/p40/s12-p40-04.html">S12-P40-04</a>).</li>
+<li><strong>CloudFront를 결합한 HTTPS 운영 배포:</strong> S3 버킷을 비공개로 전환하고 원본 액세스 제어(OAC)를 통해 CloudFront 배포만 버킷 객체를 읽도록 구성한 뒤, ACM 인증서를 연결해 HTTPS로 서비스합니다. CloudFront 응답 헤더 정책으로 <a href="../../s15/index.html">S15</a>에서 다룬 보안 헤더를 적용하고, GitHub Actions 배포 워크플로에 캐시 무효화 단계를 추가합니다(<a href="../../s16/p55/s16-p55-02.html">S16-P55-02</a>).</li>
+<li><strong>단일 출처 기반 운영 아키텍처 구성:</strong> CloudFront에 <code>/api/*</code> 경로 패턴 동작을 추가해 API 요청을 백엔드 서버로 라우팅하고, 프론트엔드의 <code>VITE_API_BASE_URL</code>을 상대 경로 <code>/api</code>로 되돌려 별도의 CORS 설정 없이도 안전하게 통신하도록 구성합니다.</li>
+<li><strong>통계 API 확장과 Grafana 대시보드 연동:</strong> 백엔드에 도서 및 대여 현황 집계용 통계 API를 새로 추가해 관제 대시보드의 업무 지표를 확장하고, 동일한 PostgreSQL 데이터베이스를 Grafana 데이터 소스로 연결해 직접 구현한 React 대시보드와 비교 분석합니다.</li>
+<li><strong>풀 리퀘스트별 미리보기 환경 자동 배포:</strong> 풀 리퀘스트가 생성되거나 갱신될 때마다 독립된 경로 또는 임시 버킷에 미리보기 빌드를 배포하고, 해당 미리보기 접속 주소를 풀 리퀘스트 코멘트로 자동 등록하는 GitHub Actions 워크플로를 구축합니다.</li>
 </ol>
 
 

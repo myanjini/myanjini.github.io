@@ -23,9 +23,9 @@
 <h1>병합, 배포, 문제 해결</h1>
 
 <ol>
-<li>점검을 마친 풀 리퀘스트를 main에 병합합니다.</li>
-<li>Actions 탭에서 Deploy 워크플로가 끝나면 요약의 사이트 주소로 접속해 미니 프로젝트 기능을 시연 순서대로 확인합니다.</li>
-<li>문제가 생기면 아래 표에서 증상을 찾아 원인을 좁힙니다.</li>
+<li>점검표를 모두 확인한 풀 리퀘스트를 <code>main</code> 브랜치에 병합합니다.</li>
+<li>GitHub Actions 탭에서 Deploy 워크플로 실행이 완료되면 실행 요약에 표시된 S3 웹사이트 주소로 접속해 미니 프로젝트 기능이 시연 시나리오대로 동작하는지 검증합니다.</li>
+<li>동작이나 배포 과정에서 예상치 못한 오류가 발생하면 아래 문제 해결 표에서 관찰된 증상을 찾아 원인을 좁혀 나갑니다.</li>
 </ol>
 <div class="table-wrap"><table>
 <thead>
@@ -37,68 +37,68 @@
 </thead>
 <tbody>
 <tr>
-<td>Console에 &quot;blocked by CORS policy&quot;</td>
-<td>백엔드 <code>CORS_ORIGINS</code>에 현재 출처가 없음</td>
-<td>주소창의 출처(<code>localhost</code>인지 <code>127.0.0.1</code>인지, 포트)를 확인하고 백엔드에 등록 (<a href="../../s5/index.html">S5</a>)</td>
+<td>Console에 &quot;blocked by CORS policy&quot; 오류 출력</td>
+<td>백엔드 <code>CORS_ORIGINS</code>에 현재 접속 출처가 등록되어 있지 않음</td>
+<td>브라우저 주소창의 출처(<code>localhost</code> 여부, <code>127.0.0.1</code> 여부, 포트 번호)를 확인해 백엔드 설정에 등록 (<a href="../../s5/index.html">S5</a>)</td>
 </tr>
 <tr>
-<td>화면에 &quot;서버에 연결할 수 없습니다.&quot;</td>
-<td>백엔드 중지, 주소 오류, CORS 차단</td>
-<td><code>curl http://127.0.0.1:8000/health</code>, <code>.env.development</code>의 주소, Console의 CORS 메시지 (<a href="../../s6/index.html">S6</a>)</td>
+<td>화면에 &quot;서버에 연결할 수 없습니다.&quot; 메시지 표시</td>
+<td>백엔드 서버 중지, API 주소 설정 오류, CORS 차단</td>
+<td><code>curl http://127.0.0.1:8000/health</code> 응답 여부, <code>.env.development</code>의 주소, Console의 CORS 메시지 확인 (<a href="../../s6/index.html">S6</a>)</td>
 </tr>
 <tr>
-<td>환경 변수를 바꿨는데 반영되지 않음</td>
-<td>개발 서버가 시작할 때만 읽음</td>
-<td>개발 서버 재시작, 운영은 이미지 재빌드 (<a href="../../s6/index.html">S6</a>, <a href="../../s15/index.html">S15</a>)</td>
+<td>환경 변수 값을 수정했는데 화면에 반영되지 않음</td>
+<td>개발 서버가 시작할 때 한 번만 환경 변수를 읽어 들임</td>
+<td>개발 서버 재시작, 운영 환경은 컨테이너 이미지 재빌드 (<a href="../../s6/index.html">S6</a>, <a href="../../s15/index.html">S15</a>)</td>
 </tr>
 <tr>
-<td>로그인 요청이 422</td>
-<td>JSON으로 보냄</td>
-<td><code>URLSearchParams</code>로 폼 형식 전송 (<a href="../../s6/index.html">S6</a>, <a href="../../s8/index.html">S8</a>)</td>
+<td>로그인 요청이 422 오류를 반환</td>
+<td>폼 형식 대신 JSON 본문으로 전송함</td>
+<td><code>URLSearchParams</code>로 인코딩해 폼 형식으로 전송 (<a href="../../s6/index.html">S6</a>, <a href="../../s8/index.html">S8</a>)</td>
 </tr>
 <tr>
-<td>표지 업로드가 422</td>
-<td><code>Content-Type</code>을 직접 지정, 필드 이름이 <code>file</code>이 아님</td>
-<td><code>FormData</code>를 그대로 넘기고 필드 이름 확인 (<a href="../../s6/index.html">S6</a>, <a href="../../s9/index.html">S9</a>)</td>
+<td>표지 이미지 업로드가 422 오류를 반환</td>
+<td><code>Content-Type</code> 헤더를 수동으로 지정했거나 폼 필드 이름이 <code>file</code>이 아님</td>
+<td><code>FormData</code> 객체를 그대로 전달하고 백엔드가 요구하는 필드 이름 확인 (<a href="../../s6/index.html">S6</a>, <a href="../../s9/index.html">S9</a>)</td>
 </tr>
 <tr>
-<td>새로고침하면 로그아웃됨</td>
-<td>리프레시 토큰 미저장, 재발급 실패</td>
-<td>Session Storage 값과 <code>refresh</code> 요청 결과 확인 (<a href="../../s8/index.html">S8</a>)</td>
+<td>페이지를 새로고침하면 로그아웃 상태가 됨</td>
+<td>리프레시 토큰이 저장되지 않았거나 재발급 요청이 실패함</td>
+<td>Session Storage 저장 값과 네트워크 탭의 <code>refresh</code> 요청 응답 확인 (<a href="../../s8/index.html">S8</a>)</td>
 </tr>
 <tr>
-<td>재발급 요청이 계속 반복됨</td>
-<td>재발급 요청이 인터셉터를 거침, 재시도 표시 누락</td>
-<td>기본 <code>axios</code>로 재발급, <code>_retried</code> 확인 (<a href="../../s8/index.html">S8</a>)</td>
+<td>토큰 재발급 요청이 무한 반복됨</td>
+<td>재발급 요청 자체가 응답 인터셉터를 다시 거치거나 재시도 플래그가 누락됨</td>
+<td>인터셉터가 없는 기본 <code>axios</code> 인스턴스로 재발급 요청을 보내고 <code>_retried</code> 플래그 처리 확인 (<a href="../../s8/index.html">S8</a>)</td>
 </tr>
 <tr>
-<td>개발 중 같은 요청이 두 번 보임</td>
-<td><code>StrictMode</code>의 의도된 동작</td>
-<td>첫 요청이 취소되는지 확인 (<a href="../../s3/index.html">S3</a>, <a href="../../s6/index.html">S6</a>)</td>
+<td>개발 환경에서 같은 API 요청이 두 번 전송됨</td>
+<td>React <code>StrictMode</code>의 의도된 이중 실행 동작</td>
+<td>첫 번째 요청이 정리 함수에 의해 정상 취소되는지 확인 (<a href="../../s3/index.html">S3</a>, <a href="../../s6/index.html">S6</a>)</td>
 </tr>
 <tr>
-<td>목록에 이전 검색 결과가 잠깐 덮어씀</td>
-<td>이전 요청 미취소</td>
-<td>이펙트 정리 함수에서 <code>abort()</code> (<a href="../../s6/index.html">S6</a>)</td>
+<td>목록 화면에 이전 검색어의 응답 결과가 뒤늦게 덮어씀</td>
+<td>새 요청을 보낼 때 이전 비동기 요청을 취소하지 않음</td>
+<td>이펙트 정리 함수에서 <code>AbortController</code>의 <code>abort()</code> 호출 (<a href="../../s6/index.html">S6</a>)</td>
 </tr>
 <tr>
-<td>대여 시각이 9시간 어긋남</td>
-<td>시간대 없는 UTC 문자열</td>
-<td><code>Z</code>를 붙여 해석 (<a href="../../s9/index.html">S9</a>)</td>
+<td>대여 시각이 실제보다 9시간 어긋나 표시됨</td>
+<td>시간대 표시(<code>Z</code>)가 빠진 UTC 날짜 문자열을 로컬 시각으로 해석함</td>
+<td>문자열 끝에 <code>Z</code>를 붙여 UTC 기준으로 파싱 (<a href="../../s9/index.html">S9</a>)</td>
 </tr>
 <tr>
-<td>차트가 그려지지 않거나 높이가 0</td>
-<td><code>ResponsiveContainer</code>의 부모 크기 없음</td>
-<td><code>height</code> 지정, 부모 요소의 너비 확인 (<a href="../../s13/index.html">S13</a>)</td>
+<td>차트가 그려지지 않거나 높이가 0으로 표시됨</td>
+<td><code>ResponsiveContainer</code>를 감싸는 부모 요소의 높이 크기가 지정되지 않음</td>
+<td>명시적인 <code>height</code> 값을 지정하고 부모 요소의 너비 확보 (<a href="../../s13/index.html">S13</a>)</td>
 </tr>
 <tr>
-<td>운영에서 새로고침하면 404</td>
-<td>SPA 대체 응답 누락</td>
-<td><code>try_files ... /index.html</code> (<a href="../../s15/index.html">S15</a>)</td>
+<td>운영 환경 하위 경로에서 새로고침하면 404 오류 발생</td>
+<td>Nginx 설정에 SPA 대체 응답 경로가 누락됨</td>
+<td>Nginx 설정에 <code>try_files ... /index.html</code> 지시문 추가 (<a href="../../s15/index.html">S15</a>)</td>
 </tr>
 </tbody>
 </table></div>
-<p>배포 단계에서 자주 만나는 문제는 다음과 같습니다.</p>
+<p>S3 자동 배포 단계에서 자주 겪는 오류 유형은 다음과 같습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -109,34 +109,34 @@
 </thead>
 <tbody>
 <tr>
-<td>AWS 인증 스텝이 <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code></td>
-<td>신뢰 정책의 저장소, 환경 이름 불일치, <code>id-token: write</code> 누락</td>
-<td>신뢰 정책의 <code>sub</code> 값과 워크플로의 <code>environment</code>, 저장소 이름 비교 (<a href="../../s16/p56/s16-p56-01.html">S16-P56</a>)</td>
+<td>AWS 인증 스텝이 <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code> 오류로 실패</td>
+<td>IAM 신뢰 정책의 저장소 또는 환경 이름 불일치, 워크플로의 <code>id-token: write</code> 권한 누락</td>
+<td>신뢰 정책의 <code>sub</code> 조건과 워크플로의 <code>environment</code>, 저장소 경로를 대조해 확인 (<a href="../../s16/p56/s16-p56-01.html">S16-P56</a>)</td>
 </tr>
 <tr>
-<td><code>aws s3 sync</code>가 <code>AccessDenied</code></td>
-<td>역할 권한 정책의 버킷 이름 오류</td>
-<td>권한 정책의 <code>Resource</code>와 <code>S3_BUCKET</code> 변수 비교</td>
+<td><code>aws s3 sync</code> 단계가 <code>AccessDenied</code> 오류로 실패</td>
+<td>IAM 역할 권한 정책에 지정된 버킷 이름 오탈자</td>
+<td>권한 정책의 <code>Resource</code> ARN과 GitHub <code>S3_BUCKET</code> 변수 값 비교</td>
 </tr>
 <tr>
-<td>웹사이트 주소가 403 Forbidden</td>
-<td>버킷 정책 없음 또는 퍼블릭 액세스 차단 켜짐</td>
-<td>버킷 정책과 퍼블릭 액세스 차단 설정 확인 (<a href="../../s16/p55/s16-p55-01.html">S16-P55</a>)</td>
+<td>S3 웹사이트 주소 접속 시 403 Forbidden 오류 발생</td>
+<td>퍼블릭 읽기 버킷 정책 미설정 또는 퍼블릭 액세스 차단 활성화</td>
+<td>S3 버킷 정책의 <code>s3:GetObject</code> 허용 여부와 퍼블릭 액세스 차단 해제 상태 확인 (<a href="../../s16/p55/s16-p55-01.html">S16-P55</a>)</td>
 </tr>
 <tr>
-<td>배포했는데 예전 화면이 보임</td>
-<td><code>index.html</code>이 캐시됨</td>
-<td>업로드 명령의 <code>--cache-control &quot;no-cache&quot;</code> 확인, 강력 새로고침</td>
+<td>새 버전을 배포했는데 브라우저에 이전 화면이 계속 보임</td>
+<td><code>index.html</code> 파일이 브라우저에 캐시됨</td>
+<td>업로드 명령의 <code>--cache-control &quot;no-cache&quot;</code> 옵션 적용 여부를 확인하고 브라우저 강력 새로고침 실행</td>
 </tr>
 <tr>
-<td>화면은 뜨는데 API 요청이 <code>/api/...</code>로 나감</td>
-<td><code>VITE_API_BASE_URL</code> 변수 미등록</td>
-<td><code>production</code> 환경 변수 확인 후 다시 배포</td>
+<td>화면은 열리지만 API 요청이 S3 주소의 <code>/api/...</code> 경로로 전송됨</td>
+<td>GitHub 환경 변수에 <code>VITE_API_BASE_URL</code>이 등록되지 않음</td>
+<td><code>production</code> 환경의 <code>VITE_API_BASE_URL</code> 변수 등록 후 배포 워크플로 재실행</td>
 </tr>
 <tr>
-<td>배포 후 CORS 오류</td>
-<td>백엔드 <code>CORS_ORIGINS</code>에 S3 주소 없음, 주소 끝 <code>/</code></td>
-<td>오류 메시지의 출처와 등록 값을 글자 그대로 비교</td>
+<td>배포 후 API 호출 시 CORS 오류 발생</td>
+<td>백엔드 <code>CORS_ORIGINS</code>에 S3 웹사이트 주소가 없거나 주소 끝에 <code>/</code>가 붙음</td>
+<td>브라우저 오류 메시지에 찍힌 출처 문자열과 백엔드 설정 값을 한 글자씩 대조</td>
 </tr>
 </tbody>
 </table></div>
