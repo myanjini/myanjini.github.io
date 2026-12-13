@@ -22,9 +22,9 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>30분</span><span>S10-P34-02</span></div>
 <h1>목록과 상세를 useQuery로 바꾸기</h1>
 
-<p class="lead">TanStack Query를 설치합니다.</p>
+<p class="lead">먼저 프로젝트에 TanStack Query 패키지를 설치합니다.</p>
 <div class="codeblock term"><pre><code>npm install @tanstack/react-query</code></pre></div>
-<p>앱 전체가 함께 쓸 캐시(<code>QueryClient</code>)를 만들고, <code>main.jsx</code>에서 앱을 <code>QueryClientProvider</code>로 감쌉니다.</p>
+<p>애플리케이션 전체가 공유할 캐시 저장소(<code>QueryClient</code>)를 생성하고, <code>main.jsx</code>에서 최상위 컴포넌트를 <code>QueryClientProvider</code>로 감싸 제공합니다.</p>
 <div class="codeblock"><span class="file">src/queryClient.js</span><pre><code>import { QueryClient } from &#x27;@tanstack/react-query&#x27;;
 
 // 앱 전체가 함께 쓰는 서버 상태 캐시입니다.
@@ -58,7 +58,7 @@ createRoot(document.getElementById(&#x27;root&#x27;)).render(
     &lt;/QueryClientProvider&gt;
   &lt;/StrictMode&gt;,
 );</code></pre></div>
-<p>목록 화면의 <code>useAsync</code>를 <code>useQuery</code>로 바꿉니다. 조건을 쿼리 키에 넣으면 조건이 바뀔 때 키가 바뀌어 새로 불러오고, 이전 조건으로 돌아오면 캐시에서 바로 보여 줍니다.</p>
+<p>이제 도서 목록 화면의 <code>useAsync</code> 호출을 <code>useQuery</code>로 전환합니다. 검색·정렬·페이지 조건 객체를 <code>queryKey</code> 배열에 포함하면 조건이 바뀔 때마다 새로운 쿼리 키로 인식해 서버에서 데이터를 새로 가져오고, 이미 조회했던 조건으로 되돌아오면 캐시된 결과를 즉시 화면에 표시합니다.</p>
 <div class="codeblock"><span class="file">src/pages/BookListPage.jsx</span><pre><code>import { useState } from &#x27;react&#x27;;
 import { keepPreviousData, useQuery } from &#x27;@tanstack/react-query&#x27;;
 import { Link, useSearchParams } from &#x27;react-router&#x27;;
@@ -182,7 +182,7 @@ export default function BookListPage() {
     &lt;/section&gt;
   );
 }</code></pre></div>
-<p>상세 화면도 바꿉니다. 표지 업로드 응답으로 최신 도서 정보를 받으므로, 다시 요청하는 대신 <code>setQueryData</code>로 캐시를 바로 바꿉니다.</p>
+<p>도서 상세 화면 역시 <code>useQuery</code>로 전환합니다. 표지 이미지 업로드 API는 응답 본문으로 갱신된 최신 도서 객체를 바로 반환하므로, 서버에 상세 정보를 다시 요청하는 대신 <code>queryClient.setQueryData</code>를 호출해 캐시를 즉시 덮어씁니다.</p>
 <div class="codeblock"><pre><code>const queryClient = useQueryClient();
 const { data: book, error: loadError } = useQuery({
   queryKey: [&#x27;books&#x27;, &#x27;detail&#x27;, bookId],
@@ -190,15 +190,15 @@ const { data: book, error: loadError } = useQuery({
 });
 // 표지 업로드 성공 후
 queryClient.setQueryData([&#x27;books&#x27;, &#x27;detail&#x27;, bookId], updated);</code></pre></div>
-<p>확인할 내용은 다음과 같습니다.</p>
+<p>구현을 마친 뒤 브라우저에서 다음 동작을 확인합니다.</p>
 <ol>
-<li>목록에서 2쪽으로 갔다가 1쪽으로 돌아오면 Network 탭에 요청이 없습니다. 30초 안에는 캐시를 씁니다.</li>
-<li>페이지를 넘기는 동안 표가 사라지지 않고 이전 목록이 보이다가 바뀝니다(<code>placeholderData</code>).</li>
-<li>상세 화면에서 목록으로 돌아올 때 다시 요청하지 않습니다.</li>
-<li>저자 목록(<code>['authors']</code>)은 한 번만 요청됩니다. 다음 파트에서 수정 화면도 같은 키를 쓰면 이 캐시를 함께 씁니다.</li>
-<li>백엔드를 멈춘 상태에서 목록을 열면 연결 실패는 한 번 재시도한 뒤 오류를 보여 줍니다. 4xx 오류(예: <code>/?sort=title</code>)는 재시도 없이 바로 보여 줍니다.</li>
+<li>목록 화면에서 2페이지로 이동했다가 다시 1페이지로 돌아오면 개발자 도구 Network 탭에 새로운 요청이 발생하지 않습니다. 설정된 <code>staleTime</code>(30초) 이내에는 캐시된 데이터를 그대로 사용합니다.</li>
+<li>다음 페이지를 불러오는 동안에도 기존 표가 사라지지 않고 유지되다가 응답이 도착하면 자연스럽게 새 목록으로 교체됩니다(<code>placeholderData</code>).</li>
+<li>상세 화면을 조회한 뒤 목록 화면으로 돌아와도 이미 캐시된 목록 데이터를 재사용하므로 불필요한 재요청이 발생하지 않습니다.</li>
+<li>저자 목록(<code>['authors']</code>)은 최초 한 번만 요청됩니다. 이후 도서 등록·수정 화면에서도 동일한 쿼리 키를 사용하면 이미 캐시된 저자 목록을 공유합니다.</li>
+<li>백엔드 서버를 중지한 상태에서 목록 화면을 열면 네트워크 연결 실패에 대해 1회 재시도를 수행한 뒤 오류 메시지를 표시합니다. 반면 <code>4xx</code> 클라이언트 오류(예: <code>/?sort=title</code>)는 재시도 없이 즉시 오류 화면을 보여 줍니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p34-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p34-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

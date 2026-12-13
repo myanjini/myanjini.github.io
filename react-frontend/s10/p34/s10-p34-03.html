@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>서버 상태는 서버에 원본이 있는 사본이므로 캐시, 중복 제거, 신선도 관리가 필요합니다.</li>
-<li><code>useQuery</code>는 쿼리 키로 캐시를 구분하고, 조건을 키에 넣으면 조건별로 따로 캐시됩니다.</li>
-<li>응답으로 최신 데이터를 받았다면 <code>setQueryData</code>로 캐시를 바로 바꿀 수 있습니다.</li>
+<li>서버 상태는 원본 데이터가 서버에 존재하는 특정 시점의 사본이므로 캐싱, 중복 요청 제거, 신선도 관리가 필수적입니다.</li>
+<li><code>useQuery</code>는 쿼리 키 배열로 캐시를 식별하며, 검색이나 정렬 조건을 키에 포함하면 조건별로 독립된 캐시가 관리됩니다.</li>
+<li>변경 API 응답으로 최신 엔티티 데이터를 직접 돌려받았다면 별도의 재요청 없이 <code>setQueryData</code>로 캐시를 즉시 갱신할 수 있습니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="3"><p class="q">목록 화면의 쿼리 키에 검색 조건을 넣는 이유는 무엇인가요?</p><label><input type="radio" name="s10-p34-03-q1" value="1"> <span>1. URL을 자동으로 바꾸려고</span></label><label><input type="radio" name="s10-p34-03-q1" value="2"> <span>2. 백엔드로 키가 전송되어서</span></label><label><input type="radio" name="s10-p34-03-q1" value="3"> <span>3. 조건마다 캐시를 따로 두고, 조건이 바뀌면 새로 불러오게 하려고</span></label><label><input type="radio" name="s10-p34-03-q1" value="4"> <span>4. 쿼리 키가 길수록 빨라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>같은 키는 같은 데이터입니다. 조건이 다르면 다른 키여야 합니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">4xx 오류를 재시도하지 않도록 설정한 이유는 무엇인가요?</p><label><input type="radio" name="s10-p34-03-q2" value="1"> <span>1. 요청 자체의 문제라 다시 보내도 결과가 같아서</span></label><label><input type="radio" name="s10-p34-03-q2" value="2"> <span>2. TanStack Query가 4xx를 지원하지 않아서</span></label><label><input type="radio" name="s10-p34-03-q2" value="3"> <span>3. 재시도하면 CORS 오류가 나서</span></label><label><input type="radio" name="s10-p34-03-q2" value="4"> <span>4. 4xx는 서버 장애라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>404나 422는 다시 보내도 같은 결과입니다. 일시적인 장애(연결 실패, 5xx)만 재시도합니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">목록 화면의 쿼리 키에 검색 조건을 넣는 이유는 무엇인가요?</p><label><input type="radio" name="s10-p34-03-q1" value="1"> <span>1. URL을 자동으로 바꾸려고</span></label><label><input type="radio" name="s10-p34-03-q1" value="2"> <span>2. 백엔드로 키가 전송되어서</span></label><label><input type="radio" name="s10-p34-03-q1" value="3"> <span>3. 조건마다 캐시를 따로 두고, 조건이 바뀌면 새로 불러오게 하려고</span></label><label><input type="radio" name="s10-p34-03-q1" value="4"> <span>4. 쿼리 키가 길수록 빨라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>동일한 쿼리 키는 동일한 캐시 데이터를 가리키므로, 조회 조건이 다르면 서로 다른 쿼리 키로 구분해 캐싱하고 재조회해야 합니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">4xx 오류를 재시도하지 않도록 설정한 이유는 무엇인가요?</p><label><input type="radio" name="s10-p34-03-q2" value="1"> <span>1. 요청 자체의 문제라 다시 보내도 결과가 같아서</span></label><label><input type="radio" name="s10-p34-03-q2" value="2"> <span>2. TanStack Query가 4xx를 지원하지 않아서</span></label><label><input type="radio" name="s10-p34-03-q2" value="3"> <span>3. 재시도하면 CORS 오류가 나서</span></label><label><input type="radio" name="s10-p34-03-q2" value="4"> <span>4. 4xx는 서버 장애라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>404</code>나 <code>422</code> 같은 클라이언트 오류는 요청 자체에 문제가 있어 동일한 요청을 다시 보내도 같은 실패 응답이 돌아오므로, 네트워크 연결 실패나 <code>5xx</code> 서버 장애 같은 일시적 오류만 재시도합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s10-p34-02.html"><span class="dir">이전</span>S10-P34-02 목록과 상세를 useQuery로 바꾸기</a>

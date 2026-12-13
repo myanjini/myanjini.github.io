@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>35분</span><span>S10-P35-02</span></div>
 <h1>대여, 반납, 삭제, 저장을 useMutation으로</h1>
 
-<p class="lead">상세 화면의 동작 세 가지(대여, 삭제, 표지 업로드)를 <code>useMutation</code>으로 바꿉니다. 표지 파일 검사 함수는 이 파일에서 내보내도록 했습니다(<a href="../../s12/p42/s12-p42-01.html">S12-P42</a>에서 별도 파일로 옮깁니다).</p>
+<p class="lead">도서 상세 화면의 세 가지 쓰기 동작(대여, 삭제, 표지 업로드)을 모두 <code>useMutation</code>으로 전환합니다. 이때 표지 파일 사전 검증 함수인 <code>precheckCover</code>는 이후 테스트에서도 재사용할 수 있도록 <code>export</code>로 내보냅니다(<a href="../../s12/p42/s12-p42-01.html">S12-P42</a>에서 별도 유틸리티 모듈로 분리합니다).</p>
 <div class="codeblock"><span class="file">src/pages/BookDetailPage.jsx</span><pre><code>import { useState } from &#x27;react&#x27;;
 import { Link, useNavigate, useParams } from &#x27;react-router&#x27;;
 import { useMutation, useQuery, useQueryClient } from &#x27;@tanstack/react-query&#x27;;
@@ -153,7 +153,7 @@ export default function BookDetailPage() {
     &lt;/section&gt;
   );
 }</code></pre></div>
-<p>내 대여 화면은 조회를 <code>useQuery</code>로, 반납을 <code>useMutation</code>으로 바꿉니다. 반납에 성공하면 <code>['loans']</code> 캐시를 무효화해 목록을 다시 불러옵니다.</p>
+<p>내 대여 화면에서는 대여 목록 조회를 <code>useQuery</code>로, 도서 반납 요청을 <code>useMutation</code>으로 변경합니다. 반납이 완료되면 <code>['loans']</code> 쿼리 키를 무효화해 대여 목록과 반납 시각이 자동으로 최신화되도록 처리합니다.</p>
 <div class="codeblock"><span class="file">src/pages/MyLoansPage.jsx</span><pre><code>import { useMutation, useQuery, useQueryClient } from &#x27;@tanstack/react-query&#x27;;
 import { Link } from &#x27;react-router&#x27;;
 import { listMyLoans, returnLoan } from &#x27;../api/loans&#x27;;
@@ -214,14 +214,14 @@ export default function MyLoansPage() {
     &lt;/section&gt;
   );
 }</code></pre></div>
-<p>등록, 수정 화면은 저장에 성공하면 <code>['books']</code> 전체를, 저자를 추가하면 <code>['authors']</code>를 무효화합니다. 바뀌는 곳은 다음과 같습니다.</p>
+<p>도서 등록·수정 화면(<code>BookFormPage.jsx</code>)에서는 도서 저장이 성공하면 <code>['books']</code> 계층 전체를 무효화해 목록과 상세 캐시를 모두 갱신하고, 관리자가 새 저자를 추가한 경우에는 <code>['authors']</code> 캐시를 무효화합니다. 수정되는 핵심 부분은 다음과 같습니다.</p>
 <div class="codeblock"><pre><code>const queryClient = useQueryClient();
 // 저장 성공 후
 queryClient.invalidateQueries({ queryKey: [&#x27;books&#x27;] });
 navigate(`/books/${saved.id}`);
 // 저자 추가 성공 후
 queryClient.invalidateQueries({ queryKey: [&#x27;authors&#x27;] });</code></pre></div>
-<p>마지막으로 <code>AuthProvider</code>의 로그아웃과 재발급 실패 처리에서 캐시를 비웁니다.</p>
+<p>마지막으로 <code>AuthProvider</code>에서 사용자가 로그아웃하거나 토큰 재발급에 실패해 인증이 만료될 때 <code>queryClient.clear()</code>를 호출해 캐시 전체를 초기화합니다.</p>
 <div class="codeblock"><span class="file">src/auth/AuthProvider.jsx</span><pre><code>import { useCallback, useEffect, useMemo, useState } from &#x27;react&#x27;;
 import { useQueryClient } from &#x27;@tanstack/react-query&#x27;;
 import * as authApi from &#x27;../api/auth&#x27;;
@@ -287,15 +287,15 @@ export default function AuthProvider({ children }) {
 
   return &lt;AuthContext.Provider value={value}&gt;{children}&lt;/AuthContext.Provider&gt;;
 }</code></pre></div>
-<p>이제 <code>useAsync</code>를 쓰는 곳이 없으므로 <code>src/hooks/useAsync.js</code>를 지웁니다.</p>
-<p>확인할 내용은 다음과 같습니다.</p>
+<p>이제 프로젝트 전반에서 <code>useAsync</code>를 더 이상 사용하지 않으므로 <code>src/hooks/useAsync.js</code> 파일을 삭제합니다.</p>
+<p>구현을 마친 뒤 브라우저에서 다음 시나리오를 점검합니다.</p>
 <ol>
-<li>상세 화면에서 대여한 뒤 &quot;내 대여&quot;로 가면 방금 빌린 도서가 바로 보입니다.</li>
-<li>도서 가격을 수정하고 목록으로 돌아오면 30초가 지나지 않았어도 바뀐 가격이 보입니다(무효화).</li>
-<li>반납 버튼을 누르는 동안 버튼이 비활성화되고, 반납 후 목록이 갱신됩니다.</li>
-<li>사용자 A로 로그인해 내 대여를 본 뒤 로그아웃하고 사용자 B로 로그인합니다. B의 내 대여 화면에 A의 목록이 잠깐이라도 보이지 않는지 확인합니다.</li>
+<li>도서 상세 화면에서 대여를 실행한 뒤 &quot;내 대여&quot; 화면으로 이동하면 방금 빌린 도서가 목록에 즉시 표시됩니다.</li>
+<li>도서 가격을 수정한 뒤 목록 화면으로 돌아오면 <code>staleTime</code>(30초)이 지나지 않았더라도 캐시 무효화 덕분에 변경된 가격이 즉시 반영됩니다.</li>
+<li>내 대여 화면에서 반납 버튼을 클릭하면 요청이 처리되는 동안 버튼이 비활성화되고, 완료 직후 목록이 최신 상태로 갱신됩니다.</li>
+<li>사용자 A 계정으로 로그인해 내 대여 목록을 조회한 뒤 로그아웃하고 사용자 B 계정으로 다시 로그인했을 때, B의 내 대여 화면에 A의 대여 내역이 잠깐이라도 노출되지 않는지 확인합니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p35-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p35-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

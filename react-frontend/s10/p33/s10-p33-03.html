@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>이름이 <code>use</code>로 시작하고 다른 훅을 부르는 함수로 반복되는 상태 로직을 추출할 수 있습니다.</li>
-<li>커스텀 훅은 상태를 다루는 방법을 공유할 뿐, 상태 자체를 화면 사이에 공유하지 않습니다.</li>
-<li>화면마다 서버 데이터를 따로 들고 있으면 중복 요청과 화면 사이의 불일치가 생깁니다.</li>
+<li>이름이 <code>use</code>로 시작하고 내부에서 다른 React 훅을 호출하는 커스텀 훅을 작성해 반복되는 비동기 상태 로직을 추출할 수 있습니다.</li>
+<li>커스텀 훅은 상태를 다루는 로직을 재사용할 뿐, 상태 데이터 자체를 여러 화면 사이에 공유하지는 않습니다.</li>
+<li>각 화면 컴포넌트가 서버 데이터를 개별적으로 보관하면 불필요한 중복 네트워크 요청과 화면 간 데이터 불일치 문제가 발생합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="3"><p class="q">커스텀 훅에 대한 설명으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s10-p33-03-q1" value="1"> <span>1. 조건문 안에서 호출해도 된다.</span></label><label><input type="radio" name="s10-p33-03-q1" value="2"> <span>2. 같은 훅을 쓰는 화면은 state를 함께 쓴다.</span></label><label><input type="radio" name="s10-p33-03-q1" value="3"> <span>3. 상태를 다루는 로직을 재사용하며, 화면마다 state는 따로 생긴다.</span></label><label><input type="radio" name="s10-p33-03-q1" value="4"> <span>4. 이름은 자유롭게 지어도 된다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>커스텀 훅을 부르는 컴포넌트마다 독립된 state가 생깁니다. 이름은 use로 시작해야 훅 규칙 검사가 적용됩니다.</p></div>
-<div class="quiz" data-answer="2"><p class="q">useAsync의 의존성 배열에서 fn을 뺀 이유는 무엇인가요?</p><label><input type="radio" name="s10-p33-03-q2" value="1"> <span>1. fn은 항상 같은 함수라서</span></label><label><input type="radio" name="s10-p33-03-q2" value="2"> <span>2. 화면이 그릴 때마다 새 함수를 넘기므로 넣으면 매번 다시 요청하게 되어서</span></label><label><input type="radio" name="s10-p33-03-q2" value="3"> <span>3. 의존성 배열에는 함수를 넣을 수 없어서</span></label><label><input type="radio" name="s10-p33-03-q2" value="4"> <span>4. fn은 비동기 함수라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>다시 실행할 조건은 호출하는 쪽이 deps로 명시합니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">커스텀 훅에 대한 설명으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s10-p33-03-q1" value="1"> <span>1. 조건문 안에서 호출해도 된다.</span></label><label><input type="radio" name="s10-p33-03-q1" value="2"> <span>2. 같은 훅을 쓰는 화면은 state를 함께 쓴다.</span></label><label><input type="radio" name="s10-p33-03-q1" value="3"> <span>3. 상태를 다루는 로직을 재사용하며, 화면마다 state는 따로 생긴다.</span></label><label><input type="radio" name="s10-p33-03-q1" value="4"> <span>4. 이름은 자유롭게 지어도 된다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>커스텀 훅을 호출하는 컴포넌트마다 독립된 <code>state</code> 인스턴스가 생성됩니다. 또한 함수 이름이 <code>use</code>로 시작해야 React의 훅 규칙 검사가 정상적으로 적용됩니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">useAsync의 의존성 배열에서 fn을 뺀 이유는 무엇인가요?</p><label><input type="radio" name="s10-p33-03-q2" value="1"> <span>1. fn은 항상 같은 함수라서</span></label><label><input type="radio" name="s10-p33-03-q2" value="2"> <span>2. 화면이 그릴 때마다 새 함수를 넘기므로 넣으면 매번 다시 요청하게 되어서</span></label><label><input type="radio" name="s10-p33-03-q2" value="3"> <span>3. 의존성 배열에는 함수를 넣을 수 없어서</span></label><label><input type="radio" name="s10-p33-03-q2" value="4"> <span>4. fn은 비동기 함수라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>호출부에서 매 렌더링마다 새로운 화살표 함수를 생성해 넘기므로 <code>fn</code>을 의존성 배열에 넣으면 무한 재요청이 발생합니다. 대신 재실행 조건은 호출하는 쪽이 <code>deps</code> 배열로 명시합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s10-p33-02.html"><span class="dir">이전</span>S10-P33-02 useAsync 훅 만들고 적용하기</a>
