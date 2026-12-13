@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S6-P21-02</span></div>
 <h1>도서, 저자, 헬스 체크 API 함수</h1>
 
-<p class="lead"><a href="../../s1/p3/s1-p3-03.html">S1-P3-03</a>의 API 표를 그대로 함수로 옮깁니다. 목록 조회 함수는 <code>signal</code>을 받아 화면이 요청을 취소할 수 있게 합니다. 등록, 수정, 삭제, 표지 업로드 함수는 <a href="../../s9/index.html">S9</a>에서 사용하지만 도서 API를 한 파일에 모아 두기 위해 지금 함께 작성합니다.</p>
+<p class="lead"><a href="../../s1/p3/s1-p3-03.html">S1-P3-03</a>에서 정리한 전체 API 명세 표를 실제 호출 함수들로 구현합니다. 목록과 상세 조회 함수는 호출 측 화면 컴포넌트가 진행 중인 요청을 중단할 수 있도록 <code>signal</code> 매개변수를 받도록 설계합니다. 도서 등록, 수정, 삭제, 표지 업로드 함수는 <a href="../../s9/index.html">S9</a>의 관리자 화면에서 활용하지만, 도서 관련 API를 한 모듈에 모아 두기 위해 지금 함께 작성합니다.</p>
 <div class="codeblock"><span class="file">src/api/books.js</span><pre><code>import { api } from &#x27;./client&#x27;;
 
 // GET /books?q=&amp;author_id=&amp;sort=&amp;skip=&amp;limit=  -&gt;  { items, total, skip, limit }
@@ -73,9 +73,9 @@ export async function createAuthor(name) {
   const { data } = await api.post(&#x27;/authors&#x27;, { name });
   return data;
 }</code></pre></div>
-<p><code>uploadCover</code>는 <code>FormData</code>를 그대로 넘기며 <code>Content-Type</code>을 지정하지 않습니다. <a href="../p19/s6-p19-03.html">S6-P19-03</a>에서 설명한 이유 때문입니다. axios도 <code>FormData</code>를 받으면 경계 문자열이 포함된 헤더를 자동으로 만듭니다.</p>
+<p><code>uploadCover</code> 함수는 <code>FormData</code> 객체를 본문으로 그대로 전달하며 <code>Content-Type</code> 헤더를 수동으로 지정하지 않습니다. <a href="../p19/s6-p19-03.html">S6-P19-03</a>에서 살펴본 것처럼 axios 역시 <code>FormData</code>를 전달받으면 고유 경계 문자열(<code>boundary</code>)이 포함된 헤더를 자동으로 생성해 설정합니다.</p>
 <h2>헬스 체크: <code>src/api/health.js</code></h2>
-<p>헬스 체크는 Fetch API로 작성합니다. 데이터베이스 장애 시 백엔드는 503과 함께 <code>{&quot;status&quot;: &quot;error&quot;, &quot;database&quot;: &quot;unreachable&quot;}</code>를 보내는데, 관제 화면에는 이 본문 자체가 중요한 정보입니다. <a href="../p19/s6-p19-02.html">S6-P19-02</a>에서 배운 대로 <code>fetch</code>는 503도 정상 응답으로 돌려주므로 본문을 그대로 읽을 수 있습니다. 응답을 받지 못한 경우(서버 중단, 네트워크 단절)는 <code>catch</code>에서 <code>unreachable</code>로 기록합니다. 응답 시간도 함께 재어 <a href="../../s13/index.html">S13</a>의 대시보드에서 사용합니다.</p>
+<p>서버 상태를 확인하는 헬스 체크 함수는 axios 인스턴스 대신 브라우저 내장 Fetch API로 작성합니다. 데이터베이스 연결 장애가 발생하면 백엔드는 <code>503 Service Unavailable</code> 상태 코드와 함께 <code>{&quot;status&quot;: &quot;error&quot;, &quot;database&quot;: &quot;unreachable&quot;}</code> 본문을 반환하는데, 관제 화면에서는 이 본문 내용을 그대로 읽어 원인을 표시해야 합니다. <a href="../p19/s6-p19-02.html">S6-P19-02</a>에서 학습한 대로 <code>fetch</code>는 <code>503</code> 응답도 정상 응답으로 처리해 돌려주므로 본문을 손실 없이 읽을 수 있습니다. 서버 프로세스 중단이나 네트워크 단절로 응답 자체를 받지 못한 경우에는 <code>catch</code> 블록에서 상태를 <code>unreachable</code>로 기록합니다. 또한 응답 소요 시간(<code>durationMs</code>)도 함께 측정해 <a href="../../s13/index.html">S13</a>의 관제 대시보드에서 활용합니다.</p>
 <div class="codeblock"><span class="file">src/api/health.js</span><pre><code>import { API_BASE_URL } from &#x27;./client&#x27;;
 
 // 헬스 체크는 Fetch API로 직접 호출합니다.
@@ -105,7 +105,7 @@ export async function checkHealth(signal) {
     };
   }
 }</code></pre></div>
-<p><code>ApiCheck</code>를 API 함수로 다시 작성해 확인합니다.</p>
+<p>실습용 컴포넌트 <code>ApiCheck</code>를 방금 작성한 API 함수들을 호출하도록 수정해 동작을 검증합니다.</p>
 <div class="codeblock"><span class="file">src/practice/ApiCheck.jsx</span><pre><code>import { useEffect, useState } from &#x27;react&#x27;;
 import { getBook, listBooks } from &#x27;../api/books&#x27;;
 import { checkHealth } from &#x27;../api/health&#x27;;
@@ -135,15 +135,16 @@ export default function ApiCheck() {
     return () =&gt; controller.abort();
   }, []);
 
-  return &lt;pre&gt;{log.join(&#x27;\n&#x27;)}&lt;/pre&gt;;
+  return &lt;pre&gt;{log.join(&#x27;
+&#x27;)}&lt;/pre&gt;;
 }</code></pre></div>
-<p>확인할 내용은 다음과 같습니다.</p>
+<p>코드를 저장한 뒤 다음 항목들을 차례대로 확인해 보세요.</p>
 <ol>
-<li>헬스 체크, 가장 비싼 3권, 없는 도서 조회 결과 세 줄이 출력됩니다.</li>
-<li>Network 탭에서 <code>StrictMode</code> 때문에 첫 번째 요청들이 <code>(canceled)</code>로 표시되는 것을 확인합니다. 정리 함수의 <code>abort()</code>가 동작한 결과입니다.</li>
-<li><code>listBooks({ sort: 'title' })</code>처럼 백엔드가 허용하지 않는 값을 넣으면 422 응답이 <code>VALIDATION_ERROR</code>로 바뀌고 <code>fields.sort</code>에 메시지가 담기는지 확인합니다.</li>
+<li>브라우저 화면에 헬스 체크 결과, 가장 비싼 도서 3권 목록, 존재하지 않는 도서 조회 오류까지 총 세 줄이 정상 출력됩니다.</li>
+<li>개발자 도구의 Network 탭을 열어 보면 <code>StrictMode</code>의 재실행 검증 과정 때문에 첫 번째로 전송된 요청들이 <code>(canceled)</code>로 표시되는 것을 확인할 수 있습니다. 이는 <code>useEffect</code> 정리 함수의 <code>controller.abort()</code>가 정상 동작한 결과입니다.</li>
+<li><code>listBooks({ sort: 'title' })</code>처럼 백엔드가 허용하지 않는 정렬 값을 전달해 호출하면 <code>422</code> 검증 오류가 <code>VALIDATION_ERROR</code> 코드로 변환되고 <code>fields.sort</code> 속성에 세부 안내 메시지가 담기는지 확인합니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p21-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p21-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

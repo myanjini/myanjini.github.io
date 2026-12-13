@@ -21,9 +21,9 @@
 <main class="page">
 <div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S6-P20-01</span></div>
 <h1>axios</h1>
-<div class="goal"><p><strong>파트 목표</strong>axios 인스턴스와 인터셉터로 오류 모양을 통일하고, Vite 환경 변수로 API 주소를 분리할 수 있습니다.</p></div>
+<div class="goal"><p><strong>파트 목표</strong>axios 인스턴스와 인터셉터로 오류 응답 형태를 통일하고, Vite 환경 변수로 API 서버 주소를 분리할 수 있습니다.</p></div>
 
-<p class="lead">axios는 브라우저와 Node.js에서 쓰는 HTTP 클라이언트 라이브러리입니다. Fetch API로도 모든 기능을 구현할 수 있지만, 여러 화면에서 반복되는 공통 처리를 한 곳에 모으기에는 axios가 편리합니다.</p>
+<p class="lead">axios는 브라우저와 Node.js 환경 모두에서 널리 사용되는 Promise 기반 HTTP 클라이언트 라이브러리입니다. 브라우저 내장 Fetch API만으로도 모든 통신 기능을 구현할 수 있지만, 여러 화면에서 반복되는 인증 헤더 주입, 오류 변환, 요청 로깅 같은 공통 로직을 한곳에 모아 관리하기에는 axios가 훨씬 편리합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -35,28 +35,28 @@
 <tbody>
 <tr>
 <td>설치</td>
-<td>필요 없음</td>
+<td>필요 없음 (브라우저 내장)</td>
 <td><code>npm install axios</code></td>
 </tr>
 <tr>
 <td>JSON 변환</td>
 <td><code>JSON.stringify</code>, <code>response.json()</code> 직접 호출</td>
-<td>자동</td>
+<td>요청 직렬화 및 응답 파싱 자동 처리</td>
 </tr>
 <tr>
 <td>4xx, 5xx 처리</td>
-<td>성공으로 취급, <code>response.ok</code> 직접 확인</td>
-<td>오류로 던짐</td>
+<td>성공으로 취급하며 <code>response.ok</code> 직접 확인 필요</td>
+<td>자동으로 오류(rejected)로 처리해 예외 발생</td>
 </tr>
 <tr>
 <td>기본 주소, 기본 헤더</td>
-<td>직접 구현</td>
-<td>인스턴스 설정(<code>baseURL</code>, <code>headers</code>)</td>
+<td>래퍼 함수로 직접 구현</td>
+<td>인스턴스 옵션(<code>baseURL</code>, <code>headers</code>)으로 설정</td>
 </tr>
 <tr>
 <td>공통 전처리, 후처리</td>
-<td>직접 감싸는 함수 작성</td>
-<td>인터셉터</td>
+<td>직접 감싸는 함수 작성 필요</td>
+<td>요청·응답 인터셉터 기본 제공</td>
 </tr>
 <tr>
 <td>시간 제한</td>
@@ -70,12 +70,12 @@
 </tr>
 <tr>
 <td>본문 형식</td>
-<td>직접 지정</td>
-<td>객체는 JSON, <code>URLSearchParams</code>는 폼, <code>FormData</code>는 멀티파트로 자동 지정</td>
+<td>헤더와 본문 타입을 직접 지정</td>
+<td>일반 객체는 JSON, <code>URLSearchParams</code>는 폼, <code>FormData</code>는 멀티파트로 자동 지정</td>
 </tr>
 </tbody>
 </table></div>
-<p>이 과정은 두 도구를 모두 사용합니다. 인증 토큰, 토큰 재발급, 오류 통일, 요청 기록 같은 공통 처리가 필요한 API는 axios 인스턴스로 호출하고, 공통 처리가 필요 없고 503 응답 본문까지 그대로 읽어야 하는 헬스 체크는 Fetch API로 호출합니다.</p>
+<p>이 과정에서는 두 도구의 장점을 살려 모두 활용합니다. 인증 토큰 첨부, 토큰 자동 재발급, 오류 형태 통일, 요청 기록 수집 같은 공통 처리가 필요한 일반 API는 axios 인스턴스로 호출하고, 인터셉터 개입 없이 <code>503 Service Unavailable</code> 응답 본문까지 날것 그대로 읽어 상태 점검 결과를 표시해야 하는 헬스 체크 기능은 Fetch API로 호출합니다.</p>
 <div class="codeblock term"><pre><code>npm install axios</code></pre></div>
 
 
