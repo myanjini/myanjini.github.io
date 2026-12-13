@@ -23,7 +23,7 @@
 <h1>장애 상황 관찰과 로그 분석</h1>
 
 <ol start="4">
-<li>장애 상황을 만들어 화면의 변화를 관찰합니다.</li>
+<li>실제 장애 상황을 재현해 대시보드 화면의 변화를 관찰합니다.</li>
 </ol>
 <div class="table-wrap"><table>
 <thead>
@@ -37,42 +37,42 @@
 <tr>
 <td>1</td>
 <td><code>docker compose stop db</code></td>
-<td>다음 헬스 체크에서 API 상태 장애(HTTP 503), 데이터베이스 장애, 상태 띠에 빨간 칸</td>
+<td>다음 헬스 체크 주기에서 API 상태 장애(HTTP 503)와 데이터베이스 장애가 표시되고 상태 띠에 빨간 칸이 추가됨</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>docker compose start db</code></td>
-<td>다시 정상, 상태 띠에 장애 구간이 기록으로 남음</td>
+<td>정상 상태로 복구되지만 상태 띠에는 직전 장애 구간이 이력으로 남음</td>
 </tr>
 <tr>
 <td>3</td>
 <td><code>docker compose stop api</code></td>
-<td>API 상태 장애(응답 없음), 오류율 증가, 상태 코드 분포의 &quot;연결 실패&quot; 증가</td>
+<td>API 상태 장애(응답 없음)와 오류율 상승이 나타나고 상태 코드 분포의 &quot;연결 실패&quot; 건수가 증가함</td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>docker compose start api</code></td>
-<td>정상 복귀</td>
+<td>모든 지표가 정상 상태로 복귀함</td>
 </tr>
 </tbody>
 </table></div>
 <ol start="5">
-<li>다른 탭으로 전환해 1분 정도 있다가 돌아온 뒤, Network 탭에서 그동안 헬스 체크 요청이 멈춰 있었는지 확인합니다.</li>
-<li>백엔드 로그를 파일로 저장해 분석합니다.</li>
+<li>다른 브라우저 탭으로 전환해 1분 정도 머문 뒤 다시 대시보드 탭으로 돌아옵니다. 개발자 도구의 Network 탭에서 탭이 숨겨져 있던 동안 헬스 체크 폴링 요청이 일시 정지했는지 확인합니다.</li>
+<li>백엔드 컨테이너 로그를 파일로 추출해 대시보드에서 분석합니다.</li>
 </ol>
 <div class="codeblock term"><pre><code>cd book-api
 docker compose logs api --no-log-prefix &gt; api.log</code></pre></div>
-<p>대시보드의 &quot;백엔드 요청 로그 분석&quot;에서 <code>api.log</code>를 고릅니다. 분당 요청 수, 로그 상태 코드 분포, 느린 API 상위 10개가 표시됩니다. 표에서 <code>OPTIONS</code> 요청(<a href="../../s5/index.html">S5</a>의 사전 요청)과 <code>/health</code> 요청(대시보드의 폴링)이 얼마나 많은지 확인하고, 그 의미를 생각해 봅니다. 건너뛴 줄은 서버 시작 메시지처럼 JSON이 아닌 로그입니다.</p>
+<p>대시보드의 &quot;백엔드 요청 로그 분석&quot; 영역에서 방금 저장한 <code>api.log</code> 파일을 선택합니다. 화면에 분당 요청 수 차트, 로그 상태 코드 분포, 느린 API 상위 10개 표가 나타납니다. 집계 표에서 <code>OPTIONS</code> 요청(<a href="../../s5/index.html">S5</a>의 CORS 사전 요청)과 <code>/health</code> 요청(대시보드의 주기적 폴링)이 전체 트래픽에서 얼마나 많은 비중을 차지하는지 살펴보고 운영 관점에서 어떤 의미가 있는지 생각해 봅니다. 상단에 표시되는 건너뛴 줄 수는 서버 기동 로그처럼 JSON 형식이 아닌 일반 텍스트 줄을 의미합니다.</p>
 <ol start="7">
-<li>다음 질문에 답해 봅니다.
+<li>다음 질문에 스스로 답해 보며 학습 내용을 점검합니다.
 <ul>
-<li>브라우저 측정 응답 시간과 로그의 <code>duration_ms</code>가 다른 이유는 무엇입니까?</li>
-<li>오류율 계산에서 4xx를 제외한 이유는 무엇입니까? 401이 갑자기 늘어난다면 어떤 상황을 의심할 수 있습니까?</li>
-<li>헬스 체크 간격을 1초로 줄이면 어떤 문제가 생깁니까?</li>
+<li>브라우저에서 측정한 응답 시간과 백엔드 로그의 <code>duration_ms</code> 수치가 다른 이유는 무엇입니까?</li>
+<li>오류율 계산에서 4xx 응답을 제외한 이유는 무엇입니까? 만약 401 응답이 갑자기 급증한다면 어떤 상황을 의심할 수 있습니까?</li>
+<li>헬스 체크 폴링 간격을 1초로 과도하게 줄이면 어떤 운영상 문제가 발생합니까?</li>
 </ul>
 </li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p47-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 있다면 예제 저장소의 <code>p47-done</code> 브랜치와 내 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

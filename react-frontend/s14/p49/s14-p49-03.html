@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>상태는 색, 모양, 글자로 함께 전달하고, 차트에는 요약 문장과 같은 데이터의 표 보기를 제공합니다.</li>
-<li><code>aria-live</code> 영역은 바뀐 내용만 보조 기술에 알리며, 숨길 때는 <code>display: none</code>이 아니라 <code>sr-only</code>를 씁니다.</li>
-<li>키보드만으로 모든 기능을 쓸 수 있는지, Lighthouse와 화면 낭독기로 점검합니다.</li>
+<li>서비스 상태는 색상뿐만 아니라 도형 모양과 텍스트 라벨을 함께 표시하고, 시각 차트에는 요약 문장과 동일한 데이터의 표 보기를 함께 제공합니다.</li>
+<li><code>aria-live</code> 실시간 영역은 내용이 실제로 변경된 경우에만 스크린 리더로 안내하며, 화면에서 시각적으로 숨길 때는 <code>display: none</code> 대신 <code>sr-only</code> 클래스를 사용합니다.</li>
+<li>키보드 탐색만으로 모든 인터랙티브 컨트롤에 접근할 수 있는지 확인하고, Lighthouse와 스크린 리더 및 색각 시뮬레이션으로 접근성을 검증합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q">화면에는 보이지 않지만 화면 낭독기는 읽게 하려면 어떻게 숨겨야 하나요?</p><label><input type="radio" name="s14-p49-03-q1" value="1"> <span>1. visibility: hidden</span></label><label><input type="radio" name="s14-p49-03-q1" value="2"> <span>2. sr-only 클래스(크기를 1px로 줄이고 잘라 내기)</span></label><label><input type="radio" name="s14-p49-03-q1" value="3"> <span>3. aria-hidden=&quot;true&quot;</span></label><label><input type="radio" name="s14-p49-03-q1" value="4"> <span>4. display: none</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>display: none, visibility: hidden, aria-hidden은 보조 기술에서도 숨깁니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">SVG 차트의 접근성을 높이는 방법으로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="s14-p49-03-q2" value="1"> <span>1. 애니메이션을 켠다.</span></label><label><input type="radio" name="s14-p49-03-q2" value="2"> <span>2. 범례를 지운다.</span></label><label><input type="radio" name="s14-p49-03-q2" value="3"> <span>3. 차트 색을 더 진하게 한다.</span></label><label><input type="radio" name="s14-p49-03-q2" value="4"> <span>4. role=&quot;img&quot;와 요약 문장을 붙이고, 같은 데이터를 표로도 볼 수 있게 한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>화면 낭독기는 차트의 모양을 읽지 못하므로 글로 된 대체 정보가 필요합니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">화면에는 보이지 않지만 화면 낭독기는 읽게 하려면 어떻게 숨겨야 하나요?</p><label><input type="radio" name="s14-p49-03-q1" value="1"> <span>1. visibility: hidden</span></label><label><input type="radio" name="s14-p49-03-q1" value="2"> <span>2. sr-only 클래스(크기를 1px로 줄이고 잘라 내기)</span></label><label><input type="radio" name="s14-p49-03-q1" value="3"> <span>3. aria-hidden=&quot;true&quot;</span></label><label><input type="radio" name="s14-p49-03-q1" value="4"> <span>4. display: none</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>display: none</code>, <code>visibility: hidden</code>, <code>aria-hidden="true"</code>는 시각 화면뿐 아니라 스크린 리더의 접근성 트리에서도 요소를 제외하므로 보조 기술이 읽지 못합니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">SVG 차트의 접근성을 높이는 방법으로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="s14-p49-03-q2" value="1"> <span>1. 애니메이션을 켠다.</span></label><label><input type="radio" name="s14-p49-03-q2" value="2"> <span>2. 범례를 지운다.</span></label><label><input type="radio" name="s14-p49-03-q2" value="3"> <span>3. 차트 색을 더 진하게 한다.</span></label><label><input type="radio" name="s14-p49-03-q2" value="4"> <span>4. role=&quot;img&quot;와 요약 문장을 붙이고, 같은 데이터를 표로도 볼 수 있게 한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>스크린 리더는 복잡한 SVG 그래픽의 시각적 형태를 해석할 수 없으므로, 전체 요약 텍스트와 대체 데이터 표를 함께 제공해야 합니다.</p></div>
 <h2>다음 섹션</h2>
 <p><a href="../../s15/index.html">S15. 도커라이징과 운영 빌드</a>로 이어집니다. 운영 빌드를 Nginx로 제공하는 컨테이너 이미지를 만들고, 백엔드와 함께 Compose로 실행해 같은 출처 구성으로 점검합니다.</p>
 </main>

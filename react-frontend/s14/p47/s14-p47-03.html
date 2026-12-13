@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>JSON Lines 로그는 한 줄씩 <code>JSON.parse</code>하고, 요청 로그만 골라 집계합니다.</li>
-<li>고른 파일은 서버로 보내지 않고 브라우저 안에서만 처리하며, 너무 큰 파일은 미리 거절합니다.</li>
-<li>DB 중지와 API 중지는 대시보드에서 다르게 나타나며, 그 차이로 장애 위치를 좁힐 수 있습니다.</li>
+<li>JSON Lines 형식의 로그는 줄 단위로 <code>JSON.parse</code>를 수행해 유효한 HTTP 요청 로그만 선별해 집계합니다.</li>
+<li>사용자가 선택한 로그 파일은 백엔드 서버로 전송하지 않고 브라우저 로컬 환경에서만 읽으며, 브라우저 멈춤을 방지하기 위해 지나치게 큰 파일은 사전에 차단합니다.</li>
+<li>데이터베이스 중단과 API 서버 중단은 대시보드에 서로 다른 상태 신호로 나타나므로, 이를 비교해 장애 발생 지점을 신속하게 좁힐 수 있습니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="3"><p class="q">로그 분석 화면이 고른 파일을 서버로 보내지 않고 <code>file.text()</code>로 브라우저에서 읽는 이유로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="s14-p47-03-q1" value="1"> <span>1. CORS를 피하려고</span></label><label><input type="radio" name="s14-p47-03-q1" value="2"> <span>2. 서버가 파일 업로드를 지원하지 않아서</span></label><label><input type="radio" name="s14-p47-03-q1" value="3"> <span>3. 로그에 담긴 정보가 외부로 나가지 않게 하려고</span></label><label><input type="radio" name="s14-p47-03-q1" value="4"> <span>4. 브라우저가 더 빨라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>로그에는 요청 경로와 ID 같은 운영 정보가 있으므로 불필요하게 전송하지 않습니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q"><code>docker compose stop db</code>를 실행했을 때 대시보드에 나타나는 모습으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s14-p47-03-q2" value="1"> <span>1. API는 응답하지만 503과 DB 이상이 표시되어 장애로 나타난다.</span></label><label><input type="radio" name="s14-p47-03-q2" value="2"> <span>2. 연결 실패만 늘어난다.</span></label><label><input type="radio" name="s14-p47-03-q2" value="3"> <span>3. 로그인 화면으로 이동한다.</span></label><label><input type="radio" name="s14-p47-03-q2" value="4"> <span>4. 아무 변화가 없다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>백엔드는 살아 있고 /health가 503과 database unreachable을 돌려줍니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">로그 분석 화면이 고른 파일을 서버로 보내지 않고 <code>file.text()</code>로 브라우저에서 읽는 이유로 알맞은 것은 무엇인가요?</p><label><input type="radio" name="s14-p47-03-q1" value="1"> <span>1. CORS를 피하려고</span></label><label><input type="radio" name="s14-p47-03-q1" value="2"> <span>2. 서버가 파일 업로드를 지원하지 않아서</span></label><label><input type="radio" name="s14-p47-03-q1" value="3"> <span>3. 로그에 담긴 정보가 외부로 나가지 않게 하려고</span></label><label><input type="radio" name="s14-p47-03-q1" value="4"> <span>4. 브라우저가 더 빨라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>애플리케이션 로그에는 내부 요청 경로, 사용자 식별자, 오류 상세 내역 등 민감한 운영 정보가 포함될 수 있으므로 외부 네트워크로 불필요하게 전송하지 않습니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q"><code>docker compose stop db</code>를 실행했을 때 대시보드에 나타나는 모습으로 옳은 것은 무엇인가요?</p><label><input type="radio" name="s14-p47-03-q2" value="1"> <span>1. API는 응답하지만 503과 DB 이상이 표시되어 장애로 나타난다.</span></label><label><input type="radio" name="s14-p47-03-q2" value="2"> <span>2. 연결 실패만 늘어난다.</span></label><label><input type="radio" name="s14-p47-03-q2" value="3"> <span>3. 로그인 화면으로 이동한다.</span></label><label><input type="radio" name="s14-p47-03-q2" value="4"> <span>4. 아무 변화가 없다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>API 서버 프로세스는 정상 동작 중이므로 HTTP 응답 자체는 돌아오지만, <code>/health</code> 엔드포인트가 HTTP 503 상태 코드와 함께 데이터베이스 연결 불가(<code>unreachable</code>) 상태를 반환합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s14-p47-02.html"><span class="dir">이전</span>S14-P47-02 장애 상황 관찰과 로그 분석</a>
