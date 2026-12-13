@@ -22,31 +22,31 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>30분</span><span>S15-P50-02</span></div>
 <h1>운영 빌드 만들고 확인하기</h1>
 
-<p class="lead">운영 빌드에서는 API 주소를 같은 출처의 상대 경로 <code>/api</code>로 지정합니다. 프로젝트 루트에 <code>.env.production</code>을 만듭니다.</p>
+<p class="lead">운영 빌드에서는 API 주소를 같은 출처 기준의 상대 경로 <code>/api</code>로 설정합니다. 먼저 프로젝트 루트 디렉터리에 <code>.env.production</code> 파일을 작성합니다.</p>
 <div class="codeblock"><span class="file">.env.production</span><pre><code># 운영 빌드(npm run build)에서 사용하는 값입니다.
 # Nginx가 /api 경로를 백엔드로 전달하므로 같은 출처의 상대 경로를 씁니다.
 VITE_API_BASE_URL=/api</code></pre></div>
-<p>이 값으로 빌드하면 axios의 <code>baseURL</code>이 <code>/api</code>가 되어 <code>/api/books</code>, <code>/api/auth/token</code>처럼 요청하고, <code>toAssetUrl</code>은 표지 주소를 <code>/api/covers/...</code>로 만듭니다.</p>
-<p>Vite의 환경 변수는 <strong>빌드할 때</strong> 코드에 새겨진다는 점을 다시 강조합니다. 컨테이너를 실행할 때 환경 변수를 바꿔도 이미 만든 JavaScript 파일은 바뀌지 않습니다. 환경마다 다른 값이 필요하면 이미지를 따로 빌드하거나, 이 과정처럼 상대 경로를 써서 환경과 무관한 값으로 만듭니다.</p>
-<p>이제 운영 빌드를 직접 만들어 확인합니다.</p>
+<p>이 값으로 빌드하면 axios 클라이언트의 <code>baseURL</code>이 <code>/api</code>로 설정되어 <code>/api/books</code>, <code>/api/auth/token</code> 같은 경로로 요청을 보내며, <code>toAssetUrl</code> 함수도 도서 표지 이미지 경로를 <code>/api/covers/...</code> 형태로 조합합니다.</p>
+<p>Vite의 <code>VITE_</code> 환경 변수는 런타임이 아니라 <strong>빌드 시점</strong>에 번들 코드 안으로 직접 치환되어 새겨진다는 점을 다시 한번 기억해 두어야 합니다. 따라서 컨테이너를 실행할 때 환경 변수를 새로 넘기더라도 이미 빌드된 JavaScript 파일 내부의 값은 바뀌지 않습니다. 배포 환경마다 다른 API 주소가 필요하다면 환경별로 이미지를 따로 빌드하거나, 이 과정처럼 <code>/api</code> 상대 경로를 사용해 특정 호스트나 포트에 종속되지 않도록 구성해야 합니다.</p>
+<p>이제 운영 빌드를 직접 생성하고 산출물을 검증해 봅시다.</p>
 <ol>
-<li><code>npm run build</code>를 실행합니다. 빌드 출력에서 <code>dist/index.html</code>, <code>dist/assets/index-...js</code>, <code>dist/assets/DashboardPage-...js</code>, <code>dist/assets/index-...css</code>가 만들어지는 것을 확인합니다. 파일 이름의 뒷부분은 내용에서 계산한 해시입니다.</li>
-<li><code>dist/index.html</code>을 열어 봅니다. 개발용 <code>src/main.jsx</code> 대신 <code>/assets/index-...js</code>를 불러오도록 바뀌어 있습니다.</li>
-<li>빌드 결과물에 API 주소가 어떻게 새겨졌는지 확인합니다.</li>
+<li><code>npm run build</code> 명령을 실행합니다. 빌드 결과 목록에서 <code>dist/index.html</code>, <code>dist/assets/index-...js</code>, <code>dist/assets/DashboardPage-...js</code>, <code>dist/assets/index-...css</code> 파일이 생성되는지 확인합니다. 파일명 뒷부분의 문자열은 파일 내용으로부터 계산된 콘텐츠 해시입니다.</li>
+<li>생성된 <code>dist/index.html</code> 파일을 열어 봅니다. 개발 단계의 <code>src/main.jsx</code> 대신 번들링된 <code>/assets/index-...js</code> 파일을 참조하도록 변경되어 있습니다.</li>
+<li>빌드된 번들 파일 안에 API 기본 주소가 의도한 대로 반영되었는지 확인합니다.</li>
 </ol>
 <div class="codeblock term"><pre><code>grep -o &#x27;&quot;/api&quot;&#x27; dist/assets/index-*.js | head -1
 grep -c &quot;127.0.0.1:8000&quot; dist/assets/index-*.js</code></pre></div>
-<p>첫 명령은 <code>&quot;/api&quot;</code>를 찾고, 두 번째 명령은 <code>0</code>을 출력해야 합니다. 개발용 주소가 운영 빌드에 들어가지 않았다는 뜻입니다.</p>
+<p>첫 번째 명령은 <code>&quot;/api&quot;</code> 문자열을 찾아 출력하고, 두 번째 명령은 <code>0</code>을 반환해야 합니다. 로컬 개발 서버 주소가 운영 빌드에 섞여 들어가지 않았다는 의미입니다.</p>
 <ol start="4">
-<li>소스맵이 없는지 확인합니다. <code>ls dist/assets</code>에 <code>.map</code> 파일이 없어야 합니다(<a href="../../s12/p41/s12-p41-02.html">S12-P41-02</a>).</li>
-<li><code>npm run preview</code>로 빌드 결과물을 미리 봅니다. 이 미리보기 서버는 운영용이 아니며 <code>/api</code> 프록시도 없으므로, 화면은 뜨지만 API 요청은 실패합니다. Network 탭에서 요청이 <code>http://localhost:4173/api/books</code>로 나가는 것을 확인합니다. 이 요청을 백엔드로 전달하는 역할을 다음 파트에서 Nginx가 맡습니다.</li>
-<li>같은 코드를 다른 API 주소로 빌드할 수 있는지 확인합니다. 명령에서 지정한 환경 변수는 <code>.env.production</code>보다 우선합니다.</li>
+<li>소스맵 파일이 포함되지 않았는지 확인합니다. <code>ls dist/assets</code> 명령 결과에 <code>.map</code> 확장자 파일이 없어야 합니다(<a href="../../s12/p41/s12-p41-02.html">S12-P41-02</a>).</li>
+<li><code>npm run preview</code> 명령으로 빌드 결과를 로컬에서 미리 확인합니다. 이 미리보기 서버는 운영용 웹 서버가 아니며 <code>/api</code> 요청을 백엔드로 중계하는 프록시 기능도 없으므로, 화면 렌더링은 되더라도 실제 API 호출은 실패합니다. 개발자 도구 Network 탭에서 요청이 <code>http://localhost:4173/api/books</code>로 전송되는지 확인합니다. 이 요청을 백엔드 서버로 넘기는 역할은 다음 파트에서 구성할 Nginx가 담당합니다.</li>
+<li>동일한 소스 코드를 다른 API 주소로 빌드할 수 있는지 시험해 봅니다. 명령행에서 직접 지정한 환경 변수는 <code>.env.production</code> 설정보다 높은 우선순위를 가집니다.</li>
 </ol>
 <div class="codeblock term"><pre><code>VITE_API_BASE_URL=https://api.example.com npm run build
 grep -c &quot;api.example.com&quot; dist/assets/index-*.js
 npm run build   # 다시 /api로 되돌립니다.</code></pre></div>
-<p><a href="../../s16/index.html">S16</a>의 S3 배포에서는 이 방법으로 백엔드의 공개 주소를 넣어 빌드합니다.</p>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p50-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<p><a href="../../s16/index.html">S16</a>의 S3 정적 배포 실습에서는 이 방식을 활용해 백엔드 API의 공개 주소를 주입한 채 빌드합니다.</p>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 있다면 예제 저장소의 <code>p50-done</code> 브랜치와 내 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

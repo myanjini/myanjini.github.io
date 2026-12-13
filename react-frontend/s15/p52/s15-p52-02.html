@@ -22,22 +22,22 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>15분</span><span>S15-P52-02</span></div>
 <h1>이미지 빌드와 단독 실행</h1>
 
-<p class="lead">이미지를 빌드합니다.</p>
+<p class="lead">작성한 <code>Dockerfile</code>로 프론트엔드 이미지를 빌드합니다.</p>
 <div class="codeblock term"><pre><code>docker build -t react-frontend .
 docker image ls react-frontend</code></pre></div>
-<p>최종 이미지에는 Node.js와 소스 코드, <code>node_modules</code>가 없으므로 수십 MB 수준입니다. 1단계에 쓴 <code>node:24-alpine</code> 이미지 크기와 비교해 봅니다.</p>
-<p>이 이미지를 혼자 실행하면 Nginx가 시작하면서 <code>proxy_pass</code>의 <code>api</code>라는 이름을 찾지 못해 바로 종료됩니다. Compose로 함께 실행하기 전에 확인만 해 보려면, <code>api</code>라는 이름이 내 컴퓨터를 가리키게 지정하고 백엔드를 로컬의 8000 포트에서 실행해 둡니다.</p>
+<p>최종 이미지에는 Node.js 런타임, 소스 코드, <code>node_modules</code>가 포함되지 않으므로 용량이 수십 MB 수준에 그칩니다. 첫 번째 빌드 단계에 사용한 <code>node:24-alpine</code> 이미지 크기와 직접 비교해 봅시다.</p>
+<p>이 컨테이너 이미지를 백엔드 없이 단독 실행하면, Nginx가 시작될 때 <code>proxy_pass</code> 대상인 <code>api</code> 호스트 이름을 찾지 못해 곧바로 종료됩니다. Compose로 통합 실행하기 전에 단독 동작을 먼저 시험해 보려면, <code>api</code> 호스트 이름이 현재 호스트 머신을 가리키도록 매핑하고 백엔드 API 서버를 로컬 8000번 포트에서 실행해 둔 상태로 테스트합니다.</p>
 <div class="codeblock term"><pre><code>docker run --rm -d --name web-test -p 8080:8080 --add-host api:host-gateway react-frontend
 docker ps --filter name=web-test   # 잠시 뒤 STATUS가 healthy
 docker logs web-test</code></pre></div>
-<p>확인할 내용은 다음과 같습니다.</p>
+<p>실행 후 아래 네 가지 항목을 차례로 확인합니다.</p>
 <ol>
-<li><code>curl -I http://localhost:8080/books/3</code>의 상태가 200이고, <code>content-security-policy</code>와 <code>x-frame-options</code> 헤더가 있으며, <code>Server</code> 헤더에 버전이 없습니다.</li>
-<li><code>curl http://localhost:8080/api/health</code>가 백엔드의 헬스 체크 결과를 돌려줍니다.</li>
-<li><code>docker exec web-test id</code>의 결과가 <code>uid=101(nginx)</code>처럼 root가 아닙니다.</li>
-<li>확인이 끝나면 <code>docker stop web-test</code>로 정리합니다.</li>
+<li><code>curl -I http://localhost:8080/books/3</code> 요청의 HTTP 상태 코드가 200으로 반환되는지, 응답에 <code>content-security-policy</code>와 <code>x-frame-options</code> 헤더가 포함되는지, 그리고 <code>Server</code> 헤더에서 Nginx 버전 번호가 숨겨졌는지 확인합니다.</li>
+<li><code>curl http://localhost:8080/api/health</code> 호출이 리버스 프록시를 거쳐 백엔드 헬스 체크 응답을 정상 반환하는지 확인합니다.</li>
+<li><code>docker exec web-test id</code> 명령 출력이 <code>uid=101(nginx)</code>처럼 비루트 사용자로 표시되는지 확인합니다.</li>
+<li>점검을 마친 뒤에는 <code>docker stop web-test</code> 명령으로 테스트 컨테이너를 정리합니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p52-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 있다면 예제 저장소의 <code>p52-done</code> 브랜치와 내 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

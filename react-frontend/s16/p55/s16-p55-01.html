@@ -23,7 +23,7 @@
 <h1>S3 정적 웹 호스팅</h1>
 <div class="goal"><p><strong>파트 목표</strong>S3 정적 웹 호스팅으로 프론트엔드를 배포하고, 다른 출처가 되는 API와의 CORS 설정을 맞출 수 있으며, CloudFront를 쓰는 이유를 설명할 수 있습니다.</p></div>
 
-<p class="lead">빌드 결과물은 HTML, JavaScript, CSS 파일일 뿐이므로 파일을 그대로 내려주는 저장소만 있으면 서비스할 수 있습니다. Amazon S3는 버킷에 파일을 저장하는 객체 저장소이며, 버킷에 정적 웹 사이트 호스팅을 켜면 웹 서버처럼 동작하는 주소가 생깁니다. 서버를 직접 운영하지 않으므로 관리할 것이 적고, 저장한 용량과 전송량만큼만 비용을 냅니다.</p>
+<p class="lead">빌드 결과물은 HTML, JavaScript, CSS 정적 파일로 이루어져 있으므로 파일을 그대로 서빙할 수 있는 저장소만 있으면 웹 서비스로 제공할 수 있습니다. Amazon S3는 버킷에 객체를 저장하는 클라우드 스토리지이며, 버킷의 정적 웹 사이트 호스팅 기능을 활성화하면 웹 엔드포인트 주소가 생성됩니다. 별도 웹 서버 인스턴스를 직접 운영하지 않으므로 인프라 관리 부담이 적고, 저장 용량과 데이터 전송량에 따른 종량제 과금만 발생합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -34,31 +34,31 @@
 <tbody>
 <tr>
 <td>웹사이트 주소</td>
-<td><code>http://&lt;버킷&gt;.s3-website.&lt;리전&gt;.amazonaws.com</code> (HTTP만 지원)</td>
+<td><code>http://&lt;버킷&gt;.s3-website.&lt;리전&gt;.amazonaws.com</code> (HTTP 프로토콜만 지원)</td>
 </tr>
 <tr>
 <td>인덱스 문서</td>
-<td>폴더 주소를 요청했을 때 돌려줄 파일. <code>index.html</code></td>
+<td>디렉터리 루트 경로 요청 시 반환할 기본 문서. <code>index.html</code> 지정</td>
 </tr>
 <tr>
 <td>오류 문서</td>
-<td>없는 파일을 요청했을 때 돌려줄 파일. SPA는 <code>index.html</code>로 지정해 대체 응답을 흉내 냄 (상태 코드는 404)</td>
+<td>존재하지 않는 객체 요청 시 반환할 문서. SPA는 <code>index.html</code>로 지정해 대체 응답을 흉내 냄(단, HTTP 상태 코드는 404로 반환됨)</td>
 </tr>
 <tr>
 <td>공개 설정</td>
-<td>버킷의 퍼블릭 액세스 차단을 끄고, 누구나 <code>s3:GetObject</code>를 할 수 있는 버킷 정책 추가</td>
+<td>버킷 퍼블릭 액세스 차단 옵션을 해제하고, 외부에서 <code>s3:GetObject</code> 읽기 권한을 허용하는 버킷 정책을 적용</td>
 </tr>
 <tr>
 <td>응답 헤더</td>
-<td>파일별 <code>Cache-Control</code>, <code>Content-Type</code>만 지정 가능. CSP 같은 보안 헤더는 넣을 수 없음</td>
+<td>객체 단위의 <code>Cache-Control</code>, <code>Content-Type</code> 헤더만 설정 가능하며, CSP 같은 보안 헤더는 직접 삽입할 수 없음</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="../../s15/index.html">S15</a>의 Nginx 구성과 가장 크게 다른 점은 출처입니다. S3는 <code>/api/</code>를 백엔드로 넘겨 주는 프록시가 없으므로, 화면은 S3 주소에서, API는 백엔드 과정 <a href="../../../fastapi-rest-api/s13/index.html">S13</a>~<a href="../../../fastapi-rest-api/s15/index.html">S15</a>에서 배포한 백엔드의 공개 주소에서 받습니다. 두 주소는 다른 출처이므로 <a href="../../s5/index.html">S5</a>에서 배운 CORS가 다시 필요합니다.</p>
+<p><a href="../../s15/index.html">S15</a>에서 다룬 Nginx 기반 구성과 가장 뚜렷한 차이는 출처(Origin) 구조입니다. S3 정적 웹 호스팅은 <code>/api/</code> 요청을 백엔드 서버로 중계하는 리버스 프록시가 없으므로, 프론트엔드 화면은 S3 웹사이트 주소에서 내려받고 API 호출은 백엔드 과정 <a href="../../../fastapi-rest-api/s13/index.html">S13</a>~<a href="../../../fastapi-rest-api/s15/index.html">S15</a>에서 배포한 백엔드 공개 주소로 직접 요청합니다. 두 주소의 출처가 서로 다르기 때문에 <a href="../../s5/index.html">S5</a>에서 학습한 CORS 설정이 다시 필요합니다.</p>
 <ul>
-<li>빌드할 때 <code>VITE_API_BASE_URL</code>에 백엔드의 공개 주소를 절대 주소로 넣습니다(<a href="../../s15/p50/s15-p50-02.html">S15-P50-02</a>의 6번).</li>
-<li>백엔드의 <code>CORS_ORIGINS</code>에 S3 웹사이트 주소를 등록합니다. 주소 끝에 <code>/</code>를 붙이지 않고 스킴부터 정확히 적습니다.</li>
-<li>백엔드가 표지 파일을 S3에 저장하도록 바꿨다면(백엔드 <a href="../../../fastapi-rest-api/s15/p50/s15-p50-01.html">S15-P50</a>) 표지 주소가 <code>https://...</code>로 시작하는 완전한 주소로 옵니다. <code>toAssetUrl</code>은 이 경우 API 주소를 붙이지 않아야 합니다.</li>
+<li>빌드 시점의 <code>VITE_API_BASE_URL</code> 환경 변수에 백엔드 API 서버의 공개 주소를 절대 URL 형태로 주입해 빌드합니다(<a href="../../s15/p50/s15-p50-02.html">S15-P50-02</a> 6번 절차 참고).</li>
+<li>백엔드 서버의 <code>CORS_ORIGINS</code> 설정에 S3 웹사이트 주소를 등록합니다. 주소 끝에 슬래시(<code>/</code>)를 붙이지 않고 스킴(<code>http://</code>)과 호스트명을 정확히 일치시켜 입력해야 합니다.</li>
+<li>백엔드가 도서 표지 파일을 S3 버킷에 저장하도록 변경된 경우(백엔드 <a href="../../../fastapi-rest-api/s15/p50/s15-p50-01.html">S15-P50</a> 참고), 표지 경로가 <code>https://...</code>로 시작하는 완전한 URL 문자열로 내려옵니다. <code>toAssetUrl</code> 유틸리티는 이미 완전한 URL인 경우 API 기본 주소를 앞에 덧붙이지 않도록 처리해야 합니다.</li>
 </ul>
 
 

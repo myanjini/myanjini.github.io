@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>30분</span><span>S16-P54-02</span></div>
 <h1>CI 워크플로 작성과 실행</h1>
 
-<p class="lead">CI 워크플로를 작성합니다. <code>workflow_call</code>은 다음 파트의 배포 워크플로가 이 워크플로를 불러 쓸 수 있게 합니다.</p>
+<p class="lead">CI 워크플로 파일을 작성합니다. <code>workflow_call</code> 트리거를 설정해 두면 다음 파트에서 작성할 배포 워크플로가 이 CI 워크플로를 호출해 사전 검증 단계로 활용할 수 있습니다.</p>
 <div class="codeblock"><span class="file">.github/workflows/ci.yml</span><pre><code># CI: 코드가 main에 들어가기 전에 린트, 단위 테스트, 빌드, E2E 테스트를 자동으로 실행합니다.
 name: CI
 
@@ -73,32 +73,32 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7</code></pre></div>
-<p>워크플로에서 볼 부분은 다음과 같습니다.</p>
+<p>워크플로 구성에서 주목할 핵심 포인트는 다음과 같습니다.</p>
 <ul>
-<li><code>permissions: contents: read</code>로 워크플로가 받는 GitHub 토큰의 권한을 읽기로 줄입니다. 필요한 권한만 주는 원칙은 CI에도 적용됩니다.</li>
-<li><code>cache: npm</code>은 내려받은 패키지를 캐시해 다음 실행을 빠르게 합니다.</li>
-<li>E2E 테스트는 <code>CI=true</code> 환경에서 재시도 2회, 기존 서버 재사용 안 함으로 동작합니다(<code>playwright.config.js</code>).</li>
-<li>실패했을 때만 Playwright 보고서를 결과물(artifact)로 올려, 실행 화면에서 내려받아 원인을 볼 수 있게 합니다.</li>
+<li><code>permissions: contents: read</code> 설정으로 워크플로에 발급되는 GitHub 토큰 권한을 저장소 읽기로 제한합니다. 최소 권한 원칙은 CI 실행 환경에도 동일하게 적용됩니다.</li>
+<li><code>cache: npm</code> 옵션을 지정해 내려받은 npm 패키지를 캐시하므로 이후 실행부터 의존성 설치 속도를 단축할 수 있습니다.</li>
+<li>E2E 테스트는 <code>CI=true</code> 환경 변수 아래에서 재시도 2회와 기존 서버 재사용 금지 옵션으로 실행됩니다(<code>playwright.config.js</code>).</li>
+<li>테스트가 실패한 경우에만 Playwright 실행 보고서를 아티팩트로 업로드해, Actions 실행 상세 화면에서 내려받아 실패 원인을 분석할 수 있도록 했습니다.</li>
 </ul>
-<p>GitHub에 저장소를 만들고 실행해 봅니다.</p>
+<p>GitHub 원격 저장소를 연결하고 CI 동작을 직접 확인해 봅시다.</p>
 <ol>
-<li>GitHub에서 <code>react-frontend</code> 저장소를 만들고, 로컬 프로젝트를 연결해 main 브랜치를 올립니다.</li>
+<li>GitHub에서 <code>react-frontend</code> 저장소를 생성한 뒤, 로컬 프로젝트 원격 저장소로 연결하고 <code>main</code> 브랜치를 푸시합니다.</li>
 </ol>
 <div class="codeblock term"><pre><code>git remote add origin https://github.com/&lt;계정&gt;/react-frontend.git
 git push -u origin main</code></pre></div>
 <ol start="2">
-<li>기능 브랜치를 만들고 일부러 테스트를 깨뜨려 풀 리퀘스트를 엽니다.</li>
+<li>새 기능 브랜치를 체크아웃한 뒤 의도적으로 테스트가 실패하도록 코드를 수정하고 푸시해 풀 리퀘스트를 엽니다.</li>
 </ol>
 <div class="codeblock term"><pre><code>git switch -c ci-test
 # src/utils/date.js의 formatDate가 빈 문자열 대신 &#x27;없음&#x27;을 돌려주게 고칩니다.
 git commit -am &quot;CI 실패 확인용 변경&quot;
 git push -u origin ci-test</code></pre></div>
 <ol start="3">
-<li>GitHub의 풀 리퀘스트 화면에서 CI가 실행되고 실패하는 것을 확인합니다. &quot;Details&quot;를 눌러 어느 스텝의 어느 테스트가 실패했는지 찾습니다.</li>
-<li>변경을 되돌려 다시 push하면 CI가 다시 실행되어 통과합니다.</li>
-<li>저장소의 Settings &gt; Branches에서 main에 규칙을 추가합니다. &quot;Require a pull request before merging&quot;과 &quot;Require status checks to pass&quot;를 켜고, 필수 검사로 <code>test</code>를 고릅니다. 이제 CI를 통과하지 않은 코드는 main에 들어갈 수 없습니다.</li>
+<li>GitHub 풀 리퀘스트 화면에서 CI 워크플로가 실행되고 실패하는지 확인합니다. &quot;Details&quot; 링크를 열어 어느 스텝의 어떤 테스트 항목에서 실패했는지 찾아봅니다.</li>
+<li>수정했던 변경 사항을 원래대로 되돌려 다시 푸시하면 CI가 재실행되어 통과 상태로 바뀝니다.</li>
+<li>GitHub 저장소의 Settings &gt; Branches에서 <code>main</code> 브랜치 보호 규칙을 추가합니다. &quot;Require a pull request before merging&quot;과 &quot;Require status checks to pass&quot; 항목을 활성화하고 필수 상태 검사로 <code>test</code> 잡을 선택합니다. 이 설정을 마치면 필수 CI 검사를 통과하지 못한 코드는 <code>main</code> 브랜치에 병합할 수 없습니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p54-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 있다면 예제 저장소의 <code>p54-done</code> 브랜치와 내 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>

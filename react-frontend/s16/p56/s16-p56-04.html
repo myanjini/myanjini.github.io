@@ -24,16 +24,16 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>OIDC를 쓰면 GitHub Actions가 장기 액세스 키 없이 실행할 때마다 임시 자격 증명을 받습니다.</li>
-<li>배포 역할의 신뢰 정책은 저장소와 환경을 제한하고, 권한 정책은 해당 버킷의 쓰기와 지우기만 허용합니다.</li>
-<li>배포 워크플로는 CI 통과 후에만 실행되며, 커밋을 지정한 수동 실행으로 롤백합니다.</li>
+<li>OIDC를 활용하면 GitHub Actions가 만료 없는 장기 액세스 키를 보관하지 않고도 실행 시마다 짧은 수명의 임시 AWS 자격 증명을 발급받아 배포할 수 있습니다.</li>
+<li>IAM 배포 역할의 신뢰 정책은 허용할 저장소와 환경을 제한하고, 권한 정책은 대상 S3 버킷에 대한 읽기/쓰기/삭제 범위만 허용합니다.</li>
+<li>배포 워크플로는 CI 검증을 통과한 뒤에만 배포를 진행하며, 수동 실행 시 대상 커밋을 지정해 이전 버전으로 롤백할 수 있습니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q">GitHub Actions에서 AWS에 OIDC로 인증할 때의 장점은 무엇인가요?</p><label><input type="radio" name="s16-p56-04-q1" value="1"> <span>1. 권한 정책이 필요 없다.</span></label><label><input type="radio" name="s16-p56-04-q1" value="2"> <span>2. 만료되지 않는 액세스 키를 저장할 필요가 없고, 매번 짧은 임시 자격 증명을 쓴다.</span></label><label><input type="radio" name="s16-p56-04-q1" value="3"> <span>3. 버킷을 비공개로 만들 수 있다.</span></label><label><input type="radio" name="s16-p56-04-q1" value="4"> <span>4. 배포가 더 빨라진다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>유출될 장기 비밀이 없고, 신뢰 정책으로 쓸 수 있는 저장소와 환경을 제한합니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">배포 워크플로에서 <code>id-token: write</code> 권한이 필요한 이유는 무엇인가요?</p><label><input type="radio" name="s16-p56-04-q2" value="1"> <span>1. GitHub로부터 OIDC 토큰을 발급받기 위해</span></label><label><input type="radio" name="s16-p56-04-q2" value="2"> <span>2. S3에 파일을 쓰기 위해</span></label><label><input type="radio" name="s16-p56-04-q2" value="3"> <span>3. 풀 리퀘스트에 댓글을 달기 위해</span></label><label><input type="radio" name="s16-p56-04-q2" value="4"> <span>4. 저장소에 코드를 쓰기 위해</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>S3 쓰기 권한은 AWS 역할이 주고, 이 권한은 역할을 맡는 데 필요한 토큰을 받기 위한 것입니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">GitHub Actions에서 AWS에 OIDC로 인증할 때의 장점은 무엇인가요?</p><label><input type="radio" name="s16-p56-04-q1" value="1"> <span>1. 권한 정책이 필요 없다.</span></label><label><input type="radio" name="s16-p56-04-q1" value="2"> <span>2. 만료되지 않는 액세스 키를 저장할 필요가 없고, 매번 짧은 임시 자격 증명을 쓴다.</span></label><label><input type="radio" name="s16-p56-04-q1" value="3"> <span>3. 버킷을 비공개로 만들 수 있다.</span></label><label><input type="radio" name="s16-p56-04-q1" value="4"> <span>4. 배포가 더 빨라진다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>유출 위험이 있는 장기 비밀 키를 저장하지 않아도 되며, 신뢰 정책으로 역할을 맡을 수 있는 저장소와 환경을 엄격히 제한할 수 있습니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">배포 워크플로에서 <code>id-token: write</code> 권한이 필요한 이유는 무엇인가요?</p><label><input type="radio" name="s16-p56-04-q2" value="1"> <span>1. GitHub로부터 OIDC 토큰을 발급받기 위해</span></label><label><input type="radio" name="s16-p56-04-q2" value="2"> <span>2. S3에 파일을 쓰기 위해</span></label><label><input type="radio" name="s16-p56-04-q2" value="3"> <span>3. 풀 리퀘스트에 댓글을 달기 위해</span></label><label><input type="radio" name="s16-p56-04-q2" value="4"> <span>4. 저장소에 코드를 쓰기 위해</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>실제 S3 객체 쓰기 권한은 수임한 AWS IAM 역할이 부여하며, <code>id-token: write</code>는 해당 역할을 맡기 위한 OIDC 토큰을 발급받는 데 쓰입니다.</p></div>
 <h2>다음 섹션</h2>
-<p><a href="../../s17/index.html">S17. 미니 프로젝트 설계와 구현</a>로 이어집니다. 지금까지 만든 도서 관리 화면에 새 기능을 하나 골라 설계하고, API 계층부터 화면, 테스트까지 스스로 구현합니다.</p>
+<p><a href="../../s17/index.html">S17. 미니 프로젝트 설계와 구현</a>로 이어집니다. 지금까지 구현한 도서 관리 화면에 새로운 기능을 하나 선택해 설계하고, API 계층부터 화면 구성과 테스트 작성까지 스스로 구현해 봅니다.</p>
 </main>
 <footer class="pager">
   <a class="prev" href="s16-p56-03.html"><span class="dir">이전</span>S16-P56-03 롤백</a>

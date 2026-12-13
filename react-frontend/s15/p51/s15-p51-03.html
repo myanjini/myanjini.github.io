@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>Nginx가 정적 파일 제공과 <code>/api/</code> 리버스 프록시를 함께 맡으면 화면과 API가 같은 출처가 되어 CORS가 필요 없습니다.</li>
-<li>SPA는 <code>try_files</code>로 없는 경로에 <code>index.html</code>을 돌려줘야 새로고침과 직접 접속이 동작합니다.</li>
-<li>해시가 붙은 파일은 오래 캐시하고 <code>index.html</code>은 매번 확인하게 하며, 보안 헤더는 <code>location</code>마다 <code>include</code>합니다.</li>
+<li>Nginx가 정적 파일 서빙과 <code>/api/</code> 리버스 프록시를 함께 처리하면 프론트엔드와 백엔드가 동일 출처로 묶여 CORS 설정이 필요 없습니다.</li>
+<li>SPA 라우팅은 <code>try_files</code>로 매칭되는 파일이 없을 때 <code>index.html</code>을 반환하도록 구성해야 새로고침과 URL 직접 접근이 정상 작동합니다.</li>
+<li>해시가 포함된 정적 에셋은 장기 캐시하고 <code>index.html</code>은 매번 재검증하도록 설정하며, 각 <code>location</code> 블록마다 보안 헤더 스니펫을 <code>include</code>합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="3"><p class="q"><code>location / { try_files $uri $uri/ /index.html; }</code>의 역할은 무엇인가요?</p><label><input type="radio" name="s15-p51-03-q1" value="1"> <span>1. 404 페이지를 보여 준다.</span></label><label><input type="radio" name="s15-p51-03-q1" value="2"> <span>2. 모든 요청을 백엔드로 보낸다.</span></label><label><input type="radio" name="s15-p51-03-q1" value="3"> <span>3. 요청한 파일이 없으면 index.html을 돌려줘 React Router가 화면을 그리게 한다.</span></label><label><input type="radio" name="s15-p51-03-q1" value="4"> <span>4. index.html을 캐시한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>새로고침이나 직접 접속한 /books/7 같은 주소도 화면이 정상으로 그려집니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">캐시 헤더를 추가한 location 블록에서 보안 헤더가 사라지는 이유는 무엇인가요?</p><label><input type="radio" name="s15-p51-03-q2" value="1"> <span>1. Nginx 버전이 낮아서</span></label><label><input type="radio" name="s15-p51-03-q2" value="2"> <span>2. always를 붙이지 않아서</span></label><label><input type="radio" name="s15-p51-03-q2" value="3"> <span>3. 캐시 헤더와 보안 헤더는 함께 쓸 수 없어서</span></label><label><input type="radio" name="s15-p51-03-q2" value="4"> <span>4. 블록 안에 add_header가 있으면 바깥의 add_header를 상속하지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>그래서 보안 헤더를 별도 파일로 만들어 각 location에서 include합니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q"><code>location / { try_files $uri $uri/ /index.html; }</code>의 역할은 무엇인가요?</p><label><input type="radio" name="s15-p51-03-q1" value="1"> <span>1. 404 페이지를 보여 준다.</span></label><label><input type="radio" name="s15-p51-03-q1" value="2"> <span>2. 모든 요청을 백엔드로 보낸다.</span></label><label><input type="radio" name="s15-p51-03-q1" value="3"> <span>3. 요청한 파일이 없으면 index.html을 돌려줘 React Router가 화면을 그리게 한다.</span></label><label><input type="radio" name="s15-p51-03-q1" value="4"> <span>4. index.html을 캐시한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>새로고침하거나 주소창에 직접 입력한 <code>/books/7</code> 같은 클라이언트 라우트 경로도 <code>index.html</code>을 거쳐 화면이 정상 렌더링됩니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">캐시 헤더를 추가한 location 블록에서 보안 헤더가 사라지는 이유는 무엇인가요?</p><label><input type="radio" name="s15-p51-03-q2" value="1"> <span>1. Nginx 버전이 낮아서</span></label><label><input type="radio" name="s15-p51-03-q2" value="2"> <span>2. always를 붙이지 않아서</span></label><label><input type="radio" name="s15-p51-03-q2" value="3"> <span>3. 캐시 헤더와 보안 헤더는 함께 쓸 수 없어서</span></label><label><input type="radio" name="s15-p51-03-q2" value="4"> <span>4. 블록 안에 add_header가 있으면 바깥의 add_header를 상속하지 않아서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>Nginx 상속 규칙 때문에 하위 <code>location</code>에 <code>add_header</code>가 선언되면 상위 <code>add_header</code>가 상속되지 않으므로, 별도 파일로 분리해 각 <code>location</code>에서 <code>include</code>합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s15-p51-02.html"><span class="dir">이전</span>S15-P51-02 Nginx 설정 작성</a>

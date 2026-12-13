@@ -22,13 +22,13 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>5분</span><span>S16-P56-03</span></div>
 <h1>롤백</h1>
 
-<p class="lead">배포한 버전에 문제가 생기면 이전 버전으로 되돌립니다. 이 워크플로는 수동 실행에 커밋을 지정하면 그 시점의 코드로 다시 빌드해 배포합니다.</p>
+<p class="lead">배포한 버전에 이상이 생기면 이전 안정 버전으로 되돌립니다. 이 배포 워크플로는 수동 실행 시 대상 커밋을 지정하면 해당 시점의 소스로 다시 빌드해 S3에 배포합니다.</p>
 <ol>
-<li>Actions 탭에서 Deploy를 고르고 &quot;Run workflow&quot;를 누릅니다.</li>
-<li><code>ref</code>에 제목을 바꾸기 전 커밋의 SHA를 넣고 실행합니다. 이미 CI를 통과한 커밋이므로 <code>ci</code> 잡은 건너뛰고 <code>deploy</code>만 실행됩니다.</li>
-<li>사이트에서 제목이 예전으로 돌아왔는지 확인합니다. 롤백은 임시 조치이므로, 원인을 고친 커밋을 main에 병합하면 다시 최신 코드가 배포됩니다.</li>
+<li>GitHub Actions 탭에서 Deploy 워크플로를 선택한 뒤 &quot;Run workflow&quot; 버튼을 누릅니다.</li>
+<li><code>ref</code> 입력란에 제목을 변경하기 전 커밋의 SHA를 입력하고 실행합니다. 이미 CI 검증을 거친 커밋이므로 <code>ci</code> 잡은 건너뛰고 <code>deploy</code> 잡만 바로 실행됩니다.</li>
+<li>웹사이트에 접속해 화면 제목이 이전 상태로 복구되었는지 확인합니다. 롤백은 긴급 복구를 위한 임시 조치이므로, 문제 원인을 수정한 커밋을 <code>main</code>에 병합해 최신 정상 코드로 다시 배포합니다.</li>
 </ol>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p56-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 있다면 예제 저장소의 <code>p56-done</code> 브랜치와 내 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>
