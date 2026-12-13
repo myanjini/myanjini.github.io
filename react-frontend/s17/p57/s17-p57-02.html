@@ -22,7 +22,7 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>35분</span><span>S17-P57-02</span></div>
 <h1>주제 고르고 설계 문서 쓰기</h1>
 
-<p class="lead">아래 주제 중 하나를 고르거나, 같은 규모의 주제를 직접 정합니다. 난이도 순서입니다.</p>
+<p class="lead">아래 예시 주제 가운데 하나를 선택하거나, 비슷한 규모의 기능을 직접 기획해 선정합니다. 표는 구현 난이도가 낮은 순서대로 정리되어 있습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -37,41 +37,41 @@
 <td>1</td>
 <td>저자별 도서 목록</td>
 <td><code>GET /authors/{author_id}/books</code></td>
-<td>라우트 매개변수, <code>useQuery</code>, 링크 연결</td>
+<td>라우트 매개변수 추출, <code>useQuery</code> 데이터 조회, 상세 화면 링크 연결</td>
 </tr>
 <tr>
 <td>2</td>
 <td>저자 관리 화면(관리자)</td>
 <td><code>GET/POST/DELETE /authors</code></td>
-<td>관리자 권한, 409 <code>DUPLICATE_AUTHOR</code>, <code>AUTHOR_HAS_BOOKS</code> 처리, 캐시 무효화</td>
+<td>관리자 접근 제어, 409 <code>DUPLICATE_AUTHOR</code> 및 <code>AUTHOR_HAS_BOOKS</code> 오류 처리, Query 캐시 무효화</td>
 </tr>
 <tr>
 <td>3</td>
 <td>표지 미리보기와 업로드 개선</td>
 <td><code>POST /books/{book_id}/cover</code></td>
-<td><code>URL.createObjectURL</code>과 정리, 파일 검사, 업로드 중 상태</td>
+<td><code>URL.createObjectURL</code> 미리보기 생성과 메모리 해제, 파일 형식 및 용량 검증, 업로드 진행 상태 표시</td>
 </tr>
 <tr>
 <td>4</td>
 <td>대여 이력과 반납 예정 알림</td>
 <td><code>GET /loans/me</code></td>
-<td>날짜 계산, 정렬, 반납 기한 임박 표시</td>
+<td>반납 예정일 날짜 계산, 상태별 정렬, 반납 기한 임박 배지 표시</td>
 </tr>
 <tr>
 <td>5</td>
 <td>대시보드 기간 필터</td>
 <td>로그 분석(브라우저)</td>
-<td>필터 상태, <code>useMemo</code>, 필터를 차트 위 한 줄에 배치</td>
+<td>조회 기간 필터 상태 관리, <code>useMemo</code> 집계 최적화, 차트 상단 한 줄 필터 배치</td>
 </tr>
 <tr>
 <td>6</td>
 <td>대시보드 경보</td>
 <td><code>/health</code>, 요청 기록</td>
-<td>기준값 설정, &quot;연속 3회 초과&quot; 같은 조건 설계, 상태 색 규칙</td>
+<td>임계치 기준 설정, &quot;연속 3회 초과&quot; 같은 경보 조건 설계, 상태 색상 규칙 적용</td>
 </tr>
 </tbody>
 </table></div>
-<p>주제를 골랐으면 <code>docs/mini-project.md</code>에 설계를 적습니다. 다음 양식을 복사해 채웁니다.</p>
+<p>주제를 확정했으면 프로젝트 루트의 <code>docs/mini-project.md</code> 파일에 설계 내용을 작성합니다. 아래 템플릿을 복사해 각 항목을 구체적으로 채워 넣습니다.</p>
 <div class="codeblock"><pre><code># 미니 프로젝트: (주제)
 
 ## 1. 목표
@@ -99,11 +99,11 @@
 - 단위:
 - 컴포넌트(MSW):
 - E2E:</code></pre></div>
-<p>설계할 때 다음을 확인합니다.</p>
+<p>설계 문서를 작성할 때는 다음 세 가지 사항을 반드시 점검합니다.</p>
 <ol>
-<li>Swagger UI(<code>http://127.0.0.1:8000/docs</code>)에서 쓸 API를 직접 호출해 요청과 응답 형식, 오류 코드를 확인합니다. <a href="../../s1/p3/s1-p3-03.html">S1-P3-03</a>의 API 표처럼 정리합니다.</li>
-<li>상태를 <a href="../../s10/index.html">S10</a>에서 배운 기준으로 나눕니다. 서버에서 오는 데이터는 Query 캐시, 입력 중인 값은 화면 상태, 공유하거나 새로고침해도 남아야 하는 조건은 URL에 둡니다.</li>
-<li>쓰기 기능이 있다면 성공 뒤에 어떤 Query 키를 무효화할지 미리 정합니다.</li>
+<li>백엔드 Swagger UI(<code>http://127.0.0.1:8000/docs</code>)에서 사용할 API를 직접 실행해 요청 파라미터, 응답 JSON 구조, 예외 오류 코드를 정확히 확인한 뒤 <a href="../../s1/p3/s1-p3-03.html">S1-P3-03</a>의 API 명세표 형식으로 정리합니다.</li>
+<li>상태의 성격에 따라 <a href="../../s10/index.html">S10</a>에서 다룬 기준대로 관리 위치를 분리합니다. 서버에서 조회하는 데이터는 TanStack Query 캐시에, 폼 입력값이나 임시 UI 토글은 컴포넌트 화면 상태에, URL 공유나 새로고침 이후에도 유지되어야 하는 조회 조건은 URL 경로 및 쿼리 매개변수에 둡니다.</li>
+<li>데이터를 생성, 수정, 삭제하는 쓰기 기능이 포함된 경우 작업 성공 후 어떤 Query 키를 무효화해 화면을 최신화할지 미리 정의해 둡니다.</li>
 </ol>
 
 

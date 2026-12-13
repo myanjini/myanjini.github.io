@@ -23,7 +23,7 @@
 <h1>기능 테스트 작성</h1>
 <div class="goal"><p><strong>파트 목표</strong>미니 프로젝트 기능에 단위, 컴포넌트, E2E 테스트를 작성하고 CI에서 통과시킬 수 있습니다.</p></div>
 
-<p class="lead">설계 문서의 테스트 계획에 따라 테스트를 작성합니다. 다음을 최소 기준으로 합니다.</p>
+<p class="lead">설계 문서에 세운 테스트 계획에 맞춰 자동화 테스트를 작성합니다. 아래 표의 항목 수를 최소 기준으로 삼습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -51,7 +51,7 @@
 </tbody>
 </table></div>
 <ol>
-<li>MSW 가짜 서버(<code>src/test/server.js</code>)에 새 API의 응답을 추가합니다. 응답 형식은 설계 문서의 API 표와 같게 만듭니다.</li>
+<li>MSW 가짜 서버(<code>src/test/server.js</code>)에 새로 연동한 API의 모의 응답 핸들러를 추가합니다. 응답 구조와 상태 코드는 설계 문서의 API 명세표와 일치하도록 구성합니다.</li>
 </ol>
 <div class="codeblock"><pre><code>http.post(`${API}/authors`, async ({ request }) =&gt; {
   const { name } = await request.json();
@@ -64,13 +64,13 @@
   return HttpResponse.json({ id: 99, name }, { status: 201 });
 }),</code></pre></div>
 <ol start="2">
-<li>컴포넌트 테스트는 <code>renderWithProviders</code>로 화면을 그리고, 사용자가 하는 순서대로 조작합니다. 관리자 화면은 <code>AuthContext.Provider</code>로 관리자 사용자를 넣어 그립니다(<a href="../../s11/p37/s11-p37-02.html">S11-P37-02</a>).</li>
-<li>E2E는 <code>e2e/mockApi.js</code>에 새 경로를 추가하고, 핵심 흐름 하나만 테스트합니다.</li>
-<li>모두 통과하면 다음 명령을 한 번에 실행해 CI와 같은 검사를 로컬에서 통과하는지 확인합니다.</li>
+<li>컴포넌트 테스트는 <code>renderWithProviders</code> 유틸리티로 화면을 렌더링한 뒤 실제 사용자가 화면을 조작하는 순서대로 이벤트를 실행합니다. 관리자 전용 화면을 검증할 때는 <code>AuthContext.Provider</code>로 관리자 권한 사용자 정보를 주입해 테스트합니다(<a href="../../s11/p37/s11-p37-02.html">S11-P37-02</a>).</li>
+<li>E2E 테스트는 <code>e2e/mockApi.js</code>에 새 엔드포인트 경로를 등록한 다음, 전체 사용자 시나리오를 대표하는 핵심 흐름 하나에 집중해 작성합니다.</li>
+<li>작성한 테스트가 모두 통과하면 아래 명령을 한 번에 실행해 GitHub Actions CI와 동일한 검증 절차를 로컬 환경에서 통과하는지 점검합니다.</li>
 </ol>
 <div class="codeblock term"><pre><code>npm run lint &amp;&amp; npm run test:run &amp;&amp; npm run build &amp;&amp; npm run test:e2e</code></pre></div>
 <ol start="5">
-<li>기능 브랜치를 push하고 풀 리퀘스트를 열어 CI가 통과하는지 확인합니다. 아직 병합하지 않습니다.</li>
+<li>로컬 검증을 마치면 작업한 기능 브랜치를 원격 저장소에 푸시하고 풀 리퀘스트를 열어 CI 워크플로가 통과하는지 확인합니다. 단, 최종 점검과 배포는 다음 섹션에서 진행하므로 아직 병합하지 않고 열어 둡니다.</li>
 </ol>
 
 

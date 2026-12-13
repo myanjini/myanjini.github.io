@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>화면의 권한 처리는 사용자 경험을 위한 것이며 실제 권한 검사는 백엔드가 합니다.</li>
-<li>쓰기는 <code>useMutation</code>으로 처리하고, 성공하면 관련 쿼리를 무효화하며, 처리 중에는 버튼을 비활성화합니다.</li>
-<li>되돌릴 수 없는 동작에는 확인 단계를 두고, 오류 코드별로 안내합니다.</li>
+<li>프론트엔드의 권한 분기 처리는 사용자 경험을 개선하기 위한 장치이며, 실제 보안과 권한 검증은 백엔드에서 수행합니다.</li>
+<li>쓰기 작업은 <code>useMutation</code>으로 구현해 성공 시 관련 쿼리를 무효화하고, 요청이 진행되는 동안 제출 버튼을 비활성화합니다.</li>
+<li>삭제처럼 되돌릴 수 없는 작업에는 확인 단계를 두고, 실패 시에는 오류 코드에 맞는 안내 문구를 표시합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q">관리자 메뉴를 일반 사용자에게 숨겼다면 보안 대책으로 충분한가요?</p><label><input type="radio" name="s17-p59-02-q1" value="1"> <span>1. 충분하다. 메뉴가 없으면 접근할 수 없다.</span></label><label><input type="radio" name="s17-p59-02-q1" value="2"> <span>2. 충분하지 않다. 주소 입력이나 API 직접 호출이 가능하므로 백엔드가 권한을 검사해야 한다.</span></label><label><input type="radio" name="s17-p59-02-q1" value="3"> <span>3. RequireAuth를 쓰면 충분하다.</span></label><label><input type="radio" name="s17-p59-02-q1" value="4"> <span>4. CSP를 적용하면 충분하다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>프론트엔드 코드는 사용자가 조작할 수 있으므로 권한의 최종 판단은 백엔드가 합니다.</p></div>
-<div class="quiz" data-answer="3"><p class="q">처리 중 버튼 비활성화에 쓰는 useMutation의 값은 무엇인가요?</p><label><input type="radio" name="s17-p59-02-q2" value="1"> <span>1. isError</span></label><label><input type="radio" name="s17-p59-02-q2" value="2"> <span>2. data</span></label><label><input type="radio" name="s17-p59-02-q2" value="3"> <span>3. isPending</span></label><label><input type="radio" name="s17-p59-02-q2" value="4"> <span>4. isStale</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>isPending은 요청이 진행 중일 때 true입니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">관리자 메뉴를 일반 사용자에게 숨겼다면 보안 대책으로 충분한가요?</p><label><input type="radio" name="s17-p59-02-q1" value="1"> <span>1. 충분하다. 메뉴가 없으면 접근할 수 없다.</span></label><label><input type="radio" name="s17-p59-02-q1" value="2"> <span>2. 충분하지 않다. 주소 입력이나 API 직접 호출이 가능하므로 백엔드가 권한을 검사해야 한다.</span></label><label><input type="radio" name="s17-p59-02-q1" value="3"> <span>3. RequireAuth를 쓰면 충분하다.</span></label><label><input type="radio" name="s17-p59-02-q1" value="4"> <span>4. CSP를 적용하면 충분하다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>프론트엔드 코드는 사용자가 브라우저에서 우회하거나 조작할 수 있으므로 권한의 최종 판단은 반드시 백엔드에서 해야 합니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">처리 중 버튼 비활성화에 쓰는 useMutation의 값은 무엇인가요?</p><label><input type="radio" name="s17-p59-02-q2" value="1"> <span>1. isError</span></label><label><input type="radio" name="s17-p59-02-q2" value="2"> <span>2. data</span></label><label><input type="radio" name="s17-p59-02-q2" value="3"> <span>3. isPending</span></label><label><input type="radio" name="s17-p59-02-q2" value="4"> <span>4. isStale</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>isPending</code>은 뮤테이션 요청이 진행 중일 때 <code>true</code>를 반환하므로 중복 제출 방지용 버튼 비활성화에 사용합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s17-p59-01.html"><span class="dir">이전</span>S17-P59-01 권한과 쓰기 기능 구현</a>

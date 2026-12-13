@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>API 함수, 쿼리 연결, 화면 상태, 라우트 순서로 바깥에서 안쪽으로 구현합니다.</li>
-<li>쿼리 키는 기존 규칙을 따르고, API 함수는 <code>signal</code>을 받아 취소를 지원합니다.</li>
-<li>단계마다 확인하고 커밋하면 문제가 생겼을 때 범위를 좁히기 쉽습니다.</li>
+<li>API 함수 작성, 쿼리 연결, 화면 상태 분기, 라우트 등록 순서로 바깥 계층에서 안쪽 계층으로 구현합니다.</li>
+<li>쿼리 키는 프로젝트의 계층 명명 규칙을 따르고, API 함수는 <code>signal</code> 매개변수를 전달받아 불필요해진 요청을 취소할 수 있게 만듭니다.</li>
+<li>각 구현 단계마다 동작을 점검하고 커밋을 남기면 오류가 발생했을 때 원인을 추적할 범위를 쉽게 좁힐 수 있습니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q">API 함수에 <code>signal</code>을 넘기는 이유는 무엇인가요?</p><label><input type="radio" name="s17-p58-03-q1" value="1"> <span>1. 응답을 캐시하려고</span></label><label><input type="radio" name="s17-p58-03-q1" value="2"> <span>2. 화면을 떠나거나 조건이 바뀌면 진행 중인 요청을 취소할 수 있게 하려고</span></label><label><input type="radio" name="s17-p58-03-q1" value="3"> <span>3. 토큰을 붙이려고</span></label><label><input type="radio" name="s17-p58-03-q1" value="4"> <span>4. 오류를 변환하려고</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>TanStack Query는 쿼리가 더 필요 없어지면 signal로 요청을 취소합니다.</p></div>
-<div class="quiz" data-answer="2"><p class="q">조회 화면에서 구분해 보여 줘야 할 네 가지 상태가 아닌 것은 무엇인가요?</p><label><input type="radio" name="s17-p58-03-q2" value="1"> <span>1. 빈 결과</span></label><label><input type="radio" name="s17-p58-03-q2" value="2"> <span>2. 재시도 횟수</span></label><label><input type="radio" name="s17-p58-03-q2" value="3"> <span>3. 로딩</span></label><label><input type="radio" name="s17-p58-03-q2" value="4"> <span>4. 오류</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>로딩, 오류, 빈 결과, 정상 결과를 구분합니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">API 함수에 <code>signal</code>을 넘기는 이유는 무엇인가요?</p><label><input type="radio" name="s17-p58-03-q1" value="1"> <span>1. 응답을 캐시하려고</span></label><label><input type="radio" name="s17-p58-03-q1" value="2"> <span>2. 화면을 떠나거나 조건이 바뀌면 진행 중인 요청을 취소할 수 있게 하려고</span></label><label><input type="radio" name="s17-p58-03-q1" value="3"> <span>3. 토큰을 붙이려고</span></label><label><input type="radio" name="s17-p58-03-q1" value="4"> <span>4. 오류를 변환하려고</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>TanStack Query는 컴포넌트가 언마운트되거나 쿼리 키가 바뀌어 이전 요청이 불필요해지면 <code>AbortSignal</code>(<code>signal</code>)을 통해 네트워크 요청을 취소합니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">조회 화면에서 구분해 보여 줘야 할 네 가지 상태가 아닌 것은 무엇인가요?</p><label><input type="radio" name="s17-p58-03-q2" value="1"> <span>1. 빈 결과</span></label><label><input type="radio" name="s17-p58-03-q2" value="2"> <span>2. 재시도 횟수</span></label><label><input type="radio" name="s17-p58-03-q2" value="3"> <span>3. 로딩</span></label><label><input type="radio" name="s17-p58-03-q2" value="4"> <span>4. 오류</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>조회 화면은 로딩 중, 오류 발생, 빈 결과, 정상 결과의 네 가지 상태를 명확히 구분해 사용자에게 안내해야 합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s17-p58-02.html"><span class="dir">이전</span>S17-P58-02 API 함수와 조회 화면 구현</a>
