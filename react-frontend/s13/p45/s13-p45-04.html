@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>폴링은 앞 요청이 끝난 뒤 예약하고, 탭이 보이지 않으면 쉬며, 화면을 떠나면 멈춥니다. TanStack Query의 <code>refetchInterval</code>이 이 규칙을 지킵니다.</li>
-<li>axios 인터셉터에서 요청 시작 시각과 응답 상태를 기록하면 별도 서버 없이 브라우저가 겪은 응답 시간과 오류를 집계할 수 있습니다.</li>
-<li>지표 계산은 순수 함수로 분리해 테스트하고, 경로의 숫자는 <code>{id}</code>로 묶어 같은 API로 집계합니다.</li>
+<li>폴링은 이전 요청이 완료된 뒤에 다음 요청을 예약하고, 브라우저 탭이 보이지 않으면 중지하며, 화면을 떠나면 타이머와 요청을 정리해야 합니다. TanStack Query의 <code>refetchInterval</code>은 이 핵심 규칙을 자동으로 지켜 줍니다.</li>
+<li>axios 인터셉터에서 요청 시작 시각과 응답 상태 코드를 기록하면 별도의 수집 서버 없이도 현재 브라우저가 경험한 응답 시간과 오류율을 집계할 수 있습니다.</li>
+<li>지표 계산 로직은 UI와 분리된 순수 함수로 작성해 단위 테스트로 검증하고, URL 경로의 숫자 식별자는 <code>{id}</code> 형태로 정규화해 동일한 API 단위로 집계합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q">폴링을 <code>setInterval</code> 대신 앞 요청이 끝난 뒤 다음 요청을 예약하는 방식으로 구현하는 이유는 무엇인가요?</p><label><input type="radio" name="s13-p45-04-q1" value="1"> <span>1. 코드가 짧아서</span></label><label><input type="radio" name="s13-p45-04-q1" value="2"> <span>2. 응답이 느릴 때 요청이 겹쳐 쌓이지 않게 하려고</span></label><label><input type="radio" name="s13-p45-04-q1" value="3"> <span>3. 브라우저 호환성 때문에</span></label><label><input type="radio" name="s13-p45-04-q1" value="4"> <span>4. 탭이 보이지 않을 때도 계속 실행하려고</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>setInterval은 응답이 늦어도 정해진 간격마다 요청을 쌓습니다.</p></div>
-<div class="quiz" data-answer="3"><p class="q">오류율 계산에서 4xx를 제외한 이유는 무엇인가요?</p><label><input type="radio" name="s13-p45-04-q2" value="1"> <span>1. 백엔드가 4xx를 보내지 않아서</span></label><label><input type="radio" name="s13-p45-04-q2" value="2"> <span>2. 4xx는 기록되지 않아서</span></label><label><input type="radio" name="s13-p45-04-q2" value="3"> <span>3. 4xx는 사용자 요청의 문제나 정상적인 업무 규칙 결과이지 서비스 장애가 아니어서</span></label><label><input type="radio" name="s13-p45-04-q2" value="4"> <span>4. 4xx는 항상 재시도로 성공해서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>서비스 장애 지표에는 5xx와 연결 실패만 셉니다. 4xx가 급증하면 따로 살펴볼 신호입니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">폴링을 <code>setInterval</code> 대신 앞 요청이 끝난 뒤 다음 요청을 예약하는 방식으로 구현하는 이유는 무엇인가요?</p><label><input type="radio" name="s13-p45-04-q1" value="1"> <span>1. 코드가 짧아서</span></label><label><input type="radio" name="s13-p45-04-q1" value="2"> <span>2. 응답이 느릴 때 요청이 겹쳐 쌓이지 않게 하려고</span></label><label><input type="radio" name="s13-p45-04-q1" value="3"> <span>3. 브라우저 호환성 때문에</span></label><label><input type="radio" name="s13-p45-04-q1" value="4"> <span>4. 탭이 보이지 않을 때도 계속 실행하려고</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden><code>setInterval</code>은 이전 응답이 늦어지더라도 정해진 시간 간격마다 새 요청을 무조건 발생시켜 네트워크 요청이 중복으로 쌓이는 문제를 일으킵니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">오류율 계산에서 4xx를 제외한 이유는 무엇인가요?</p><label><input type="radio" name="s13-p45-04-q2" value="1"> <span>1. 백엔드가 4xx를 보내지 않아서</span></label><label><input type="radio" name="s13-p45-04-q2" value="2"> <span>2. 4xx는 기록되지 않아서</span></label><label><input type="radio" name="s13-p45-04-q2" value="3"> <span>3. 4xx는 사용자 요청의 문제나 정상적인 업무 규칙 결과이지 서비스 장애가 아니어서</span></label><label><input type="radio" name="s13-p45-04-q2" value="4"> <span>4. 4xx는 항상 재시도로 성공해서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>서비스 가용성 장애 지표에는 5xx 서버 오류와 연결 실패만 포함하며, 4xx 응답이 급증하는 현상은 별도의 클라이언트 이상 신호로 관찰합니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s13-p45-03.html"><span class="dir">이전</span>S13-P45-03 지표 계산 함수와 테스트</a>

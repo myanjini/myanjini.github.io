@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>데이터가 하는 일(핵심 수치, 현재 상태, 상태 이력, 수치 변화, 범주 비교, 정밀 비교)에 따라 형태를 고릅니다.</li>
-<li>React 차트 라이브러리는 SVG와 Canvas 방식의 장단점이 있으며, 이 과정은 Recharts를 씁니다.</li>
-<li>서버 자원과 경보는 Grafana, CloudWatch 같은 전용 도구에 맡기고, 직접 만든 대시보드는 업무 지표와 사용자 관점의 상태를 보여 줍니다.</li>
+<li>데이터가 전달하려는 목적(핵심 수치, 현재 상태, 상태 이력, 시계열 변화, 범주 비교, 정밀 비교)에 맞춰 가장 직관적인 차트 형태를 선택합니다.</li>
+<li>React 차트 라이브러리는 SVG와 Canvas 렌더링 방식의 장단점을 비교해 선택하며, 이 과정에서는 선언형 컴포넌트 구조에 적합한 Recharts를 사용합니다.</li>
+<li>인프라 자원 모니터링과 임계치 경보는 Grafana나 CloudWatch 같은 전용 도구에 맡기고, 직접 구현하는 대시보드는 업무 지표와 사용자 관점의 서비스 상태를 시각화합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="4"><p class="q">시간에 따른 응답 시간 변화를 보여 주기에 알맞은 형태는 무엇인가요?</p><label><input type="radio" name="s13-p44-04-q1" value="1"> <span>1. 숫자 타일</span></label><label><input type="radio" name="s13-p44-04-q1" value="2"> <span>2. 3D 막대 차트</span></label><label><input type="radio" name="s13-p44-04-q1" value="3"> <span>3. 원형 차트</span></label><label><input type="radio" name="s13-p44-04-q1" value="4"> <span>4. 선 차트</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>시간에 따른 수치 변화는 선 차트가 가장 잘 보여 줍니다.</p></div>
-<div class="quiz" data-answer="4"><p class="q">수만 개의 점을 초 단위로 그려야 할 때 유리한 렌더링 방식은 무엇인가요?</p><label><input type="radio" name="s13-p44-04-q2" value="1"> <span>1. HTML 표</span></label><label><input type="radio" name="s13-p44-04-q2" value="2"> <span>2. CSS 그리드</span></label><label><input type="radio" name="s13-p44-04-q2" value="3"> <span>3. SVG</span></label><label><input type="radio" name="s13-p44-04-q2" value="4"> <span>4. Canvas</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>SVG는 요소가 DOM이 되어 많아지면 느려지고, Canvas는 많은 데이터를 빠르게 그립니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">시간에 따른 응답 시간 변화를 보여 주기에 알맞은 형태는 무엇인가요?</p><label><input type="radio" name="s13-p44-04-q1" value="1"> <span>1. 숫자 타일</span></label><label><input type="radio" name="s13-p44-04-q1" value="2"> <span>2. 3D 막대 차트</span></label><label><input type="radio" name="s13-p44-04-q1" value="3"> <span>3. 원형 차트</span></label><label><input type="radio" name="s13-p44-04-q1" value="4"> <span>4. 선 차트</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>시간의 흐름에 따른 연속적인 수치의 추세와 변화 폭을 파악할 때는 선 차트가 가장 효과적입니다.</p></div>
+<div class="quiz" data-answer="4"><p class="q">수만 개의 점을 초 단위로 그려야 할 때 유리한 렌더링 방식은 무엇인가요?</p><label><input type="radio" name="s13-p44-04-q2" value="1"> <span>1. HTML 표</span></label><label><input type="radio" name="s13-p44-04-q2" value="2"> <span>2. CSS 그리드</span></label><label><input type="radio" name="s13-p44-04-q2" value="3"> <span>3. SVG</span></label><label><input type="radio" name="s13-p44-04-q2" value="4"> <span>4. Canvas</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>SVG는 각 그래픽 요소가 개별 DOM 노드로 생성되어 데이터 포인트가 수만 개 이상으로 늘어나면 렌더링이 느려지지만, Canvas는 비트맵 그래픽으로 대량의 데이터를 빠르게 그릴 수 있습니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s13-p44-03.html"><span class="dir">이전</span>S13-P44-03 대시보드 화면 설계하기</a>

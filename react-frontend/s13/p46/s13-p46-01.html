@@ -24,7 +24,7 @@
 <div class="goal"><p><strong>파트 목표</strong>Recharts로 상태 패널과 차트를 만들고, 폴링으로 갱신되는 관제 대시보드 화면을 조립할 수 있습니다.</p></div>
 
 <div class="codeblock term"><pre><code>npm install recharts</code></pre></div>
-<p>상태 배지는 <a href="../p43/s13-p43-02.html">S13-P43-02</a>의 원칙대로 모양과 글자, 색을 함께 보여 줍니다. 모양 문자에는 <code>aria-hidden=&quot;true&quot;</code>를 붙여 화면 낭독기가 글자만 읽게 합니다.</p>
+<p>상태 배지는 <a href="../p43/s13-p43-02.html">S13-P43-02</a>에서 세운 설계 원칙에 따라 도형 모양, 텍스트 라벨, 색상을 함께 표시합니다. 장식용 도형 기호에는 <code>aria-hidden=&quot;true&quot;</code> 속성을 지정해 스크린 리더가 중복 기호 대신 의미 있는 상태 텍스트만 읽도록 처리합니다.</p>
 <div class="codeblock"><span class="file">src/dashboard/StatusBadge.jsx</span><pre><code>// 상태는 색만으로 구분하지 않고 모양과 글자를 함께 보여 줍니다.
 const STATUS = {
   good: { label: &#x27;정상&#x27;, shape: &#x27;●&#x27; },
@@ -41,7 +41,7 @@ export default function StatusBadge({ level, text }) {
     &lt;/span&gt;
   );
 }</code></pre></div>
-<p>KPI 카드는 제목, 큰 숫자, 단위, 보조 설명으로 구성합니다. 상태 카드처럼 숫자가 없는 경우에는 <code>value</code>를 넘기지 않으면 숫자 칸을 그리지 않습니다. <code>value</code>에 <code>null</code>을 넘기면 아직 값이 없다는 뜻으로 <code>-</code>를 표시합니다.</p>
+<p>KPI 카드는 지표 제목, 강조된 핵심 수치, 측정 단위, 보조 설명 문구로 구성합니다. API 상태 카드처럼 수치 대신 상태 배지를 표시하는 경우에는 <code>value</code> 속성을 전달하지 않아 숫자 영역을 생략합니다. 또한 <code>value</code>에 <code>null</code>이 전달되면 아직 데이터가 수집되지 않았다는 의미로 <code>-</code> 기호를 출력합니다.</p>
 <div class="codeblock"><span class="file">src/dashboard/KpiCard.jsx</span><pre><code>export default function KpiCard({ title, value, unit, hint, children }) {
   return (
     &lt;article className=&quot;kpi&quot;&gt;
@@ -58,7 +58,7 @@ export default function StatusBadge({ level, text }) {
     &lt;/article&gt;
   );
 }</code></pre></div>
-<p>차트 툴팁은 Recharts 기본 툴팁 대신 대시보드 색에 맞춘 컴포넌트를 씁니다. Recharts는 툴팁 컴포넌트에 <code>active</code>, <code>payload</code>, <code>label</code>을 넘겨 줍니다.</p>
+<p>차트 툴팁은 Recharts의 기본 흰색 툴팁 대신 어두운 관제 대시보드 테마에 맞춘 커스텀 컴포넌트로 구현합니다. Recharts는 사용자가 차트 위에 마우스를 올릴 때 <code>active</code>, <code>payload</code>, <code>label</code> 속성을 툴팁 컴포넌트에 자동으로 전달해 줍니다.</p>
 <div class="codeblock"><span class="file">src/dashboard/ChartTooltip.jsx</span><pre><code>// Recharts 기본 툴팁 대신 대시보드 색에 맞춘 툴팁을 씁니다.
 export default function ChartTooltip({ active, payload, label, unit = &#x27;&#x27; }) {
   if (!active || !payload?.length) return null;

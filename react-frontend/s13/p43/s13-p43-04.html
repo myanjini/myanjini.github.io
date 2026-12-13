@@ -24,14 +24,14 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>관제 대시보드는 몇 초 안에 &quot;정상인가, 어디가 문제인가&quot;에 답할 수 있도록 상태, KPI, 추세, 상세 순서로 구성합니다.</li>
-<li>상태 색은 예약해 두고 항상 모양과 글자를 함께 표시하며, 단위가 다른 값은 차트를 나눕니다.</li>
-<li>지연, 트래픽, 오류, 포화의 네 가지 신호를 기준으로 지표를 고르고, 데이터 소스의 한계를 이해합니다.</li>
+<li>관제 대시보드는 운영자가 화면을 본 지 몇 초 만에 &quot;정상인가, 어디가 문제인가&quot;를 판단할 수 있도록 상태, KPI, 추세, 상세 내역 순서로 위계를 구성합니다.</li>
+<li>상태 색상은 전용으로 예약해 두고 항상 도형 모양과 텍스트 라벨을 함께 표기하며, 측정 단위가 다른 지표는 별도의 차트로 분리합니다.</li>
+<li>지연, 트래픽, 오류, 포화의 네 가지 황금 신호를 기준으로 모니터링 지표를 선정하고, 각 데이터 소스의 수집 범위와 한계를 고려해 조합합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="2"><p class="q">관제 대시보드 설계 원칙으로 알맞지 않은 것은 무엇인가요?</p><label><input type="radio" name="s13-p43-04-q1" value="1"> <span>1. 마지막 갱신 시각을 표시한다.</span></label><label><input type="radio" name="s13-p43-04-q1" value="2"> <span>2. 단위가 다른 두 값을 좌우 이중 축 한 차트에 겹친다.</span></label><label><input type="radio" name="s13-p43-04-q1" value="3"> <span>3. 상태 색을 일반 데이터 계열에 쓰지 않는다.</span></label><label><input type="radio" name="s13-p43-04-q1" value="4"> <span>4. 상태는 색과 함께 모양과 글자로 표시한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>이중 축은 축 범위에 따라 해석이 달라지므로 단위가 다르면 차트를 나눕니다.</p></div>
-<div class="quiz" data-answer="2"><p class="q">p95 응답 시간을 평균과 함께 보는 이유는 무엇인가요?</p><label><input type="radio" name="s13-p43-04-q2" value="1"> <span>1. 계산이 더 쉬워서</span></label><label><input type="radio" name="s13-p43-04-q2" value="2"> <span>2. 일부 매우 느린 요청을 평균이 가리기 쉬워서</span></label><label><input type="radio" name="s13-p43-04-q2" value="3"> <span>3. 평균은 부정확해서</span></label><label><input type="radio" name="s13-p43-04-q2" value="4"> <span>4. 로그에 평균이 없어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>대부분 빠르고 일부가 매우 느린 상황은 평균만으로는 드러나지 않습니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">관제 대시보드 설계 원칙으로 알맞지 않은 것은 무엇인가요?</p><label><input type="radio" name="s13-p43-04-q1" value="1"> <span>1. 마지막 갱신 시각을 표시한다.</span></label><label><input type="radio" name="s13-p43-04-q1" value="2"> <span>2. 단위가 다른 두 값을 좌우 이중 축 한 차트에 겹친다.</span></label><label><input type="radio" name="s13-p43-04-q1" value="3"> <span>3. 상태 색을 일반 데이터 계열에 쓰지 않는다.</span></label><label><input type="radio" name="s13-p43-04-q1" value="4"> <span>4. 상태는 색과 함께 모양과 글자로 표시한다.</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>이중 축은 각 축의 범위 설정에 따라 두 선의 교차나 기울기가 왜곡되어 잘못된 해석을 낳으므로, 단위가 다르면 별도의 차트로 나누어야 합니다.</p></div>
+<div class="quiz" data-answer="2"><p class="q">p95 응답 시간을 평균과 함께 보는 이유는 무엇인가요?</p><label><input type="radio" name="s13-p43-04-q2" value="1"> <span>1. 계산이 더 쉬워서</span></label><label><input type="radio" name="s13-p43-04-q2" value="2"> <span>2. 일부 매우 느린 요청을 평균이 가리기 쉬워서</span></label><label><input type="radio" name="s13-p43-04-q2" value="3"> <span>3. 평균은 부정확해서</span></label><label><input type="radio" name="s13-p43-04-q2" value="4"> <span>4. 로그에 평균이 없어서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>대부분의 요청이 빠르고 소수의 요청만 극단적으로 느린 지연 현상은 단순 평균만으로는 가려져 드러나지 않기 때문입니다.</p></div>
 </main>
 <footer class="pager">
   <a class="prev" href="s13-p43-03.html"><span class="dir">이전</span>S13-P43-03 무엇을 볼 것인가: 지표와 데이터 소스</a>

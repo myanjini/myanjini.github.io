@@ -22,8 +22,8 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>20분</span><span>S13-P45-02</span></div>
 <h1>브라우저 요청 기록</h1>
 
-<p class="lead">모든 API 요청은 <a href="../../s6/index.html">S6</a>과 <a href="../../s8/index.html">S8</a>에서 만든 axios 인스턴스를 거칩니다. 인터셉터에서 요청 시작 시각과 응답 상태를 기록하면, 별도 서버 없이도 이 브라우저가 겪은 응답 시간과 오류를 집계할 수 있습니다.</p>
-<p>기록은 React 밖의 일반 모듈에 최근 200건까지 보관합니다. 변경이 생기면 구독자에게 알립니다.</p>
+<p class="lead">애플리케이션의 모든 API 요청은 <a href="../../s6/index.html">S6</a>과 <a href="../../s8/index.html">S8</a>에서 구성한 axios 인스턴스를 거칩니다. 이 axios 인터셉터에서 요청 시작 시각과 응답 상태를 기록해 두면, 별도의 모니터링 서버 없이도 현재 브라우저가 겪은 응답 시간과 오류 현황을 직접 집계할 수 있습니다.</p>
+<p>수집한 요청 기록은 React 컴포넌트 트리 외부의 일반 모듈에 최근 200건까지 보관합니다. 새로운 기록이 추가될 때마다 등록된 구독자 함수들을 호출해 변경 사실을 알립니다.</p>
 <div class="codeblock"><span class="file">src/dashboard/telemetry.js</span><pre><code>// 브라우저에서 보낸 API 요청의 결과를 최근 200건까지 기억합니다.
 // 관제 대시보드가 이 기록으로 응답 시간과 상태 코드 분포를 그립니다.
 const MAX_RECORDS = 200;
@@ -43,7 +43,7 @@ export function subscribe(listener) {
 export function getRecords() {
   return records;
 }</code></pre></div>
-<p>React 컴포넌트가 이런 외부 저장소의 값을 화면에 반영하려면 <code>useSyncExternalStore</code> 훅을 씁니다. 저장소를 구독하는 함수와 현재 값을 읽는 함수를 넘기면, 값이 바뀔 때 컴포넌트를 다시 그려 줍니다. <code>recordRequest</code>가 매번 새 배열을 만들어 바꿔 끼우는 이유는, 이 훅이 이전 값과 새 값을 <code>===</code>로 비교해 변경 여부를 판단하기 때문입니다.</p>
+<p>React 컴포넌트가 이처럼 외부 모듈 저장소의 상태를 구독해 화면에 반영하려면 <code>useSyncExternalStore</code> 훅을 사용합니다. 저장소 구독 함수와 현재 스냅샷 조회 함수를 전달하면, 외부 데이터가 바뀔 때마다 컴포넌트를 안전하게 다시 렌더링해 줍니다. <code>recordRequest</code> 함수가 기존 배열을 직접 수정하지 않고 매번 새 배열을 생성해 교체하는 이유는, <code>useSyncExternalStore</code>가 이전 스냅샷과 새 스냅샷을 <code>===</code> 참조 비교로 대조해 변경 여부를 판단하기 때문입니다.</p>
 <div class="codeblock"><span class="file">src/dashboard/useTelemetry.js</span><pre><code>import { useSyncExternalStore } from &#x27;react&#x27;;
 import { getRecords, subscribe } from &#x27;./telemetry&#x27;;
 
@@ -51,7 +51,7 @@ import { getRecords, subscribe } from &#x27;./telemetry&#x27;;
 export function useTelemetry() {
   return useSyncExternalStore(subscribe, getRecords);
 }</code></pre></div>
-<p><code>src/api/client.js</code>에 기록 기능을 더합니다. <a href="../../s8/index.html">S8</a>의 코드와 비교해 바뀐 곳은 네 군데입니다. <code>recordRequest</code>를 가져오고, 요청 인터셉터에서 시작 시각(<code>config.metadata.startedAt</code>)을 적고, 기록 함수 <code>record</code>를 추가하고, 응답 인터셉터의 성공과 실패 양쪽에서 <code>record</code>를 호출합니다. 응답을 받지 못한 요청은 상태 0으로 기록합니다. 파일 전체는 다음과 같습니다.</p>
+<p>이제 <code>src/api/client.js</code>에 요청 기록 수집 기능을 추가합니다. <a href="../../s8/index.html">S8</a>의 기존 코드와 비교해 달라진 부분은 네 곳입니다. <code>recordRequest</code> 함수를 불러오고, 요청 인터셉터에서 시작 시각(<code>config.metadata.startedAt</code>)을 기록하며, 소요 시간을 계산해 저장하는 <code>record</code> 헬퍼 함수를 추가한 뒤, 응답 인터셉터의 성공과 실패 분기 양쪽에서 <code>record</code>를 호출합니다. 네트워크 단절 등으로 서버 응답 자체를 받지 못한 요청은 HTTP 상태 코드를 0으로 기록합니다. 전체 코드는 다음과 같습니다.</p>
 <div class="codeblock"><span class="file">src/api/client.js</span><pre><code>import axios from &#x27;axios&#x27;;
 import { toApiError, ApiError, NETWORK_ERROR_MESSAGE } from &#x27;./errors&#x27;;
 import { tokenStore } from &#x27;../auth/tokenStore&#x27;;
@@ -147,7 +147,7 @@ export function toAssetUrl(path) {
   if (!path) return null;
   return `${API_BASE_URL}${path}`;
 }</code></pre></div>
-<p><code>performance.now()</code>는 페이지가 열린 뒤로 흐른 시간을 아주 정밀하게 돌려주는 함수로, 시스템 시계가 바뀌어도 영향을 받지 않아 소요 시간 측정에 적합합니다. 이렇게 잰 시간은 네트워크 왕복을 포함하므로 백엔드 로그의 <code>duration_ms</code>(서버 내부 처리 시간)보다 깁니다. 두 값의 차이가 크다면 네트워크나 프록시 구간을 의심할 수 있습니다.</p>
+<p><code>performance.now()</code>는 페이지가 열린 이후 경과한 시간을 밀리초 단위의 고정밀 타임스탬프로 반환하는 API입니다. 운영체제의 시스템 시계가 변경되더라도 영향을 받지 않으므로 구간 소요 시간 측정에 적합합니다. 이렇게 측정한 시간은 클라이언트와 서버 간의 네트워크 왕복 시간까지 포함하므로 백엔드 로그에 기록되는 <code>duration_ms</code>(서버 내부 처리 시간)보다 항상 깁니다. 만약 두 수치의 차이가 크게 벌어진다면 네트워크 지연이나 리버스 프록시 구간의 병목을 의심해 볼 수 있습니다.</p>
 
 
 </main>
