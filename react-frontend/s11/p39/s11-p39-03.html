@@ -24,16 +24,16 @@
 
 <h2>핵심 요약</h2>
 <ul>
-<li>E2E 테스트는 실제 브라우저로 핵심 흐름만 검증하며, 개수는 적게 유지합니다.</li>
-<li><code>page.route</code>로 API를 가로채면 백엔드 없이도 CI에서 E2E를 돌릴 수 있으며, 이때 CORS 헤더와 사전 요청도 직접 처리합니다.</li>
-<li>실패 원인은 <code>--headed</code>, <code>--ui</code>, trace로 단계별 화면을 보며 찾습니다.</li>
+<li>E2E 테스트는 실제 브라우저 환경에서 핵심 사용자 시나리오만 선별해 검증하며 전체 테스트 개수를 최소한으로 유지합니다.</li>
+<li>Playwright의 <code>page.route</code>로 API 요청을 가로채면 백엔드 서버 없이도 CI 환경에서 안정적으로 E2E 테스트를 실행할 수 있으며, 실제 브라우저의 CORS 검증을 통과하기 위해 <code>OPTIONS</code> 사전 요청과 CORS 헤더를 함께 응답해야 합니다.</li>
+<li>테스트 실패 원인은 <code>--headed</code> 모드, <code>--ui</code> 모드, 그리고 실패 시 자동 기록되는 trace 파일을 통해 단계별 화면과 네트워크 기록을 추적해 파악합니다.</li>
 </ul>
 
 <h2>확인 퀴즈</h2>
-<div class="quiz" data-answer="3"><p class="q">page.route로 API를 가로챌 때 OPTIONS 요청에도 응답해야 하는 이유는 무엇인가요?</p><label><input type="radio" name="s11-p39-03-q1" value="1"> <span>1. jsdom이 CORS를 검사해서</span></label><label><input type="radio" name="s11-p39-03-q1" value="2"> <span>2. Playwright가 요구해서</span></label><label><input type="radio" name="s11-p39-03-q1" value="3"> <span>3. 실제 브라우저가 CORS 사전 요청을 보내므로 허락하지 않으면 본 요청이 나가지 않아서</span></label><label><input type="radio" name="s11-p39-03-q1" value="4"> <span>4. OPTIONS가 로그인 요청이라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>E2E는 실제 브라우저에서 돌아가므로 교차 출처 규칙이 그대로 적용됩니다.</p></div>
-<div class="quiz" data-answer="1"><p class="q">E2E 테스트를 적게 두는 이유는 무엇인가요?</p><label><input type="radio" name="s11-p39-03-q2" value="1"> <span>1. 느리고 환경 변화에 깨지기 쉬워서</span></label><label><input type="radio" name="s11-p39-03-q2" value="2"> <span>2. 버그를 찾지 못해서</span></label><label><input type="radio" name="s11-p39-03-q2" value="3"> <span>3. CI에서 실행할 수 없어서</span></label><label><input type="radio" name="s11-p39-03-q2" value="4"> <span>4. 실제 사용과 달라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>핵심 흐름만 E2E로 지키고 나머지는 빠른 단위, 컴포넌트 테스트에 맡깁니다.</p></div>
+<div class="quiz" data-answer="3"><p class="q">page.route로 API를 가로챌 때 OPTIONS 요청에도 응답해야 하는 이유는 무엇인가요?</p><label><input type="radio" name="s11-p39-03-q1" value="1"> <span>1. jsdom이 CORS를 검사해서</span></label><label><input type="radio" name="s11-p39-03-q1" value="2"> <span>2. Playwright가 요구해서</span></label><label><input type="radio" name="s11-p39-03-q1" value="3"> <span>3. 실제 브라우저가 CORS 사전 요청을 보내므로 허락하지 않으면 본 요청이 나가지 않아서</span></label><label><input type="radio" name="s11-p39-03-q1" value="4"> <span>4. OPTIONS가 로그인 요청이라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>E2E 테스트는 가상 환경이 아닌 실제 브라우저 엔진에서 실행되므로 브라우저의 교차 출처 리소스 공유(CORS) 보안 정책이 그대로 적용됩니다.</p></div>
+<div class="quiz" data-answer="1"><p class="q">E2E 테스트를 적게 두는 이유는 무엇인가요?</p><label><input type="radio" name="s11-p39-03-q2" value="1"> <span>1. 느리고 환경 변화에 깨지기 쉬워서</span></label><label><input type="radio" name="s11-p39-03-q2" value="2"> <span>2. 버그를 찾지 못해서</span></label><label><input type="radio" name="s11-p39-03-q2" value="3"> <span>3. CI에서 실행할 수 없어서</span></label><label><input type="radio" name="s11-p39-03-q2" value="4"> <span>4. 실제 사용과 달라서</span></label><button type="button">정답 확인</button><p class="result" hidden></p><p class="explain" hidden>실제 브라우저를 구동하는 E2E 테스트는 실행 시간이 길고 UI 변경에 민감하므로 핵심 사용자 경로만 담당하고, 세부 로직 검증은 실행이 빠른 단위 테스트와 컴포넌트 테스트에 맡깁니다.</p></div>
 <h2>다음 섹션</h2>
-<p><a href="../../s12/index.html">S12. 프론트엔드 개발 보안</a>로 이어집니다. 프론트엔드에서 지켜야 할 개발 보안 요소를 이해하고, 백엔드 과정의 보안약점 분류에 맞춰 코드를 점검합니다.</p>
+<p><a href="../../s12/index.html">S12. 프론트엔드 개발 보안</a>으로 이어집니다. 프론트엔드에서 지켜야 할 개발 보안 요소를 이해하고, 백엔드 과정의 보안약점 분류에 맞춰 코드를 점검합니다.</p>
 </main>
 <footer class="pager">
   <a class="prev" href="s11-p39-02.html"><span class="dir">이전</span>S11-P39-02 핵심 흐름 E2E 테스트</a>

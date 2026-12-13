@@ -22,9 +22,9 @@
 <div class="page-meta"><span class="type type-practice">실습</span><span>30분</span><span>S11-P36-02</span></div>
 <h1>Vitest 설정과 첫 테스트</h1>
 
-<p class="lead">Vitest는 Vite의 설정을 그대로 쓰는 테스트 도구입니다. 컴포넌트 테스트에 필요한 도구도 함께 설치합니다.</p>
+<p class="lead">Vitest는 Vite의 빌드 설정과 플러그인을 그대로 공유하는 테스트 프레임워크입니다. 이후 이어질 컴포넌트 테스트에 필요한 라이브러리도 함께 설치합니다.</p>
 <div class="codeblock term"><pre><code>npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event</code></pre></div>
-<p><code>vite.config.js</code>에 테스트 설정을 추가하고, 모든 테스트 전에 실행할 설정 파일을 만듭니다. 브라우저 대신 jsdom이라는 가짜 DOM 환경에서 실행합니다.</p>
+<p><code>vite.config.js</code>에 테스트 실행 환경을 추가하고, 모든 테스트 파일이 실행되기 전에 공통으로 불러올 초기화 스크립트를 작성합니다. 실제 브라우저를 띄우는 대신 Node.js 위에서 동작하는 <code>jsdom</code> 가상 DOM 환경을 사용해 테스트를 빠르게 수행합니다.</p>
 <div class="codeblock"><span class="file">vite.config.js</span><pre><code>/// &lt;reference types=&quot;vitest/config&quot; /&gt;
 import react from &#x27;@vitejs/plugin-react&#x27;;
 import { defineConfig } from &#x27;vite&#x27;;
@@ -46,13 +46,13 @@ import { afterEach } from &#x27;vitest&#x27;;
 process.env.TZ = &#x27;Asia/Seoul&#x27;;
 
 afterEach(() =&gt; cleanup());</code></pre></div>
-<p>테스트에서는 실제 백엔드로 요청이 나가면 안 되므로 가짜 주소를 쓰는 <code>.env.test</code>를 만듭니다. Vitest는 <code>test</code> 모드로 실행되어 이 파일을 읽습니다.</p>
+<p>테스트 실행 중 실제 백엔드 서버로 네트워크 요청이 전송되지 않도록 가상의 API 주소를 지정한 <code>.env.test</code> 파일을 생성합니다. Vitest는 실행 시 자동으로 <code>test</code> 모드로 동작해 이 환경 변수 파일을 읽어 들입니다.</p>
 <div class="codeblock"><span class="file">.env.test</span><pre><code># 테스트(vitest)에서만 쓰는 값입니다. 실제 서버로 요청이 나가지 않도록 가짜 주소를 씁니다.
 VITE_API_BASE_URL=http://api.test</code></pre></div>
-<p><code>package.json</code>의 <code>scripts</code>에 두 줄을 추가합니다. <code>npm test</code>는 파일을 고칠 때마다 다시 실행하는 감시 모드, <code>npm run test:run</code>은 한 번 실행하고 끝나는 모드(CI용)입니다.</p>
+<p><code>package.json</code>의 <code>scripts</code> 항목에 두 가지 실행 명령을 등록합니다. <code>npm test</code>는 코드 변경을 감지해 테스트를 자동으로 재실행하는 감시 모드이고, <code>npm run test:run</code>은 전체 테스트를 한 번 실행한 뒤 종료하는 CI용 명령입니다.</p>
 <div class="codeblock"><pre><code>&quot;test&quot;: &quot;vitest&quot;,
 &quot;test:run&quot;: &quot;vitest run&quot;</code></pre></div>
-<p>이제 테스트할 함수를 컴포넌트에서 꺼냅니다. 도서 폼의 검증과 변환은 <code>src/pages/bookForm.js</code>로, 날짜 표시는 <code>src/utils/date.js</code>로 옮기고, 원래 화면에서는 가져와 씁니다.</p>
+<p>이제 테스트할 순수 로직을 기존 컴포넌트에서 분리합니다. 도서 입력 폼의 데이터 변환과 유효성 검증 함수는 <code>src/pages/bookForm.js</code>로, 날짜 문자열 파싱과 포맷팅 함수는 <code>src/utils/date.js</code>로 추출하고 기존 화면 컴포넌트에서는 이를 가져와 사용하도록 수정합니다.</p>
 <div class="codeblock"><span class="file">src/pages/bookForm.js</span><pre><code>// 도서 폼의 값 변환과 검증 규칙입니다. 화면과 분리해 두면 따로 테스트하기 쉽습니다.
 export const EMPTY_FORM = { title: &#x27;&#x27;, author_id: &#x27;&#x27;, price: &#x27;&#x27;, isbn: &#x27;&#x27; };
 
@@ -102,7 +102,7 @@ export function formatDate(iso) {
   if (!iso) return &#x27;-&#x27;;
   return dateFormat.format(parseServerDate(iso));
 }</code></pre></div>
-<p>테스트 파일은 대상 파일 옆에 <code>.test.js</code> 이름으로 둡니다. <code>describe</code>로 묶고, <code>it</code>마다 하나의 동작을 문장으로 적고, <code>expect</code>로 결과를 확인합니다.</p>
+<p>테스트 파일은 대상 모듈과 같은 디렉터리에 <code>.test.js</code> 확장자를 붙여 배치합니다. <code>describe</code> 블록으로 테스트 대상을 묶고, <code>it</code> 블록마다 검증할 동작을 서술형 문장으로 작성한 뒤 <code>expect</code> 단언문으로 기대 결과를 확인합니다.</p>
 <div class="codeblock"><span class="file">src/api/errors.test.js</span><pre><code>import { describe, expect, it } from &#x27;vitest&#x27;;
 import { ApiError, toApiError } from &#x27;./errors&#x27;;
 
@@ -195,8 +195,8 @@ describe(&#x27;diff&#x27;, () =&gt; {
     expect(diff(original, toPayload({ ...valid, price: &#x27;20000&#x27; }))).toEqual({ price: 20000 });
   });
 });</code></pre></div>
-<p><code>npm test</code>로 실행합니다. 13개 테스트가 모두 통과하면 성공입니다. 이어서 일부러 실패를 만들어 봅니다. <code>bookForm.js</code>의 가격 상한을 <code>1_000_000</code>에서 <code>100_000</code>으로 바꾸면 어느 테스트가 어떤 메시지로 실패하는지 확인하고 되돌립니다. 테스트 이름을 문장으로 적어 두면 실패했을 때 무엇이 깨졌는지 바로 알 수 있습니다.</p>
-<div class="callout note"><p class="callout-title">완성 코드</p><p>막히면 예제 저장소의 <code>p36-done</code> 브랜치와 내 코드를 비교합니다. 통째로 복사하지 말고 다른 곳만 찾아 고칩니다.</p></div>
+<p>터미널에서 <code>npm test</code>를 실행해 13개의 테스트 케이스가 모두 통과하는지 확인합니다. 이어서 테스트가 의도대로 동작하는지 검증하기 위해 일부러 오류를 발생시켜 봅니다. <code>bookForm.js</code>의 가격 상한을 <code>1_000_000</code>에서 <code>100_000</code>으로 수정하면 어떤 테스트 항목이 어떤 메시지와 함께 실패하는지 확인한 뒤 코드를 원래대로 복구합니다. 테스트 케이스 이름을 명확한 문장으로 작성해 두면 실패 발생 시 어느 기능의 어떤 규칙이 어긋났는지 즉시 파악할 수 있습니다.</p>
+<div class="callout note"><p class="callout-title">완성 코드</p><p>실습 중 막히는 부분이 생기면 예제 저장소의 <code>p36-done</code> 브랜치와 작성한 코드를 비교해 보세요. 코드를 통째로 복사하기보다 달라진 부분만 찾아 직접 수정하는 것이 학습에 도움이 됩니다.</p></div>
 
 
 </main>
