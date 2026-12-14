@@ -26,11 +26,11 @@
 <p>구조 분해 할당(Destructuring)을 사용하면 객체나 배열에서 필요한 속성·요소만 추출해 곧바로 변수에 담을 수 있습니다. React 컴포넌트가 <code>props</code>를 전달받거나 <code>useState</code> 훅의 반환값을 받을 때 매번 활용하는 핵심 문법입니다.</p>
 <div class="codeblock"><pre><code>const book = { id: 7, title: &#x27;파이썬 입문&#x27;, price: 18000, author: { id: 1, name: &#x27;홍길동&#x27; } };
 
-const { title, price } = book;                 // 객체 구조 분해
-const { author: { name } } = book;             // 중첩된 값 꺼내기
-const { isbn = &#x27;없음&#x27; } = book;                // 값이 없을 때 기본값
-const [first, second] = [&#x27;가&#x27;, &#x27;나&#x27;];          // 배열 구조 분해
-const [count, setCount] = [0, () =&gt; {}];       // useState가 돌려주는 모양과 같습니다.
+const { title, price } = book;           // 객체 구조 분해
+const { author: { name } } = book;       // 중첩된 값 꺼내기
+const { isbn = &#x27;없음&#x27; } = book;           // 값이 없을 때 기본값
+const [first, second] = [&#x27;가&#x27;, &#x27;나&#x27;];     // 배열 구조 분해
+const [count, setCount] = [0, () =&gt; {}]; // useState가 돌려주는 모양과 같습니다.
 
 function BookRow({ book }) { /* props 객체에서 book만 꺼냅니다 */ }</code></pre></div>
 <h2>전개 문법</h2>
