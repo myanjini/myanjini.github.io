@@ -1,57 +1,271 @@
 <!doctype html>
 <html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>S14-P48-02 이미지 푸시 과정 보기 | FastAPI로 배우는 REST API 백엔드 개발</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/css/style.css">
-</head>
-<body data-page="S14-P48-02">
-<header class="topbar has-pager">
-  <a class="course" href="../../index.html">FastAPI로 배우는 REST API 백엔드 개발</a>
-  <nav class="pager-top" aria-label="이전 페이지와 다음 페이지"><a class="prev" href="../../s14/p48/s14-p48-01.html" title="이전: S14-P48-01 컨테이너 레지스트리와 ECR" aria-label="이전: S14-P48-01 컨테이너 레지스트리와 ECR"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="next" href="../../s14/p48/s14-p48-03.html" title="다음: S14-P48-03 이미지 푸시와 EC2에서 실행" aria-label="다음: S14-P48-03 이미지 푸시와 EC2에서 실행"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
-  <nav class="crumbs" aria-label="현재 위치"><a href="../index.html">S14. 안전한 배포 구성</a><span class="sep">/</span><span>S14-P48 ECR로 이미지 배포</span></nav>
-</header>
-<nav class="timebar" aria-label="이 파트의 페이지와 시간">
-  <a href="s14-p48-01.html" style="flex:5" data-type="주요 개념" title="컨테이너 레지스트리와 ECR (5분)"><span class="seg-num">01</span><span class="seg-min">5분</span></a><a href="s14-p48-02.html" style="flex:10" data-type="주요 개념" title="이미지 푸시 과정 보기 (10분)" aria-current="page"><span class="seg-num">02</span><span class="seg-min">10분</span></a><a href="s14-p48-03.html" style="flex:25" data-type="실습" title="이미지 푸시와 EC2에서 실행 (25분)"><span class="seg-num">03</span><span class="seg-min">25분</span></a><a href="s14-p48-04.html" style="flex:5" data-type="주요 개념" title="이미지 태그 전략 (5분)"><span class="seg-num">04</span><span class="seg-min">5분</span></a><a href="s14-p48-05.html" style="flex:5" data-type="정리" title="정리: ECR (5분)"><span class="seg-num">05</span><span class="seg-min">5분</span></a>
-</nav>
-<main class="page">
-<div class="page-meta"><span class="type type-concept">주요 개념</span><span>10분</span><span>S14-P48-02</span></div>
-<h1>이미지 푸시 과정 보기</h1>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      S14-P48-02 이미지 푸시 과정 보기 | FastAPI로 배우는 REST API 백엔드 개발
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+  </head>
+  <body data-page="S14-P48-02">
+    <header class="topbar has-pager">
+      <a class="course" href="../../index.html"
+        >FastAPI로 배우는 REST API 백엔드 개발</a
+      >
+      <nav class="pager-top" aria-label="이전 페이지와 다음 페이지">
+        <a
+          class="prev"
+          href="../../s14/p48/s14-p48-01.html"
+          title="이전: S14-P48-01 컨테이너 레지스트리와 ECR"
+          aria-label="이전: S14-P48-01 컨테이너 레지스트리와 ECR"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M10 3 5 8l5 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg></a
+        ><a
+          class="next"
+          href="../../s14/p48/s14-p48-03.html"
+          title="다음: S14-P48-03 이미지 푸시와 EC2에서 실행"
+          aria-label="다음: S14-P48-03 이미지 푸시와 EC2에서 실행"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="m6 3 5 5-5 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+        ></a>
+      </nav>
+      <nav class="crumbs" aria-label="현재 위치">
+        <a href="../index.html">S14. 안전한 배포 구성</a
+        ><span class="sep">/</span><span>S14-P48 ECR로 이미지 배포</span>
+      </nav>
+    </header>
+    <nav class="timebar" aria-label="이 파트의 페이지와 시간">
+      <a
+        href="s14-p48-01.html"
+        style="flex: 5"
+        data-type="주요 개념"
+        title="컨테이너 레지스트리와 ECR (5분)"
+        ><span class="seg-num">01</span><span class="seg-min">5분</span></a
+      ><a
+        href="s14-p48-02.html"
+        style="flex: 10"
+        data-type="주요 개념"
+        title="이미지 푸시 과정 보기 (10분)"
+        aria-current="page"
+        ><span class="seg-num">02</span><span class="seg-min">10분</span></a
+      ><a
+        href="s14-p48-03.html"
+        style="flex: 25"
+        data-type="실습"
+        title="이미지 푸시와 EC2에서 실행 (25분)"
+        ><span class="seg-num">03</span><span class="seg-min">25분</span></a
+      ><a
+        href="s14-p48-04.html"
+        style="flex: 5"
+        data-type="주요 개념"
+        title="이미지 태그 전략 (5분)"
+        ><span class="seg-num">04</span><span class="seg-min">5분</span></a
+      ><a
+        href="s14-p48-05.html"
+        style="flex: 5"
+        data-type="정리"
+        title="정리: ECR (5분)"
+        ><span class="seg-num">05</span><span class="seg-min">5분</span></a
+      >
+    </nav>
+    <main class="page">
+      <div class="page-meta">
+        <span class="type type-concept">주요 개념</span><span>10분</span
+        ><span>S14-P48-02</span>
+      </div>
+      <h1>이미지 푸시 과정 보기</h1>
 
-<p class="lead">로컬에서 빌드한 컨테이너 이미지를 Amazon ECR에 업로드하는 절차는 '리포지토리 생성 → 레지스트리 로그인 → 이미지 빌드 및 태그 지정 → 이미지 푸시 → 취약점 스캔 결과 확인'의 다섯 단계로 구성됩니다. 실습에 앞서 각 단계의 핵심 명령과 동작 원리를 살펴봅니다.</p>
-<div class="table-wrap"><table><thead><tr><th>단계</th><th>핵심 명령</th><th>동작 설명</th></tr></thead><tbody><tr><td>1. 리포지토리 생성</td><td><code>aws ecr create-repository</code></td><td>컨테이너 이미지를 보관할 전용 프라이빗 리포지토리를 생성합니다. 서비스당 최초 한 번만 수행합니다.</td></tr><tr><td>2. Docker 레지스트리 로그인</td><td><code>aws ecr get-login-password | docker login</code></td><td>현재 AWS IAM 자격 증명을 이용해 12시간 동안 유효한 임시 인증 토큰을 발급받아 Docker 클라이언트에 로그인합니다.</td></tr><tr><td>3. 이미지 빌드 및 태그 지정</td><td><code>docker build -t 레지스트리/book-api:1.0.0</code></td><td>이미지 이름(Repository URI)에 대상 ECR 레지스트리 주소와 버전 태그를 명시해야 해당 저장소로 푸시할 수 있습니다.</td></tr><tr><td>4. 이미지 푸시(Push)</td><td><code>docker push</code></td><td>빌드된 이미지 레이어를 ECR 원격 저장소로 업로드합니다. 이미 레지스트리에 존재하는 동일 레이어는 건너뛰고 변경된 레이어만 전송합니다.</td></tr><tr><td>5. 취약점 스캔 결과 조회</td><td><code>aws ecr describe-image-scan-findings</code></td><td>푸시 직후 자동 수행된 보안 스캔 결과를 조회해 심각도(Severity)별 취약점 탐지 건수를 확인합니다.</td></tr></tbody></table></div>
+      <p class="lead">
+        로컬에서 빌드한 컨테이너 이미지를 Amazon ECR에 업로드하는 절차는
+        '리포지토리 생성 → 레지스트리 로그인 → 이미지 빌드 및 태그 지정 → 이미지
+        푸시 → 취약점 스캔 결과 확인'의 다섯 단계로 구성됩니다. </p><p class="lead">실습에 앞서 각
+        단계의 핵심 명령과 동작 원리를 살펴봅니다.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>핵심 명령</th>
+              <th>동작 설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. 리포지토리 생성</td>
+              <td><code>aws ecr create-repository</code></td>
+              <td>
+                컨테이너 이미지를 보관할 전용 프라이빗 리포지토리를 생성합니다.
+                서비스당 최초 한 번만 수행합니다.
+              </td>
+            </tr>
+            <tr>
+              <td>2. Docker 레지스트리 로그인</td>
+              <td><code>aws ecr get-login-password | docker login</code></td>
+              <td>
+                현재 AWS IAM 자격 증명을 이용해 12시간 동안 유효한 임시 인증
+                토큰을 발급받아 Docker 클라이언트에 로그인합니다.
+              </td>
+            </tr>
+            <tr>
+              <td>3. 이미지 빌드 및 태그 지정</td>
+              <td><code>docker buildx build -t 레지스트리/book-api:1.0.0</code></td>
+              <td>
+                이미지 이름(Repository URI)에 대상 ECR 레지스트리 주소와 버전
+                태그를 명시해야 해당 저장소로 푸시할 수 있습니다.
+              </td>
+            </tr>
+            <tr>
+              <td>4. 이미지 푸시(Push)</td>
+              <td><code>docker image push</code></td>
+              <td>
+                빌드된 이미지 레이어를 ECR 원격 저장소로 업로드합니다. 이미
+                레지스트리에 존재하는 동일 레이어는 건너뛰고 변경된 레이어만
+                전송합니다.
+              </td>
+            </tr>
+            <tr>
+              <td>5. 취약점 스캔 결과 조회</td>
+              <td><code>aws ecr describe-image-scan-findings</code></td>
+              <td>
+                푸시 직후 자동 수행된 보안 스캔 결과를 조회해 심각도(Severity)별
+                취약점 탐지 건수를 확인합니다.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-<h2>ECR 레지스트리 URI 구조</h2>
-<p>Amazon ECR 프라이빗 레지스트리의 기본 엔드포인트는 <code>계정ID.dkr.ecr.리전.amazonaws.com</code> 형식을 따르며, 배포할 이미지의 전체 식별자(URI)는 <code>레지스트리주소/리포지토리이름:태그</code> 형태로 표기합니다.</p>
-<div class="codeblock term"><pre><code>123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/book-api:1.0.0</code></pre></div>
+      <h2>ECR 레지스트리 URI 구조</h2>
+      <p>
+        Amazon ECR 프라이빗 레지스트리의 기본 엔드포인트는
+        <code>AWS계정ID.dkr.ecr.리전.amazonaws.com</code> 형식을 따르며, 배포할
+        이미지의 전체 식별자(URI)는
+        <code>레지스트리주소/리포지토리이름:태그</code> 형태로 표기합니다.
+      </p>
+      <div class="codeblock term">
+        <pre><code>123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/book-api:1.0.0</code></pre>
+      </div>
 
-<h2>레지스트리 로그인 및 이미지 푸시 명령</h2>
-<div class="codeblock"><span class="file">푸시 명령의 모양</span><pre><code>REGISTRY=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+      <h2>레지스트리 로그인 및 이미지 푸시 명령</h2>
+      <div class="codeblock">
+        <span class="file">푸시 명령의 모양</span>
+        <pre><code>REGISTRY=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
 aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin $REGISTRY
-docker build --platform linux/amd64 -t $REGISTRY/book-api:1.0.0 .
-docker push $REGISTRY/book-api:1.0.0</code></pre></div>
-<div class="table-wrap"><table><thead><tr><th>명령 옵션 및 요소</th><th>역할 및 주의사항</th></tr></thead><tbody><tr><td><code>get-login-password</code></td><td>현재 설정된 AWS IAM 권한으로 임시 ECR 인증 토큰을 발급받아 표준 출력(stdout)으로 파이프(<code>|</code>)에 전달합니다.</td></tr><tr><td><code>--password-stdin</code></td><td>비밀번호(토큰)를 명령줄 인수로 직접 노출하지 않고 표준 입력(stdin)으로 전달받아 셸 명령어 이력(<code>history</code>)에 남는 것을 방지합니다.</td></tr><tr><td><code>--platform linux/amd64</code></td><td>타깃 운영 서버인 EC2(<code>x86_64</code> 아키텍처)에서 실행 가능한 리눅스 64비트 이미지를 생성합니다. Apple Silicon(M1~M4) Mac 환경에서 이 옵션을 생략하면 ARM64 아키텍처용 이미지가 빌드되어 EC2 실행 시 <code>exec format error</code> 오류가 발생합니다. 일반 Intel/AMD 기반 PC에서도 동일하게 명시해 일관성을 유지합니다.</td></tr></tbody></table></div>
-<div class="callout warn"><p class="callout-title">Docker 인증 토큰이 로컬에 저장되는 위치</p><p><code>docker login</code>이 완료되면 Docker 데몬은 발급받은 레지스트리 인증 정보를 로컬 설정 파일(<code>~/.docker/config.json</code>) 또는 운영체제의 기본 자격 증명 저장소(Keychain/Credential Manager)에 기록합니다. 해당 토큰은 12시간 후 자동 만료되지만, 유효 기간 내 유출을 막기 위해 설정 파일을 타인과 공유하거나 Git 저장소에 커밋하지 않도록 주의합니다.</p></div>
+docker buildx build --platform linux/amd64 -t $REGISTRY/book-api:1.0.0 .
+docker image push $REGISTRY/book-api:1.0.0</code></pre>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>명령 옵션 및 요소</th>
+              <th>역할 및 주의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>get-login-password</code></td>
+              <td>
+                현재 설정된 AWS IAM 권한으로 임시 ECR 인증 토큰을 발급받아 표준
+                출력(stdout)으로 파이프(<code>|</code>)에 전달합니다.
+              </td>
+            </tr>
+            <tr>
+              <td><code>--username AWS</code></td>
+              <td>
+                <code>AWS</code>는 실제 계정 식별 용도가 아니라, Docker 클라이언트 규격상 비밀번호(<code>--password-stdin</code>)와 함께 전달해야 하는 형식적인 고정 값입니다.<br/>
+                누가 로그인하는지 판별하는 정보는 앞선 <code>aws ecr get-login-password</code> 명령어가 생성해 파이프(<code>|</code>)로 넘겨주는 임시 인증 토큰(비밀번호) 안에 모두 암호화되어 담겨 있습니다.
+              </td>
+            </tr>
+            <tr>
+              <td><code>--password-stdin</code></td>
+              <td>
+                비밀번호(토큰)를 명령줄 인수로 직접 노출하지 않고 표준
+                입력(stdin)으로 전달받아 셸 명령어 이력(<code>history</code>)에
+                남는 것을 방지합니다.
+              </td>
+            </tr>
+            <tr>
+              <td><code>--platform linux/amd64</code></td>
+              <td>
+                타깃 운영 서버인 EC2(<code>x86_64</code> 아키텍처)에서 실행
+                가능한 리눅스 64비트 이미지를 생성합니다. Apple Silicon(M1~M4)
+                Mac 환경에서 이 옵션을 생략하면 ARM64 아키텍처용 이미지가
+                빌드되어 EC2 실행 시 <code>exec format error</code> 오류가
+                발생합니다. 일반 Intel/AMD 기반 PC에서도 동일하게 명시해
+                일관성을 유지합니다.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <p class="callout-title">Docker 인증 토큰이 로컬에 저장되는 위치</p>
+        <p>
+          <code>docker login</code>이 완료되면 Docker 데몬은 발급받은 레지스트리
+          인증 정보를 로컬 설정 파일(<code>~/.docker/config.json</code>) 또는
+          운영체제의 기본 자격 증명 저장소(Keychain/Credential Manager)에
+          기록합니다. 해당 토큰은 12시간 후 자동 만료되지만, 유효 기간 내 유출을
+          막기 위해 설정 파일을 타인과 공유하거나 Git 저장소에 커밋하지 않도록
+          주의합니다.
+        </p>
+      </div>
 
-<h2>이미지 취약점 스캔 결과 해석</h2>
-<div class="codeblock term"><pre><code>aws ecr describe-image-scan-findings --repository-name book-api --image-id imageTag=1.0.0 --query "imageScanFindings.findingSeverityCounts"
+      <h2>이미지 취약점 스캔 결과 해석</h2>
+      <div class="codeblock term">
+        <pre><code>aws ecr describe-image-scan-findings --repository-name book-api \
+          --image-id imageTag=1.0.0 \
+          --query "imageScanFindings.findingSeverityCounts"
 {
     "MEDIUM": 6,
     "LOW": 14,
     "INFORMATIONAL": 3
-}</code></pre></div>
+}</code></pre>
+      </div>
 
-<p>탐지되는 취약점 건수는 빌드 시점의 베이스 이미지(예: <code>python:3.12-slim</code>)에 포함된 OS 패키지 버전에 따라 달라집니다. 만약 <code>HIGH</code> 또는 <code>CRITICAL</code> 등급의 취약점이 보고되면 상세 리포트를 확인해 원인이 된 패키지를 파악하고, 최신 보안 패치가 반영된 베이스 이미지를 다시 내려받아 재빌드(<code>docker build --pull</code>)하거나 취약점이 해결된 상위 버전으로 업데이트합니다. 다만 운영체제 배포판 차원에서 아직 보안 패치가 릴리스되지 않은 항목도 종종 존재하므로, 앞서 S11-P37에서 다룬 방식과 마찬가지로 실제 서비스 환경에서의 악용 가능성과 영향도를 근거로 평가해 예외 처리 이력을 기록·관리합니다.</p>
-
-</main>
-<footer class="pager">
-  <a class="prev" href="../../s14/p48/s14-p48-01.html"><span class="dir">이전</span>S14-P48-01 컨테이너 레지스트리와 ECR</a>
-  <a class="next" href="../../s14/p48/s14-p48-03.html"><span class="dir">다음</span>S14-P48-03 이미지 푸시와 EC2에서 실행</a>
-</footer>
-<script src="../../assets/js/main.js"></script>
-</body>
+      <p>
+        탐지되는 취약점 건수는 빌드 시점의 베이스 이미지(예:
+        <code>python:3.12-slim</code>)에 포함된 OS 패키지 버전에 따라
+        달라집니다.</p><p>만약 <code>HIGH</code> 또는 <code>CRITICAL</code> 등급의
+        취약점이 보고되면 상세 리포트를 확인해 원인이 된 패키지를 파악하고, 최신
+        보안 패치가 반영된 베이스 이미지를 다시 내려받아 재빌드(<code
+          >docker build --pull</code
+        >)하거나 취약점이 해결된 상위 버전으로 업데이트합니다.</p><p>다만 운영체제
+        배포판 차원에서 아직 보안 패치가 릴리스되지 않은 항목도 종종 존재하므로,
+        앞서 S11-P37에서 다룬 방식과 마찬가지로 실제 서비스 환경에서의 악용
+        가능성과 영향도를 근거로 평가해 예외 처리 이력을 기록·관리합니다.
+      </p>
+    </main>
+    <footer class="pager">
+      <a class="prev" href="../../s14/p48/s14-p48-01.html"
+        ><span class="dir">이전</span>S14-P48-01 컨테이너 레지스트리와 ECR</a
+      >
+      <a class="next" href="../../s14/p48/s14-p48-03.html"
+        ><span class="dir">다음</span>S14-P48-03 이미지 푸시와 EC2에서 실행</a
+      >
+    </footer>
+    <script src="../../assets/js/main.js"></script>
+  </body>
 </html>
