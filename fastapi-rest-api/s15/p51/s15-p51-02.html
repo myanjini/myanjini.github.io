@@ -62,7 +62,7 @@ services:
     image: ${IMAGE:?IMAGE를 .env에 적어 주세요}
     restart: unless-stopped
     ports:
-- "8000:8000"
+      - "8000:8000"
     environment:
       APP_ENV: production              # /docs, /redoc, /openapi.json을 끕니다.
       SSM_PREFIX: /book-api/           # 이 경로 아래의 비밀 값을 읽습니다.
